@@ -45,7 +45,7 @@ public class ScientistRadio : MonoBehaviour
     public static void SayLine(string line, int tier, float delay)
     {
         StopAll();
-        ScientistRadio r = new GameObject("RadioCientista").AddComponent<ScientistRadio>();
+        ScientistRadio r = new GameObject("ScientistRadio").AddComponent<ScientistRadio>();
         r.custom = line;
         r.customTier = tier;
         r.delay = delay;
@@ -99,7 +99,7 @@ public class ScientistRadio : MonoBehaviour
     public static void Say(int deaths, float delay)
     {
         StopAll();
-        ScientistRadio r = new GameObject("RadioCientista").AddComponent<ScientistRadio>();
+        ScientistRadio r = new GameObject("ScientistRadio").AddComponent<ScientistRadio>();
         r.deaths = deaths;
         r.delay = delay;
     }

@@ -105,18 +105,18 @@ public class CameraHudFx : MonoBehaviour
         albumSlots = new Image[slots];
         for (int i = 0; i < slots; i++)
         {
-            Image frame = Img("Quadro", box, ink);
+            Image frame = Img("Slot", box, ink);
             Place(frame.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(slots - 1 - i) * 26f, 0f), new Vector2(20f, 16f));
-            Image inner = Img("Foto", frame.rectTransform, ink);
+            Image inner = Img("Photo", frame.rectTransform, ink);
             Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 12f));
             albumSlots[i] = inner;
         }
         // Zoom: regua de 10 tracos no canto inferior direito.
-        RectTransform zr = Rect("ReguaZoom", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 9f, 18f));
+        RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 9f, 18f));
         zoomTicks = new Image[10];
         for (int i = 0; i < 10; i++)
         {
-            Image tick = Img("Traco", zr, ink);
+            Image tick = Img("Tick", zr, ink);
             Place(tick.rectTransform, new Vector2(0f, 0f), new Vector2(i * 9f + 2f, 0f), new Vector2(4f, 6f + i * 1.2f));
             tick.rectTransform.pivot = new Vector2(0f, 0f);
             zoomTicks[i] = tick;

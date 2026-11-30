@@ -102,7 +102,7 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
     private AudioSource DoorAudio()
     {
         if (doorAudio != null) return doorAudio;
-        GameObject go = new GameObject("SomPorta");
+        GameObject go = new GameObject("DoorAudio");
         go.transform.SetParent(transform, false);
         Vector3 leafNow = transform.rotation * leafLocal;
         go.transform.position = transform.position + leafNow + Vector3.up * 0.2f;

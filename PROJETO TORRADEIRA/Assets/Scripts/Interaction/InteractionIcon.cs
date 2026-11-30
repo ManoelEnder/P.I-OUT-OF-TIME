@@ -55,7 +55,7 @@ public class InteractionIcon : MonoBehaviour
     {
         if (instance != null) return;
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        go.name = "IconeInteracao";
+        go.name = "InteractionIcon";
         Object.Destroy(go.GetComponent<Collider>());
         instance = go.AddComponent<InteractionIcon>();
         instance.quad = go.GetComponent<MeshRenderer>();

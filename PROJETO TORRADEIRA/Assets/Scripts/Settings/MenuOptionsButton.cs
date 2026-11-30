@@ -33,7 +33,7 @@ public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
         if (EventSystem.current == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
 
-        GameObject btn = new GameObject("Opcoes", typeof(RectTransform), typeof(Image));
+        GameObject btn = new GameObject("Options", typeof(RectTransform), typeof(Image));
         btn.transform.SetParent(root.transform, false);
         RectTransform r = (RectTransform)btn.transform;
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);

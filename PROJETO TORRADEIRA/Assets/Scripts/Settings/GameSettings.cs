@@ -4,6 +4,7 @@ using UnityEngine;
 public enum SubtitleSize { Small = 0, Medium = 1, Large = 2, Huge = 3 }
 public enum ColorBlindMode { Off = 0, Protanopia = 1, Deuteranopia = 2, Tritanopia = 3 }
 public enum Difficulty { Easy = 0, Normal = 1, Hard = 2 }
+public enum GraphicsQuality { Low = 0, Medium = 1, High = 2 }
 
 // Opcoes do jogo (acessibilidade, audio, controles e dificuldade), salvas entre sessoes.
 // Todo sistema que tem efeito visual, sonoro ou de dificuldade le daqui.
@@ -67,6 +68,10 @@ public static class GameSettings
     public static float AmbientVolume { get => GetF("VolAmbient", 1f); set => SetF("VolAmbient", Mathf.Clamp01(value)); }
     public static float EffectsVolume { get => GetF("VolFx", 1f); set => SetF("VolFx", Mathf.Clamp01(value)); }
 
+    // ---------- Graficos ----------
+    // Baixa = perfil Mobile do URP; Media = PC; Alta = PC + poeira no ar.
+    public static GraphicsQuality Quality { get => (GraphicsQuality)GetI("Quality", 2); set => SetI("Quality", (int)value); }
+
     // ---------- Dificuldade ----------
     public static Difficulty Difficulty { get => (Difficulty)GetI("Difficulty", 1); set => SetI("Difficulty", (int)value); }
 
@@ -74,7 +79,7 @@ public static class GameSettings
     {
         foreach (string k in new[] { "Subtitles", "SubtitleSize", "SubtitleBg", "Shake", "Glitch", "Grain", "MotionBlur", "HeadBob",
                                      "MildJumpscare", "ColorBlind", "LargeUI", "InvertY", "PadLook", "VolMusic", "VolVoice",
-                                     "VolAmbient", "VolFx", "Difficulty" })
+                                     "VolAmbient", "VolFx", "Difficulty", "Quality" })
             PlayerPrefs.DeleteKey("Opt_" + k);
         PlayerPrefs.Save();
         Changed?.Invoke();

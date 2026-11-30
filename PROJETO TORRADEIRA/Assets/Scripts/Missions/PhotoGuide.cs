@@ -49,21 +49,21 @@ public class PhotoGuide : MonoBehaviour
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.spatialBlend = 0f;
 
-        root = new GameObject("Guia", typeof(RectTransform)).GetComponent<RectTransform>();
+        root = new GameObject("Guide", typeof(RectTransform)).GetComponent<RectTransform>();
         root.SetParent(transform, false);
         root.anchorMin = root.anchorMax = new Vector2(0f, 0f);
         corners = new RectTransform[4];
         bars = new Image[8];
         for (int i = 0; i < 4; i++)
         {
-            RectTransform cr = new GameObject("Canto", typeof(RectTransform)).GetComponent<RectTransform>();
+            RectTransform cr = new GameObject("Corner", typeof(RectTransform)).GetComponent<RectTransform>();
             cr.SetParent(root, false);
             Vector2 a = new Vector2(i % 2, i / 2);
             cr.anchorMin = cr.anchorMax = cr.pivot = a;
             corners[i] = cr;
             for (int j = 0; j < 2; j++)
             {
-                Image b = new GameObject("Barra", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                Image b = new GameObject("Bar", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 b.transform.SetParent(cr, false);
                 b.raycastTarget = false;
                 RectTransform br = b.rectTransform;

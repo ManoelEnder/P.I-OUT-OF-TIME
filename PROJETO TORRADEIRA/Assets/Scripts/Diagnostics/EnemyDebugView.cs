@@ -86,7 +86,7 @@ public class EnemyDebugView : MonoBehaviour
 
     private LineRenderer Line(Color c)
     {
-        LineRenderer l = new GameObject("Linha").AddComponent<LineRenderer>();
+        LineRenderer l = new GameObject("Row").AddComponent<LineRenderer>();
         l.transform.SetParent(transform, false);
         l.widthMultiplier = 0.04f;
         l.material = new Material(Shader.Find("Sprites/Default"));

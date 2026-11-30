@@ -120,7 +120,7 @@ public static class PeeReaction
 
     private static void PlayClip(Vector3 pos, AudioClip clip, float volume, float pitch = 1f)
     {
-        GameObject go = new GameObject("SomUrinaReacao");
+        GameObject go = new GameObject("PeeReactionAudio");
         go.transform.position = pos;
         AudioSource s = go.AddComponent<AudioSource>();
         s.spatialBlend = 0.7f;

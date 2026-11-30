@@ -61,7 +61,7 @@ public class SubtitleSystem : MonoBehaviour
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
         float scale = GameSettings.SubtitleScale;
 
-        GameObject rootGo = new GameObject("Linha", typeof(RectTransform), typeof(CanvasGroup));
+        GameObject rootGo = new GameObject("Row", typeof(RectTransform), typeof(CanvasGroup));
         rootGo.transform.SetParent(s.transform, false);
         Line line = new Line { Root = (RectTransform)rootGo.transform, Group = rootGo.GetComponent<CanvasGroup>() };
         line.Root.anchorMin = line.Root.anchorMax = new Vector2(0.5f, 0f);

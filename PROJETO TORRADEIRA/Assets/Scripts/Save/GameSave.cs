@@ -378,7 +378,7 @@ public class SaveIndicator : MonoBehaviour
         SaveIndicator old = FindFirstObjectByType<SaveIndicator>();
         if (old != null) { old.t = 0f; return; }
 
-        GameObject go = new GameObject("IndicadorSave", typeof(RectTransform));
+        GameObject go = new GameObject("SaveIndicator", typeof(RectTransform));
         Canvas c = go.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 31100;

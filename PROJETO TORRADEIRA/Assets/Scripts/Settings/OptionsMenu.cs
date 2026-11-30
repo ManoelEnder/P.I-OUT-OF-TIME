@@ -79,7 +79,7 @@ public class OptionsMenu : MonoBehaviour
         dim.raycastTarget = true;
 
         // Area segura de TV: 90% da tela.
-        panel = Rect(root, "Painel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 900f));
+        panel = Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 900f));
         TextMeshProUGUI title = Text(panel, Localization.T("OPÇÕES"), 46f, Color.white, TextAlignmentOptions.TopLeft);
         Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -10f), new Vector2(800f, 60f));
         TextMeshProUGUI tape = Text(panel, "LAB 1975  //  " + Localization.T("FITA") + " 01", 22f, new Color(0.55f, 0.55f, 0.52f), TextAlignmentOptions.TopRight);
@@ -97,10 +97,10 @@ public class OptionsMenu : MonoBehaviour
             tabTexts[i] = t;
             x += w + 10f;
         }
-        Image line = Img(panel, "Linha", new Color(1f, 1f, 1f, 0.15f));
+        Image line = Img(panel, "Row", new Color(1f, 1f, 1f, 0.15f));
         Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(1460f, 2f));
 
-        RectTransform mask = Rect(panel, "Lista", new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1460f, RowHeight * VisibleRows));
+        RectTransform mask = Rect(panel, "List", new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1460f, RowHeight * VisibleRows));
         mask.gameObject.AddComponent<RectMask2D>();
         listRoot = Rect(mask, "Linhas", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1460f, 10f));
 
@@ -127,6 +127,7 @@ public class OptionsMenu : MonoBehaviour
                 Slider("AMBIENTE", () => GameSettings.AmbientVolume, v => GameSettings.AmbientVolume = v);
                 break;
             case 1:
+                Choice("QUALIDADE", new[] { "BAIXA", "MÉDIA", "ALTA" }, () => (int)GameSettings.Quality, i => GameSettings.Quality = (GraphicsQuality)i);
                 Slider("BRILHO", () => PlayerPrefs.GetFloat("GameBrightness", 1f), SetBrightness);
                 Toggle("FLASHES", () => FlashSettings.Enabled, v => FlashSettings.Enabled = v);
                 Toggle("TREMOR DE TELA", () => GameSettings.ScreenShake, v => GameSettings.ScreenShake = v);
@@ -214,12 +215,12 @@ public class OptionsMenu : MonoBehaviour
         {
             Row r = rows[i];
             int index = i;
-            r.rect = Rect(listRoot, "Linha", new Vector2(0.5f, 1f), new Vector2(0f, -i * RowHeight), new Vector2(1460f, RowHeight));
-            Image hit = Img(r.rect, "Area", new Color(1f, 1f, 1f, 0.001f));
+            r.rect = Rect(listRoot, "Row", new Vector2(0.5f, 1f), new Vector2(0f, -i * RowHeight), new Vector2(1460f, RowHeight));
+            Image hit = Img(r.rect, "HitArea", new Color(1f, 1f, 1f, 0.001f));
             Stretch(hit.rectTransform);
             hit.raycastTarget = true;
             AddClick(hit.gameObject, () => { Select(index); Use(r.activate); }, () => Select(index));
-            r.marker = Img(r.rect, "Marcador", GameSettings.Accent);
+            r.marker = Img(r.rect, "Marker", GameSettings.Accent);
             Place(r.marker.rectTransform, new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(6f, 28f));
             r.labelText = Text(r.rect, Localization.T(r.label), 28f, Color.white, TextAlignmentOptions.MidlineLeft);
             Place(r.labelText.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(700f, RowHeight));

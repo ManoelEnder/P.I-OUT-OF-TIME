@@ -20,7 +20,7 @@ public static class Achievements
 
     private static void Show(string title, string name)
     {
-        GameObject go = new GameObject("Conquista", typeof(RectTransform));
+        GameObject go = new GameObject("Achievement", typeof(RectTransform));
         Canvas c = go.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 31300;

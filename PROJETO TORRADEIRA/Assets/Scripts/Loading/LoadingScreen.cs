@@ -140,7 +140,7 @@ public class LoadingScreen : MonoBehaviour
         screenGroup.alpha = 0f;
 
         // Cortina preta da transicao (por cima de tudo, bloqueia cliques durante a troca).
-        GameObject fGo = new GameObject("Transicao", typeof(RectTransform));
+        GameObject fGo = new GameObject("Transition", typeof(RectTransform));
         fGo.transform.SetParent(transform, false);
         Canvas fc = fGo.AddComponent<Canvas>();
         fc.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -323,7 +323,7 @@ public class LoadingScreen : MonoBehaviour
 
     private static Image Img(RectTransform parent, Color color)
     {
-        GameObject go = new GameObject("Img", typeof(RectTransform), typeof(Image));
+        GameObject go = new GameObject("Image", typeof(RectTransform), typeof(Image));
         go.layer = parent.gameObject.layer;
         go.transform.SetParent(parent, false);
         Image i = go.GetComponent<Image>();
@@ -334,7 +334,7 @@ public class LoadingScreen : MonoBehaviour
 
     private static RawImage Raw(RectTransform parent, Texture tex)
     {
-        GameObject go = new GameObject("Raw", typeof(RectTransform), typeof(RawImage));
+        GameObject go = new GameObject("RawImage", typeof(RectTransform), typeof(RawImage));
         go.layer = parent.gameObject.layer;
         go.transform.SetParent(parent, false);
         RawImage r = go.GetComponent<RawImage>();

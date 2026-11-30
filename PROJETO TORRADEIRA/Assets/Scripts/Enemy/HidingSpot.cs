@@ -231,7 +231,7 @@ public class PlayerHiding : MonoBehaviour
     // Frestas do armario (ripas) ou o tampo da mesa escurecendo em cima.
     private static GameObject BuildOverlay(HideKind kind)
     {
-        GameObject go = new GameObject("VisaoEscondido", typeof(RectTransform));
+        GameObject go = new GameObject("HiddenView", typeof(RectTransform));
         Canvas c = go.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 40;
@@ -262,7 +262,7 @@ public class PlayerHiding : MonoBehaviour
 
     private static Image Bar(RectTransform parent, Color c)
     {
-        Image i = new GameObject("Faixa", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        Image i = new GameObject("Stripe", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         i.transform.SetParent(parent, false);
         i.color = c;
         i.raycastTarget = false;

@@ -218,7 +218,7 @@ public class FieldJournal : MonoBehaviour
         row.Segments = new Image[segments];
         for (int s = 0; s < segments; s++)
         {
-            Image seg = NewImage("Seg", rowRect, Dim);
+            Image seg = NewImage("Segment", rowRect, Dim);
             RectTransform r = seg.rectTransform;
             r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
             r.pivot = new Vector2(0f, 0.5f);

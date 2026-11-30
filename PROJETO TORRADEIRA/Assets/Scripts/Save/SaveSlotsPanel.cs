@@ -251,7 +251,7 @@ public class SaveSlotsPanel : MonoBehaviour
 
     private static Image Img(RectTransform parent, Color color)
     {
-        Image i = new GameObject("Img", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        Image i = new GameObject("Image", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         i.transform.SetParent(parent, false);
         i.color = color;
         i.raycastTarget = false;

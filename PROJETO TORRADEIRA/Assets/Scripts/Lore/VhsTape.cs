@@ -301,7 +301,7 @@ public class VhsViewer : MonoBehaviour
 
     private static Image Img(RectTransform p, Color c)
     {
-        Image i = new GameObject("Img", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        Image i = new GameObject("Image", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         i.transform.SetParent(p, false);
         i.color = c;
         i.raycastTarget = false;

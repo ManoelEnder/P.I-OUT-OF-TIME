@@ -60,9 +60,9 @@ public class SettingsMenu : MonoBehaviour
     {
         if (flashToggleButton == null) return;
         Transform row = flashToggleButton.transform;
-        if (row.parent != null && row.parent.Find("Idioma") != null) return;
+        if (row.parent != null && row.parent.Find("Language") != null) return;
         GameObject copy = Instantiate(row.gameObject, row.parent);
-        copy.name = "Idioma";
+        copy.name = "Language";
         RectTransform r = (RectTransform)copy.transform;
         RectTransform src = (RectTransform)row;
         r.anchoredPosition = src.anchoredPosition - new Vector2(0f, Mathf.Max(60f, src.rect.height + 20f));

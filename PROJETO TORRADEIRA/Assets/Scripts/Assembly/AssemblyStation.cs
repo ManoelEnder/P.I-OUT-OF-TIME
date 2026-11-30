@@ -331,7 +331,7 @@ public class AssemblyStation : MonoBehaviour
         }
         piece.tag = "Untagged";
         foreach (Transform t in piece.GetComponentsInChildren<Transform>()) t.gameObject.tag = "Untagged";
-        piece.name = "PecaMontagem" + (index + 1);
+        piece.name = "AssemblyPart" + (index + 1);
         piece.transform.SetParent(transform, true);
         piece.transform.rotation = Quaternion.Euler(0f, index * 37f, 0f);
         return piece.transform;

@@ -125,8 +125,8 @@ public class TimeTravelIntro : MonoBehaviour
     {
         ghostR = Instantiate(yearText.gameObject, yearText.transform.parent).GetComponent<TextMeshProUGUI>();
         ghostC = Instantiate(yearText.gameObject, yearText.transform.parent).GetComponent<TextMeshProUGUI>();
-        ghostR.name = "AnoFantasmaR";
-        ghostC.name = "AnoFantasmaC";
+        ghostR.name = "YearGhostRed";
+        ghostC.name = "YearGhostCyan";
         ghostR.transform.SetSiblingIndex(yearText.transform.GetSiblingIndex());
         ghostC.transform.SetSiblingIndex(yearText.transform.GetSiblingIndex());
     }
@@ -210,7 +210,7 @@ public class TimeTravelIntro : MonoBehaviour
             holdNarrow = true;
         }
 
-        GameObject go = new GameObject("IntroViagemVolume");
+        GameObject go = new GameObject("IntroTravelVolume");
         fxVolume = go.AddComponent<Volume>();
         fxVolume.isGlobal = true;
         fxVolume.priority = 150f;
@@ -378,13 +378,13 @@ public class TimeTravelIntro : MonoBehaviour
     {
         if (yearText == null || loreText != null) return;
         loreText = Instantiate(yearText.gameObject, yearText.transform.parent).GetComponent<TMPro.TextMeshProUGUI>();
-        loreText.name = "AnoRegistro";
+        loreText.name = "YearLog";
         loreText.fontSize = yearText.fontSize * 0.22f;
         loreText.characterSpacing = 6f;
         loreText.text = string.Empty;
         loreText.rectTransform.localPosition = yearOriginalPosition + Vector3.down * yearText.fontSize * 0.9f;
         skipText = Instantiate(loreText.gameObject, yearText.transform.parent).GetComponent<TMPro.TextMeshProUGUI>();
-        skipText.name = "Pular";
+        skipText.name = "SkipHint";
         skipText.fontSize = yearText.fontSize * 0.13f;
         skipText.alpha = 0.55f;
         skipText.text = Localization.T("Segure [ESC] para pular");

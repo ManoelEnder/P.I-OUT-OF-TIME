@@ -26,7 +26,7 @@ public static class ContinueButton
             TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
             if (label != null && label.text.Trim().ToUpperInvariant() is "PLAY" or "JUGAR") { play = b; break; }
         }
-        if (play == null || play.transform.parent.Find("Continuar") != null) return;
+        if (play == null || play.transform.parent.Find("Continue") != null) return;
 
         // JOGAR abre a escolha de slots (novo jogo / continuar / apagar).
         play.onClick = new Button.ButtonClickedEvent();
@@ -35,7 +35,7 @@ public static class ContinueButton
 
         Transform parent = play.transform.parent;
         GameObject copy = Object.Instantiate(play.gameObject, parent);
-        copy.name = "Continuar";
+        copy.name = "Continue";
         Button cont = copy.GetComponent<Button>();
         cont.onClick = new Button.ButtonClickedEvent(); // tira o LoadScene do PLAY copiado
         cont.onClick.AddListener(GameSave.ContinueGame);

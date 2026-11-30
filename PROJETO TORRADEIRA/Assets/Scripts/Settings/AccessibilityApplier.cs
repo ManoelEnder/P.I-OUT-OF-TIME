@@ -38,6 +38,7 @@ public class AccessibilityApplier : MonoBehaviour
         }
         ApplyColorBlind();
         ApplyAudio();
+        ApplyQuality();
     }
 
     // Guarda o valor original da cena uma vez e liga/desliga a partir dele.
@@ -84,6 +85,13 @@ public class AccessibilityApplier : MonoBehaviour
         mixer.redOutRedIn.Override(200f - r.x); mixer.redOutGreenIn.Override(-r.y); mixer.redOutBlueIn.Override(-r.z);
         mixer.greenOutRedIn.Override(-g.x * 0.5f); mixer.greenOutGreenIn.Override(100f + g.x * 0.5f); mixer.greenOutBlueIn.Override(0f);
         mixer.blueOutRedIn.Override(r.y * 0.5f); mixer.blueOutGreenIn.Override(0f); mixer.blueOutBlueIn.Override(100f);
+    }
+
+    private static void ApplyQuality()
+    {
+        int levels = QualitySettings.names.Length;
+        int target = GameSettings.Quality == GraphicsQuality.Low ? 0 : levels - 1;
+        if (QualitySettings.GetQualityLevel() != target) QualitySettings.SetQualityLevel(target, true);
     }
 
     private static void ApplyAudio()

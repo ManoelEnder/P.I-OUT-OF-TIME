@@ -79,7 +79,7 @@ public class NoiseThrower : MonoBehaviour
     private Rigidbody Make()
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = "PecaBarulho";
+        go.name = "NoisePart";
         go.transform.localScale = new Vector3(0.06f, 0.06f, 0.12f);
         Renderer r = go.GetComponent<Renderer>();
         r.material.color = new Color(0.55f, 0.55f, 0.52f);
@@ -126,7 +126,7 @@ public class NoiseThrower : MonoBehaviour
         hudUntil = Time.time + 2f;
         if (hud == null)
         {
-            GameObject go = new GameObject("HudBarulho", typeof(RectTransform));
+            GameObject go = new GameObject("NoiseHud", typeof(RectTransform));
             Canvas c = go.AddComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 70;

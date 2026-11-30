@@ -30,7 +30,7 @@ public class AssemblyCinematic : MonoBehaviour
         playerCam = Camera.main;
         if (playerCam == null) return;
 
-        GameObject go = new GameObject("CameraMontagem");
+        GameObject go = new GameObject("AssemblyCamera");
         cine = go.AddComponent<Camera>();
         cine.CopyFrom(playerCam);
         cine.depth = playerCam.depth + 5;
@@ -99,7 +99,7 @@ public class AssemblyCinematic : MonoBehaviour
 
     private void BuildUi()
     {
-        ui = new GameObject("UiMontagem", typeof(RectTransform));
+        ui = new GameObject("AssemblyUi", typeof(RectTransform));
         Canvas c = ui.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 30000;

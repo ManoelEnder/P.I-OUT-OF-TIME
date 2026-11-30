@@ -24,7 +24,7 @@ public class LanguageSelector : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         if (System.Array.IndexOf(Scenes, s.name) < 0 || FindFirstObjectByType<LanguageSelector>() != null) return;
 
-        GameObject root = new GameObject("SeletorIdioma", typeof(RectTransform));
+        GameObject root = new GameObject("LanguageSelector", typeof(RectTransform));
         Canvas c = root.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 500;
@@ -36,7 +36,7 @@ public class LanguageSelector : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (FindFirstObjectByType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
 
-        GameObject btn = new GameObject("Idioma", typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject btn = new GameObject("Language", typeof(RectTransform), typeof(Image), typeof(Button));
         btn.transform.SetParent(root.transform, false);
         RectTransform r = (RectTransform)btn.transform;
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
@@ -46,7 +46,7 @@ public class LanguageSelector : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
         LanguageSelector sel = btn.AddComponent<LanguageSelector>();
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
-        sel.value = new GameObject("Valor", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        sel.value = new GameObject("Value", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         sel.value.transform.SetParent(btn.transform, false);
         RectTransform vr = sel.value.rectTransform;
         vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one; vr.offsetMin = vr.offsetMax = Vector2.zero;

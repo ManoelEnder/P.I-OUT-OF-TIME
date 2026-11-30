@@ -120,7 +120,7 @@ public class PlayerPee : MonoBehaviour
         if (hit.collider.transform.IsChildOf(transform)) return;
         GameObject p = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(p.GetComponent<Collider>());
-        p.name = "Poca";
+        p.name = "Puddle";
         p.transform.position = hit.point + hit.normal * 0.005f;
         p.transform.rotation = Quaternion.LookRotation(-hit.normal) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
         p.transform.localScale = Vector3.one * Random.Range(0.18f, 0.35f);

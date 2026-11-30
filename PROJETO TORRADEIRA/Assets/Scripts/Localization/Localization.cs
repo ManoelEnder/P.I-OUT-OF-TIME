@@ -72,8 +72,21 @@ public static class Localization
     }
 
     // Traduz um texto em portugues para o idioma atual (frase inteira ou pedacos conhecidos).
+    // Pseudo-localizacao (ferramenta de auditoria): texto que passa pela traducao ganha [!! !!].
+    public static bool PseudoMode
+    {
+        get => PlayerPrefs.GetInt("Loc_Pseudo", 0) == 1;
+        set { PlayerPrefs.SetInt("Loc_Pseudo", value ? 1 : 0); Changed?.Invoke(); }
+    }
+
     public static string T(string pt)
     {
+        if (PseudoMode && !string.IsNullOrEmpty(pt) && !pt.StartsWith("[!!"))
+        {
+            Build();
+            if (table.ContainsKey(pt) || phrases.IsMatch(pt)) return "[!! " + pt + " !!]";
+            return pt;
+        }
         if (string.IsNullOrEmpty(pt) || Current == Language.PortugueseBrazil) return pt;
         Build();
         int i = (int)Current;

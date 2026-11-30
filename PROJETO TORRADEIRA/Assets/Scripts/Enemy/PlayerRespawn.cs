@@ -146,7 +146,7 @@ public class PlayerStunned : MonoBehaviour
             baseSprint = movement.sprintSpeed;
         }
 
-        GameObject vGo = new GameObject("AtordoadoVolume");
+        GameObject vGo = new GameObject("StunnedVolume");
         vGo.transform.SetParent(transform, false);
         volume = vGo.AddComponent<Volume>();
         volume.isGlobal = true;
@@ -165,12 +165,12 @@ public class PlayerStunned : MonoBehaviour
         blur.intensity.Override(1f);
         blur.quality.Override(MotionBlurQuality.High);
 
-        canvasGo = new GameObject("Palpebras", typeof(RectTransform));
+        canvasGo = new GameObject("Eyelids", typeof(RectTransform));
         canvasGo.transform.SetParent(transform, false);
         Canvas c = canvasGo.AddComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay;
         c.sortingOrder = 31000;
-        GameObject iGo = new GameObject("Preto", typeof(RectTransform), typeof(Image));
+        GameObject iGo = new GameObject("Black", typeof(RectTransform), typeof(Image));
         iGo.transform.SetParent(canvasGo.transform, false);
         RectTransform r = (RectTransform)iGo.transform;
         r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;

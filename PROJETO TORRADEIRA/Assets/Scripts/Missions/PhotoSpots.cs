@@ -55,7 +55,7 @@ public static class PhotoSpots
         if (target == null)
             return;
         Bounds b = Bounds(target);
-        GameObject go = new GameObject("FotoLugar_" + id);
+        GameObject go = new GameObject("PhotoPlace_" + id);
         go.transform.SetParent(root, true);
         go.transform.position = b.center;
         PhotoLocation loc = go.AddComponent<PhotoLocation>();

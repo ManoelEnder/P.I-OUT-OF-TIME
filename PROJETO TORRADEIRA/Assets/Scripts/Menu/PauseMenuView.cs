@@ -305,7 +305,7 @@ public class PauseMenuView : MonoBehaviour
         if (settingsMenu == null) settingsMenu = settingsPanel.GetComponentInParent<SettingsMenu>(true);
         if (settingsMenu == null) settingsMenu = FindFirstObjectByType<SettingsMenu>(FindObjectsInactive.Include);
         if (settingsMenu != null) settingsMenu.EnsureLanguageRow();
-        Transform language = FindDeep(settingsPanel.transform, "Idioma");
+        Transform language = FindDeep(settingsPanel.transform, "Language");
         if (language != null)
         {
             RectTransform rect = (RectTransform)language;

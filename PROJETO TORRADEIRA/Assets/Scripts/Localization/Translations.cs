@@ -209,6 +209,10 @@ public static class Translations
         new[] { "VIAGEM Nº 7 — NINGUÉM VOLTOU", "TRIP No. 7 — NOBODY CAME BACK", "VIAJE Nº 7 — NADIE VOLVIÓ" },
         new[] { "VIAGEM Nº 8 — VOCÊ", "TRIP No. 8 — YOU", "VIAJE Nº 8 — TÚ" },
         new[] { "KODAK, 1975 — A PRIMEIRA FOTO DIGITAL", "KODAK, 1975 — THE FIRST DIGITAL PHOTO", "KODAK, 1975 — LA PRIMERA FOTO DIGITAL" },
+        new[] { "QUALIDADE", "QUALITY", "CALIDAD" },
+        new[] { "BAIXA", "LOW", "BAJA" },
+        new[] { "MÉDIA", "MEDIUM", "MEDIA" },
+        new[] { "ALTA", "HIGH", "ALTA" },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },

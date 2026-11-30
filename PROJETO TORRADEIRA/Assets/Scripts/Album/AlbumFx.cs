@@ -69,8 +69,8 @@ public class AlbumFx : MonoBehaviour
     // ---------- Livro de papel atras das fotos ----------
     public static void DressBook(RectTransform panel)
     {
-        if (panel == null || panel.Find("LivroPapel") != null) return;
-        RawImage book = NewRaw("LivroPapel", panel, PaperTexture(), PaperColor);
+        if (panel == null || panel.Find("PaperBook") != null) return;
+        RawImage book = NewRaw("PaperBook", panel, PaperTexture(), PaperColor);
         RectTransform b = book.rectTransform;
         b.anchorMin = Vector2.zero; b.anchorMax = Vector2.one;
         b.offsetMin = new Vector2(30f, 30f); b.offsetMax = new Vector2(-30f, -30f);
@@ -79,7 +79,7 @@ public class AlbumFx : MonoBehaviour
         s.effectColor = new Color(0f, 0f, 0f, 0.6f);
         s.effectDistance = new Vector2(8f, -10f);
         // Lombada no meio.
-        Image spine = NewImg("Lombada", b, new Color(0.3f, 0.26f, 0.2f, 0.45f));
+        Image spine = NewImg("Spine", b, new Color(0.3f, 0.26f, 0.2f, 0.45f));
         spine.rectTransform.anchorMin = new Vector2(0.5f, 0f); spine.rectTransform.anchorMax = new Vector2(0.5f, 1f);
         spine.rectTransform.sizeDelta = new Vector2(6f, 0f);
     }
@@ -87,10 +87,10 @@ public class AlbumFx : MonoBehaviour
     // ---------- Fotos ----------
     public static void AddCorners(RectTransform card)
     {
-        if (card.Find("Cantoneira") != null) return;
+        if (card.Find("PhotoCorner") != null) return;
         for (int i = 0; i < 4; i++)
         {
-            RawImage c = NewRaw("Cantoneira", card, CornerTexture(), new Color(0.12f, 0.1f, 0.09f, 0.95f));
+            RawImage c = NewRaw("PhotoCorner", card, CornerTexture(), new Color(0.12f, 0.1f, 0.09f, 0.95f));
             RectTransform r = c.rectTransform;
             Vector2 a = new Vector2(i % 2, i / 2);
             r.anchorMin = r.anchorMax = r.pivot = a;
@@ -103,7 +103,7 @@ public class AlbumFx : MonoBehaviour
     // Espaco vazio: moldura tracejada com silhueta de camera e "?" (falta foto aqui).
     public static GameObject EmptySlot(Transform container)
     {
-        GameObject go = new GameObject("FotoVazia", typeof(RectTransform), typeof(Image));
+        GameObject go = new GameObject("EmptyPhoto", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(container, false);
         Image bg = go.GetComponent<Image>();
         bg.color = new Color(0f, 0f, 0f, 0.07f);
@@ -117,7 +117,7 @@ public class AlbumFx : MonoBehaviour
             r.anchorMax = horizontal ? new Vector2(0.92f, i) : new Vector2(i - 2, 0.92f);
             r.sizeDelta = horizontal ? new Vector2(0f, 3f) : new Vector2(3f, 0f);
         }
-        TextMeshProUGUI q = NewText("Silhueta", (RectTransform)go.transform, "?", 64f, new Color(Ink.r, Ink.g, Ink.b, 0.3f));
+        TextMeshProUGUI q = NewText("Silhouette", (RectTransform)go.transform, "?", 64f, new Color(Ink.r, Ink.g, Ink.b, 0.3f));
         q.rectTransform.anchorMin = Vector2.zero; q.rectTransform.anchorMax = Vector2.one;
         q.rectTransform.offsetMin = q.rectTransform.offsetMax = Vector2.zero;
         return go;
@@ -126,7 +126,7 @@ public class AlbumFx : MonoBehaviour
     // Lixeira desenhada no canto da foto selecionada (clique = descartar).
     public static GameObject TrashButton(RectTransform card, Action onClick)
     {
-        RawImage t = NewRaw("Lixeira", card, TrashTexture(), Color.white);
+        RawImage t = NewRaw("TrashButton", card, TrashTexture(), Color.white);
         RectTransform r = t.rectTransform;
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 0f);
         r.sizeDelta = new Vector2(44f, 44f);
@@ -139,7 +139,7 @@ public class AlbumFx : MonoBehaviour
     // Carimbo vermelho sobre a foto + botoes de confirmar/cancelar.
     public static GameObject Stamp(RectTransform card, Action yes, Action no)
     {
-        GameObject root = new GameObject("Carimbo", typeof(RectTransform));
+        GameObject root = new GameObject("Stamp", typeof(RectTransform));
         root.transform.SetParent(card, false);
         RectTransform rr = (RectTransform)root.transform;
         rr.anchorMin = Vector2.zero; rr.anchorMax = Vector2.one;
