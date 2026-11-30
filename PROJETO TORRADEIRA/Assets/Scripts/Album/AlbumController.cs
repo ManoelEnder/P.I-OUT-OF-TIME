@@ -80,13 +80,14 @@ public class AlbumController : MonoBehaviour
             Vector2 size = area.rect.size;
             if (size.x < 10f || size.y < 10f)
                 size = new Vector2(640f, 520f);
+            grid.padding = new RectOffset(0, 0, 64, 16);
             Vector2 spacing = new Vector2(Mathf.Max(28f, size.x * 0.06f), Mathf.Max(24f, size.y * 0.06f));
             float w = (size.x - spacing.x - grid.padding.horizontal) / columns;
             float h = (size.y - spacing.y - grid.padding.vertical) / rows;
 
             float cardW = Mathf.Min(w, h / 0.78f);
-            grid.cellSize = new Vector2(cardW, cardW * 0.78f);
-            grid.spacing = spacing;
+            grid.cellSize = new Vector2(AlbumFx.Snap(cardW), AlbumFx.Snap(cardW * 0.78f));
+            grid.spacing = new Vector2(AlbumFx.Snap(spacing.x), AlbumFx.Snap(spacing.y));
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = columns;
             grid.childAlignment = TextAnchor.MiddleCenter;

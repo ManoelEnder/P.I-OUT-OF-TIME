@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,13 +8,29 @@ using UnityEngine.UI;
 
 public class AlbumFx : MonoBehaviour
 {
+    public const float P = 4f;
+
     private static AlbumFx runner;
-    private static Texture2D paperTex, trashTex, cornerTex;
+    private static Texture2D trashTex, cornerTex, tapeTex, keyTex;
+    private static readonly Dictionary<long, Texture2D> sized = new Dictionary<long, Texture2D>();
+    private static readonly Dictionary<Texture, Sprite> pixelPhotos = new Dictionary<Texture, Sprite>();
     private static AudioClip flipClip, ripClip, stampClip;
     private static AudioSource audioSrc;
 
-    private static readonly Color Ink = new Color(0.16f, 0.14f, 0.12f);
-    private static readonly Color PaperColor = new Color(0.86f, 0.82f, 0.72f);
+    public static readonly Color Ink = new Color(0.07f, 0.065f, 0.06f);
+    public static readonly Color Paper = new Color(0.78f, 0.75f, 0.68f);
+    public static readonly Color PaperDark = new Color(0.66f, 0.63f, 0.56f);
+    public static readonly Color PaperLight = new Color(0.86f, 0.84f, 0.78f);
+    private static readonly Color BookDark = new Color(0.075f, 0.07f, 0.065f);
+    private static readonly Color BookMid = new Color(0.12f, 0.11f, 0.1f);
+    private static readonly Color BookLight = new Color(0.2f, 0.185f, 0.165f);
+    private static readonly Color Stitch = new Color(0.32f, 0.29f, 0.25f);
+    private static readonly Color Dim = new Color(0.55f, 0.55f, 0.52f);
+
+    private static readonly int[,] Bayer =
+    {
+        { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 },
+    };
 
     private static AlbumFx Runner()
     {
@@ -27,6 +44,8 @@ public class AlbumFx : MonoBehaviour
         audioSrc.ignoreListenerPause = true;
         return runner;
     }
+
+    public static float Snap(float v) => Mathf.Round(v / P) * P;
 
     public static void PlayOpen(GameObject panel)
     {
@@ -46,14 +65,14 @@ public class AlbumFx : MonoBehaviour
         CanvasGroup g = panel.GetComponent<CanvasGroup>();
         if (g == null) g = panel.AddComponent<CanvasGroup>();
         Vector2 basePos = r != null ? r.anchoredPosition : Vector2.zero;
-        const float time = 0.22f;
+        const float time = 0.2f;
         for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
         {
             float k = t / time;
             float e = opening ? 1f - Mathf.Pow(1f - k, 3f) : k * k;
             float shown = opening ? e : 1f - e;
-            g.alpha = shown;
-            if (r != null) r.anchoredPosition = basePos + Vector2.down * (1f - shown) * 70f;
+            g.alpha = Mathf.Round(shown * 4f) / 4f;
+            if (r != null) r.anchoredPosition = basePos + Vector2.down * Snap((1f - shown) * 48f);
             yield return null;
         }
         g.alpha = opening ? 1f : 0f;
@@ -64,19 +83,19 @@ public class AlbumFx : MonoBehaviour
 
     public static void DressBook(RectTransform panel)
     {
-        if (panel == null || panel.Find("PaperBook") != null) return;
-        RawImage book = NewRaw("PaperBook", panel, PaperTexture(), PaperColor);
+        if (panel == null) return;
+        Transform old = panel.Find("PaperBook");
+        if (old != null) return;
+        Canvas.ForceUpdateCanvases();
+        Vector2 size = panel.rect.size - new Vector2(60f, 60f);
+        int w = Mathf.Max(32, Mathf.RoundToInt(size.x / P));
+        int h = Mathf.Max(32, Mathf.RoundToInt(size.y / P));
+        RawImage book = NewRaw("PaperBook", panel, BookTexture(w, h), Color.white);
         RectTransform b = book.rectTransform;
-        b.anchorMin = Vector2.zero; b.anchorMax = Vector2.one;
-        b.offsetMin = new Vector2(30f, 30f); b.offsetMax = new Vector2(-30f, -30f);
+        b.anchorMin = b.anchorMax = new Vector2(0.5f, 0.5f);
+        b.sizeDelta = new Vector2(w * P, h * P);
+        b.anchoredPosition = Vector2.zero;
         b.SetAsFirstSibling();
-        Shadow s = book.gameObject.AddComponent<Shadow>();
-        s.effectColor = new Color(0f, 0f, 0f, 0.6f);
-        s.effectDistance = new Vector2(8f, -10f);
-
-        Image spine = NewImg("Spine", b, new Color(0.3f, 0.26f, 0.2f, 0.45f));
-        spine.rectTransform.anchorMin = new Vector2(0.5f, 0f); spine.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-        spine.rectTransform.sizeDelta = new Vector2(6f, 0f);
     }
 
     public static void AddCorners(RectTransform card)
@@ -84,33 +103,27 @@ public class AlbumFx : MonoBehaviour
         if (card.Find("PhotoCorner") != null) return;
         for (int i = 0; i < 4; i++)
         {
-            RawImage c = NewRaw("PhotoCorner", card, CornerTexture(), new Color(0.12f, 0.1f, 0.09f, 0.95f));
+            RawImage c = NewRaw("PhotoCorner", card, CornerTexture(), Color.white);
             RectTransform r = c.rectTransform;
             Vector2 a = new Vector2(i % 2, i / 2);
             r.anchorMin = r.anchorMax = r.pivot = a;
-            r.sizeDelta = new Vector2(26f, 26f);
-            r.anchoredPosition = Vector2.zero;
-            r.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? 0f : i == 1 ? 90f : i == 2 ? -90f : 180f);
+            r.sizeDelta = new Vector2(7f * P, 7f * P);
+            r.anchoredPosition = new Vector2(a.x > 0 ? P : -P, a.y > 0 ? P : -P);
+            c.uvRect = new Rect(a.x, a.y, a.x > 0 ? -1f : 1f, a.y > 0 ? -1f : 1f);
         }
     }
 
     public static GameObject EmptySlot(Transform container)
     {
-        GameObject go = new GameObject("EmptyPhoto", typeof(RectTransform), typeof(Image));
+        GameObject go = new GameObject("EmptyPhoto", typeof(RectTransform));
         go.transform.SetParent(container, false);
-        Image bg = go.GetComponent<Image>();
-        bg.color = new Color(0f, 0f, 0f, 0.07f);
-        bg.raycastTarget = false;
-        for (int i = 0; i < 4; i++)
-        {
-            Image line = NewImg("Borda", (RectTransform)go.transform, new Color(Ink.r, Ink.g, Ink.b, 0.35f));
-            RectTransform r = line.rectTransform;
-            bool horizontal = i < 2;
-            r.anchorMin = horizontal ? new Vector2(0.08f, i) : new Vector2(i - 2, 0.08f);
-            r.anchorMax = horizontal ? new Vector2(0.92f, i) : new Vector2(i - 2, 0.92f);
-            r.sizeDelta = horizontal ? new Vector2(0f, 3f) : new Vector2(3f, 0f);
-        }
-        TextMeshProUGUI q = NewText("Silhouette", (RectTransform)go.transform, "?", 64f, new Color(Ink.r, Ink.g, Ink.b, 0.3f));
+        GridLayoutGroup grid = container.GetComponent<GridLayoutGroup>();
+        Vector2 cell = grid != null ? grid.cellSize : new Vector2(440f, 340f);
+        int w = Mathf.RoundToInt(cell.x / P), h = Mathf.RoundToInt(cell.y / P);
+        RawImage frame = NewRaw("Borda", (RectTransform)go.transform, DashedTexture(w, h), Color.white);
+        frame.rectTransform.anchorMin = frame.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.rectTransform.sizeDelta = new Vector2(w * P, h * P);
+        TextMeshProUGUI q = NewText("Silhouette", (RectTransform)go.transform, "?", 72f, new Color(Dim.r, Dim.g, Dim.b, 0.35f));
         q.rectTransform.anchorMin = Vector2.zero; q.rectTransform.anchorMax = Vector2.one;
         q.rectTransform.offsetMin = q.rectTransform.offsetMax = Vector2.zero;
         return go;
@@ -121,8 +134,8 @@ public class AlbumFx : MonoBehaviour
         RawImage t = NewRaw("TrashButton", card, TrashTexture(), Color.white);
         RectTransform r = t.rectTransform;
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 0f);
-        r.sizeDelta = new Vector2(44f, 44f);
-        r.anchoredPosition = new Vector2(12f, -12f);
+        r.sizeDelta = new Vector2(12f * P, 12f * P);
+        r.anchoredPosition = new Vector2(4f * P, -4f * P);
         t.raycastTarget = true;
         AddClick(t.gameObject, onClick);
         return t.gameObject;
@@ -136,44 +149,60 @@ public class AlbumFx : MonoBehaviour
         rr.anchorMin = Vector2.zero; rr.anchorMax = Vector2.one;
         rr.offsetMin = rr.offsetMax = Vector2.zero;
         Color red = GameSettings.Accent;
-        Image frame = NewImg("Moldura", rr, new Color(red.r, red.g, red.b, 0.15f));
-        frame.rectTransform.anchorMin = new Vector2(0.05f, 0.35f); frame.rectTransform.anchorMax = new Vector2(0.95f, 0.65f);
-        frame.rectTransform.sizeDelta = Vector2.zero;
-        frame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 12f);
-        TextMeshProUGUI word = NewText("Texto", frame.rectTransform, Localization.T("DESCARTAR?"), 34f, red);
+
+        Image shade = NewImg("Sombra", rr, new Color(0f, 0f, 0f, 0.55f));
+        shade.rectTransform.anchorMin = Vector2.zero; shade.rectTransform.anchorMax = Vector2.one;
+        shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+
+        int sw = 64, sh = 15;
+        RawImage frame = NewRaw("Moldura", rr, FrameTexture(sw, sh, red, 2, new Color(0f, 0f, 0f, 0.6f)), Color.white);
+        RectTransform fr = frame.rectTransform;
+        fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.6f);
+        fr.sizeDelta = new Vector2(sw * P, sh * P);
+        TextMeshProUGUI word = NewText("Texto", fr, Localization.T("DESCARTAR?"), 34f, red);
         word.rectTransform.anchorMin = Vector2.zero; word.rectTransform.anchorMax = Vector2.one;
         word.rectTransform.offsetMin = word.rectTransform.offsetMax = Vector2.zero;
         word.characterSpacing = 4f;
 
-        Button(rr, "✔ Y", new Vector2(0.28f, 0.12f), red, yes);
-        Button(rr, "✖ N", new Vector2(0.72f, 0.12f), Ink, no);
-        Runner().StartCoroutine(Punch(frame.rectTransform));
+        KeyButton(rr, "Y", Localization.T("SIM"), new Vector2(0.3f, 0.24f), red, yes);
+        KeyButton(rr, "N", Localization.T("NÃO"), new Vector2(0.7f, 0.24f), PaperLight, no);
+        Runner().StartCoroutine(Punch(fr));
         Play(StampSound(), 0.8f);
         return root;
     }
 
-    private static void Button(RectTransform parent, string label, Vector2 anchor, Color color, Action click)
+    private static void KeyButton(RectTransform parent, string key, string label, Vector2 anchor, Color labelColor, Action click)
     {
-        Image b = NewImg("Botao", parent, new Color(PaperColor.r, PaperColor.g, PaperColor.b, 0.95f));
-        RectTransform r = b.rectTransform;
+        RectTransform r = new GameObject("Botao", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        r.SetParent(parent, false);
         r.anchorMin = r.anchorMax = anchor;
-        r.sizeDelta = new Vector2(90f, 40f);
-        b.raycastTarget = true;
-        UnityEngine.UI.Outline o = b.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        o.effectColor = color;
-        o.effectDistance = new Vector2(2f, -2f);
-        TextMeshProUGUI t = NewText("Texto", r, label, 24f, color);
+        r.sizeDelta = new Vector2(30f * P, 11f * P);
+        Image hit = r.GetComponent<Image>();
+        hit.color = new Color(0f, 0f, 0f, 0.001f);
+        hit.raycastTarget = true;
+
+        RawImage k = NewRaw("Tecla", r, KeyTexture(), Color.white);
+        RectTransform kr = k.rectTransform;
+        kr.anchorMin = kr.anchorMax = kr.pivot = new Vector2(0f, 0.5f);
+        kr.sizeDelta = new Vector2(11f * P, 11f * P);
+        TextMeshProUGUI kt = NewText("Letra", kr, key, 26f, Ink);
+        kt.rectTransform.anchorMin = Vector2.zero; kt.rectTransform.anchorMax = Vector2.one;
+        kt.rectTransform.offsetMin = new Vector2(0f, P); kt.rectTransform.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI t = NewText("Texto", r, label, 26f, labelColor);
+        t.alignment = TextAlignmentOptions.MidlineLeft;
         t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
-        t.rectTransform.offsetMin = t.rectTransform.offsetMax = Vector2.zero;
-        AddClick(b.gameObject, click);
+        t.rectTransform.offsetMin = new Vector2(14f * P, 0f); t.rectTransform.offsetMax = Vector2.zero;
+        AddClick(r.gameObject, click);
     }
 
     private static IEnumerator Punch(RectTransform r)
     {
-        for (float t = 0f; t < 0.18f; t += Time.unscaledDeltaTime)
+        int[] steps = { 3, 2, 2, 1 };
+        foreach (int s in steps)
         {
-            r.localScale = Vector3.one * Mathf.Lerp(1.6f, 1f, t / 0.18f);
-            yield return null;
+            r.localScale = Vector3.one * (1f + s * 0.12f);
+            for (float t = 0f; t < 0.035f; t += Time.unscaledDeltaTime) yield return null;
         }
         r.localScale = Vector3.one;
     }
@@ -190,17 +219,250 @@ public class AlbumFx : MonoBehaviour
         CanvasGroup g = card.GetComponent<CanvasGroup>();
         if (g == null) g = card.gameObject.AddComponent<CanvasGroup>();
         Vector2 start = card.anchoredPosition;
-        Quaternion rot = card.localRotation;
-        for (float t = 0f; t < 0.35f && card != null; t += Time.unscaledDeltaTime)
+        int frames = 7;
+        for (int i = 1; i <= frames && card != null; i++)
         {
-            float k = t / 0.35f;
-            card.localScale = new Vector3(1f - k * 0.3f, 1f + k * 0.05f, 1f);
-            card.localRotation = rot * Quaternion.Euler(0f, 0f, Mathf.Sin(k * 40f) * 6f * (1f - k) + k * 18f);
-            card.anchoredPosition = start + new Vector2(0f, -k * 60f);
-            g.alpha = 1f - k;
-            yield return null;
+            float k = i / (float)frames;
+            card.anchoredPosition = start + new Vector2((i % 2 == 0 ? 1f : -1f) * P * 2f, -Snap(k * 56f));
+            g.alpha = 1f - Mathf.Floor(k * 4f) / 4f;
+            for (float t = 0f; t < 0.05f; t += Time.unscaledDeltaTime) yield return null;
         }
         done?.Invoke();
+    }
+
+    public static Sprite Pixelate(Sprite source, int texW, int texH)
+    {
+        if (source == null || source.texture == null) return source;
+        if (pixelPhotos.TryGetValue(source.texture, out Sprite cached) && cached != null) return cached;
+        Rect sr = source.textureRect;
+        float aspect = sr.width / sr.height;
+        int w = Mathf.Max(8, texW), h = Mathf.Max(8, Mathf.RoundToInt(texW / aspect));
+        if (h > texH) { h = Mathf.Max(8, texH); w = Mathf.Max(8, Mathf.RoundToInt(texH * aspect)); }
+        RenderTexture mid = RenderTexture.GetTemporary(w * 2, h * 2, 0);
+        RenderTexture rt = RenderTexture.GetTemporary(w, h, 0);
+        Vector2 scale = new Vector2(sr.width / source.texture.width, sr.height / source.texture.height);
+        Vector2 offset = new Vector2(sr.x / source.texture.width, sr.y / source.texture.height);
+        Graphics.Blit(source.texture, mid, scale, offset);
+        Graphics.Blit(mid, rt);
+        RenderTexture prev = RenderTexture.active;
+        RenderTexture.active = rt;
+        Texture2D t = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "FotoPixel" };
+        t.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+        Color[] px = t.GetPixels();
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color c = px[y * w + x];
+                float d = (Bayer[y & 3, x & 3] / 16f - 0.5f) / 10f;
+                c.r = Mathf.Round(Mathf.Clamp01(c.r + d) * 10f) / 10f;
+                c.g = Mathf.Round(Mathf.Clamp01(c.g + d) * 10f) / 10f;
+                c.b = Mathf.Round(Mathf.Clamp01(c.b + d) * 10f) / 10f;
+                px[y * w + x] = c;
+            }
+        t.SetPixels(px);
+        t.Apply();
+        RenderTexture.active = prev;
+        RenderTexture.ReleaseTemporary(rt);
+        RenderTexture.ReleaseTemporary(mid);
+        Sprite s = Sprite.Create(t, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+        pixelPhotos[source.texture] = s;
+        return s;
+    }
+
+    public static Texture2D CardTexture(int w, int h, int border, int caption)
+    {
+        long key = 1L << 40 | (long)w << 20 | (long)h << 8 | (long)(border * 16 + caption);
+        if (sized.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
+        Texture2D t = NewTex(w, h);
+        var r = new System.Random(w * 31 + h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool outline = x == 0 || y == 0 || x == w - 1 || y == h - 1;
+                bool win = x >= border && x < w - border && y >= caption && y < h - border;
+                bool winEdge = win && (x == border || y == caption || x == w - border - 1 || y == h - border - 1);
+                Color c;
+                if (outline) c = Ink;
+                else if (winEdge) c = Ink;
+                else if (win) c = new Color(0.04f, 0.04f, 0.04f);
+                else
+                {
+                    float n = Mathf.PerlinNoise(x * 0.15f, y * 0.15f) + (float)r.NextDouble() * 0.4f;
+                    c = n * 16f > Bayer[y & 3, x & 3] + 9 ? PaperDark : Paper;
+                    if (y == h - 2 || x == 1) c = PaperLight;
+                    if (y == 1 || x == w - 2) c = PaperDark;
+                }
+                t.SetPixel(x, y, c);
+            }
+        t.Apply();
+        sized[key] = t;
+        return t;
+    }
+
+    public static Texture2D FrameTexture(int w, int h, Color color, int thick, Color fill)
+    {
+        Texture2D t = NewTex(w, h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool edge = x < thick || y < thick || x >= w - thick || y >= h - thick;
+                bool corner = (x < thick && y < thick) || (x < thick && y >= h - thick) || (x >= w - thick && y < thick) || (x >= w - thick && y >= h - thick);
+                t.SetPixel(x, y, corner ? Color.clear : edge ? color : fill);
+            }
+        t.Apply();
+        return t;
+    }
+
+    public static Texture2D SelectionTexture(int w, int h)
+    {
+        long key = 2L << 40 | (long)w << 20 | (long)h;
+        if (sized.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
+        Texture2D t = FrameTexture(w, h, GameSettings.Accent, 2, Color.clear);
+        sized[key] = t;
+        return t;
+    }
+
+    private static Texture2D BookTexture(int w, int h)
+    {
+        Texture2D t = NewTex(w, h);
+        var r = new System.Random(7);
+        int spine = w / 2;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float n = Mathf.PerlinNoise(x * 0.04f, y * 0.04f) * 0.7f + Mathf.PerlinNoise(x * 0.3f, y * 0.3f) * 0.3f + (float)r.NextDouble() * 0.15f;
+                int lvl = Mathf.Clamp(Mathf.FloorToInt(n * 16f), 0, 16);
+                Color c = lvl > Bayer[y & 3, x & 3] + 2 ? BookMid : BookDark;
+                int ds = Mathf.Abs(x - spine);
+                if (ds <= 2) c = ds == 2 ? BookLight : new Color(0.04f, 0.035f, 0.03f);
+                else if (ds == 6 && (y % 6) < 2 && y > 4 && y < h - 4) c = Stitch;
+                bool outer = x == 0 || y == 0 || x == w - 1 || y == h - 1;
+                bool rim = x == 1 || y == h - 2;
+                bool rimDark = x == w - 2 || y == 1;
+                if (outer) c = Color.black;
+                else if (rim) c = BookLight;
+                else if (rimDark) c = new Color(0.04f, 0.035f, 0.03f);
+                else if ((x == 3 || x == w - 4 || y == 3 || y == h - 4) && ((x + y) % 4 == 0)) c = Stitch;
+                t.SetPixel(x, y, c);
+            }
+        t.Apply();
+        return t;
+    }
+
+    private static Texture2D DashedTexture(int w, int h)
+    {
+        long key = 3L << 40 | (long)w << 20 | (long)h;
+        if (sized.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
+        Texture2D t = NewTex(w, h);
+        Color line = new Color(Dim.r, Dim.g, Dim.b, 0.35f);
+        int m = 3;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool hor = (y == m || y == h - 1 - m) && x >= m && x < w - m && (x / 3) % 2 == 0;
+                bool ver = (x == m || x == w - 1 - m) && y >= m && y < h - m && (y / 3) % 2 == 0;
+                t.SetPixel(x, y, hor || ver ? line : Color.clear);
+            }
+        t.Apply();
+        sized[key] = t;
+        return t;
+    }
+
+    public static Texture2D TapeTexture()
+    {
+        if (tapeTex != null) return tapeTex;
+        const int w = 18, h = 6;
+        tapeTex = NewTex(w, h);
+        Color a = new Color(0.86f, 0.84f, 0.74f, 0.8f), b = new Color(0.76f, 0.74f, 0.64f, 0.8f);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool cut = (x == 0 && y % 2 == 0) || (x == w - 1 && y % 2 == 1);
+                tapeTex.SetPixel(x, y, cut ? Color.clear : ((x + y) % 5 == 0 ? b : a));
+            }
+        tapeTex.Apply();
+        return tapeTex;
+    }
+
+    private static Texture2D CornerTexture()
+    {
+        if (cornerTex != null) return cornerTex;
+        const int s = 7;
+        cornerTex = NewTex(s, s);
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                bool inside = x + y < s;
+                bool hi = inside && x + y == s - 1;
+                cornerTex.SetPixel(x, y, !inside ? Color.clear : hi ? new Color(0.22f, 0.2f, 0.18f) : new Color(0.03f, 0.03f, 0.03f));
+            }
+        cornerTex.Apply();
+        return cornerTex;
+    }
+
+    private static Texture2D KeyTexture()
+    {
+        if (keyTex != null) return keyTex;
+        const int s = 11;
+        keyTex = NewTex(s, s);
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                bool corner = (x == 0 || x == s - 1) && (y == 0 || y == s - 1);
+                Color c = corner ? Color.clear : y <= 1 ? PaperDark * 0.7f : (x == 0 || x == s - 1 || y == s - 1) ? PaperDark : PaperLight;
+                c.a = corner ? 0f : 1f;
+                keyTex.SetPixel(x, y, c);
+            }
+        keyTex.Apply();
+        return keyTex;
+    }
+
+    private static Texture2D TrashTexture()
+    {
+        if (trashTex != null) return trashTex;
+        string[] art =
+        {
+            "....####....",
+            ".##########.",
+            ".##########.",
+            "............",
+            "..########..",
+            "..#.#..#.#..",
+            "..#.#..#.#..",
+            "..#.#..#.#..",
+            "..#.#..#.#..",
+            "..#.#..#.#..",
+            "..########..",
+            "............",
+        };
+        const int s = 12;
+        trashTex = NewTex(s, s);
+        Color red = GameSettings.Accent;
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                char ch = art[s - 1 - y][x];
+                bool edge = ch != '#' && Near(art, x, s - 1 - y, s);
+                trashTex.SetPixel(x, y, ch == '#' ? red : edge ? Color.black : Color.clear);
+            }
+        trashTex.Apply();
+        return trashTex;
+    }
+
+    private static bool Near(string[] a, int x, int y, int s)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int xx = x + dx, yy = y + dy;
+                if (xx >= 0 && yy >= 0 && xx < s && yy < s && a[yy][xx] == '#') return true;
+            }
+        return false;
+    }
+
+    private static Texture2D NewTex(int w, int h)
+    {
+        return new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
     }
 
     private static void AddClick(GameObject go, Action click)
@@ -226,7 +488,7 @@ public class AlbumFx : MonoBehaviour
         return i;
     }
 
-    private static RawImage NewRaw(string name, RectTransform parent, Texture tex, Color c)
+    public static RawImage NewRaw(string name, RectTransform parent, Texture tex, Color c)
     {
         RawImage i = new GameObject(name, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
         i.transform.SetParent(parent, false);
@@ -236,7 +498,7 @@ public class AlbumFx : MonoBehaviour
         return i;
     }
 
-    private static TextMeshProUGUI NewText(string name, RectTransform parent, string text, float size, Color c)
+    public static TextMeshProUGUI NewText(string name, RectTransform parent, string text, float size, Color c)
     {
         TextMeshProUGUI t = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         t.transform.SetParent(parent, false);
@@ -249,82 +511,6 @@ public class AlbumFx : MonoBehaviour
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.raycastTarget = false;
         return t;
-    }
-
-    private static Texture2D PaperTexture()
-    {
-        if (paperTex != null) return paperTex;
-        const int s = 128;
-        paperTex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-        var r = new System.Random(5);
-        for (int y = 0; y < s; y++)
-            for (int x = 0; x < s; x++)
-            {
-                float n = (float)r.NextDouble() * 0.06f + Mathf.PerlinNoise(x * 0.05f, y * 0.05f) * 0.08f;
-                if (r.NextDouble() < 0.004) n += 0.15f;
-                float v = 1f - n;
-                paperTex.SetPixel(x, y, new Color(v, v, v, 1f));
-            }
-        paperTex.Apply();
-        return paperTex;
-    }
-
-    private static Texture2D CornerTexture()
-    {
-        if (cornerTex != null) return cornerTex;
-        const int s = 12;
-        cornerTex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        for (int y = 0; y < s; y++)
-            for (int x = 0; x < s; x++)
-                cornerTex.SetPixel(x, y, x + y < s ? Color.white : Color.clear);
-        cornerTex.Apply();
-        return cornerTex;
-    }
-
-    private static Texture2D TrashTexture()
-    {
-        if (trashTex != null) return trashTex;
-        string[] art =
-        {
-            "................",
-            "......####......",
-            "..############..",
-            "..############..",
-            "................",
-            "...##########...",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...#.#..#..#.#..",
-            "...##########...",
-            "................",
-            "................",
-        };
-        trashTex = new Texture2D(16, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        Color ink = new Color(0.12f, 0.1f, 0.09f);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                char ch = art[15 - y][x];
-                bool edge = ch != '#' && (Near(art, x, 15 - y));
-                trashTex.SetPixel(x, y, ch == '#' ? ink : edge ? new Color(0.92f, 0.9f, 0.84f, 1f) : Color.clear);
-            }
-        trashTex.Apply();
-        return trashTex;
-    }
-
-    private static bool Near(string[] a, int x, int y)
-    {
-        for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                int xx = x + dx, yy = y + dy;
-                if (xx >= 0 && yy >= 0 && xx < 16 && yy < 16 && a[yy][xx] == '#') return true;
-            }
-        return false;
     }
 
     private static AudioClip Flip()

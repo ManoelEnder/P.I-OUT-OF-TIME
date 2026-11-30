@@ -253,8 +253,18 @@ public class RadarDevice : MonoBehaviour
         PlacePx(screen.rectTransform, ScreenX, ScreenY, ScreenW, ScreenH);
     }
 
+    private CanvasGroup hideGroup;
+
     private void Update()
     {
+        if (hideGroup == null)
+        {
+            hideGroup = GetComponent<CanvasGroup>();
+            if (hideGroup == null) hideGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+        bool hidden = Time.timeScale <= 0f || VhsViewer.IsOpen;
+        hideGroup.alpha = Mathf.MoveTowards(hideGroup.alpha, hidden ? 0f : 1f, Time.unscaledDeltaTime * 10f);
+
         if (player == null)
             return;
 

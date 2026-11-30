@@ -11,17 +11,16 @@ public class AlbumPhotoSlot :
     [SerializeField] private Image photoImage;
     [SerializeField] private GameObject selectionBorder;
 
-    private static readonly Color Paper = new Color(0.9f, 0.88f, 0.83f, 1f);
-    private static readonly Color Ink = new Color(0.16f, 0.15f, 0.14f, 1f);
-    private static readonly Color Marker = new Color(0.78f, 0.12f, 0.1f, 1f);
+    private const int Border = 5;
+    private const int CaptionH = 16;
 
     private AlbumPhoto photo;
     private AlbumController album;
     private int index;
-    private float tilt;
     private bool styled;
+    private int texW, texH;
     private TextMeshProUGUI caption;
-    private Image selectionImage;
+    private GameObject selection;
     private GameObject trash;
 
     public int Index => index;
@@ -47,13 +46,13 @@ public class AlbumPhotoSlot :
 
         Style();
 
-        photoImage.sprite = photo.Sprite;
+        photoImage.sprite = AlbumFx.Pixelate(photo.Sprite, texW - Border * 2 - 2, texH - Border - CaptionH - 2);
         photoImage.color = Color.white;
         photoImage.type = Image.Type.Simple;
         photoImage.preserveAspect = true;
 
         if (caption != null)
-            caption.text = "FOTO " + (index + 1).ToString("00");
+            caption.text = Localization.T("FOTO") + " " + (index + 1).ToString("00");
 
         SetSelected(
             album != null &&
@@ -67,87 +66,80 @@ public class AlbumPhotoSlot :
             return;
         styled = true;
 
+        RectTransform self = (RectTransform)transform;
+        GridLayoutGroup grid = transform.parent != null ? transform.parent.GetComponent<GridLayoutGroup>() : null;
+        Vector2 size = grid != null ? grid.cellSize : self.rect.size;
+        texW = Mathf.Max(40, Mathf.RoundToInt(size.x / AlbumFx.P));
+        texH = Mathf.Max(32, Mathf.RoundToInt(size.y / AlbumFx.P));
+        float P = AlbumFx.P;
+
         Image card = GetComponent<Image>();
         if (card != null)
         {
             card.sprite = null;
-            card.color = Paper;
+            card.color = new Color(0f, 0f, 0f, 0.001f);
         }
-        Shadow shadow = gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
-        shadow.effectDistance = new Vector2(5f, -6f);
+        if (selectionBorder != null)
+            selectionBorder.SetActive(false);
+        Transform oldBacking = transform.Find("PhotoBacking");
+        if (oldBacking != null) Destroy(oldBacking.gameObject);
+
+        RawImage shadow = AlbumFx.NewRaw("Sombra", self, null, new Color(0f, 0f, 0f, 0.55f));
+        Center(shadow.rectTransform, texW * P, texH * P, new Vector2(2f * P, -2f * P));
+        shadow.transform.SetAsFirstSibling();
+
+        RawImage paper = AlbumFx.NewRaw("Cartao", self, AlbumFx.CardTexture(texW, texH, Border, CaptionH), Color.white);
+        Center(paper.rectTransform, texW * P, texH * P, Vector2.zero);
+        paper.transform.SetSiblingIndex(1);
 
         RectTransform photoRect = photoImage.rectTransform;
-        GameObject backing = new GameObject("PhotoBacking", typeof(RectTransform), typeof(Image));
-        backing.transform.SetParent(transform, false);
-        backing.transform.SetSiblingIndex(photoRect.GetSiblingIndex());
-        Image backingImage = backing.GetComponent<Image>();
-        backingImage.color = new Color(0.08f, 0.08f, 0.08f, 1f);
-        backingImage.raycastTarget = false;
-        Inset(backing.GetComponent<RectTransform>());
-        Inset(photoRect);
+        photoRect.anchorMin = photoRect.anchorMax = new Vector2(0.5f, 0.5f);
+        float pw = (texW - Border * 2 - 2) * P, ph = (texH - Border - CaptionH - 2) * P;
+        photoRect.sizeDelta = new Vector2(pw, ph);
+        photoRect.anchoredPosition = new Vector2(0f, ((CaptionH - Border) * 0.5f) * P);
+        photoRect.SetAsLastSibling();
 
-        GameObject label = new GameObject("Caption", typeof(RectTransform), typeof(TextMeshProUGUI));
-        label.transform.SetParent(transform, false);
-        RectTransform lr = label.GetComponent<RectTransform>();
-        lr.anchorMin = new Vector2(0.06f, 0f);
-        lr.anchorMax = new Vector2(0.94f, 0.2f);
-        lr.offsetMin = lr.offsetMax = Vector2.zero;
-        caption = label.GetComponent<TextMeshProUGUI>();
-        caption.color = Ink;
-        caption.fontSize = 20f;
-        caption.enableAutoSizing = true;
-        caption.fontSizeMin = 10f;
-        caption.fontSizeMax = 22f;
+        caption = AlbumFx.NewText("Caption", self, string.Empty, 28f, AlbumFx.Ink);
         caption.alignment = TextAlignmentOptions.MidlineLeft;
-        caption.raycastTarget = false;
-        TMP_Text anyText = FindFirstObjectByType<TMP_Text>();
-        if (anyText != null && anyText != caption)
-            caption.font = anyText.font;
+        RectTransform cr = caption.rectTransform;
+        cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0.5f);
+        cr.sizeDelta = new Vector2((texW - Border * 2) * P, CaptionH * P);
+        cr.anchoredPosition = new Vector2(0f, (-texH * 0.5f + CaptionH * 0.5f) * P);
 
-        GameObject tape = new GameObject("Tape", typeof(RectTransform), typeof(Image));
-        tape.transform.SetParent(transform, false);
-        RectTransform tr = tape.GetComponent<RectTransform>();
-        tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 1f);
-        tr.sizeDelta = new Vector2(70f, 20f);
-        tr.anchoredPosition = new Vector2(0f, 2f);
-        tr.localRotation = Quaternion.Euler(0f, 0f, (index % 2 == 0 ? -1f : 1f) * 4f);
-        Image tapeImage = tape.GetComponent<Image>();
-        tapeImage.color = new Color(0.82f, 0.8f, 0.74f, 0.75f);
-        tapeImage.raycastTarget = false;
+        RawImage tape = AlbumFx.NewRaw("Tape", self, AlbumFx.TapeTexture(), Color.white);
+        Center(tape.rectTransform, 18f * P, 6f * P, new Vector2(((index % 3) - 1) * 6f * P, (texH * 0.5f) * P));
 
-        if (selectionBorder != null)
-        {
-            selectionImage = selectionBorder.GetComponent<Image>();
-            if (selectionImage != null)
-                selectionImage.color = Marker;
-        }
+        AlbumFx.AddCorners(self);
 
-        AlbumFx.AddCorners((RectTransform)transform);
+        RawImage sel = AlbumFx.NewRaw("Selecao", self, AlbumFx.SelectionTexture(texW + 8, texH + 8), Color.white);
+        Center(sel.rectTransform, (texW + 8) * P, (texH + 8) * P, Vector2.zero);
+        selection = sel.gameObject;
+        selection.SetActive(false);
 
-        tilt = ((index * 37) % 7 - 3) * 0.9f;
-        transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        transform.localRotation = Quaternion.identity;
     }
 
-    private static void Inset(RectTransform rect)
+    private static void Center(RectTransform r, float w, float h, Vector2 offset)
     {
-        rect.anchorMin = new Vector2(0.06f, 0.2f);
-        rect.anchorMax = new Vector2(0.94f, 0.95f);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+        r.sizeDelta = new Vector2(w, h);
+        r.anchoredPosition = offset;
     }
 
     public void SetSelected(bool selected)
     {
-        if (selectionBorder != null)
-            selectionBorder.SetActive(selected);
+        if (selection != null)
+            selection.SetActive(selected);
+        if (caption != null)
+            caption.color = selected ? GameSettings.Accent : AlbumFx.Ink;
 
         if (selected && trash == null && album != null)
             trash = AlbumFx.TrashButton((RectTransform)transform, () => album.RequestDelete(index));
         if (trash != null)
             trash.SetActive(selected);
 
-        transform.localRotation = Quaternion.Euler(0f, 0f, selected ? 0f : tilt);
-        transform.localScale = Vector3.one * (selected ? 1.04f : 1f);
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one;
     }
 
     public void OnPointerClick(
