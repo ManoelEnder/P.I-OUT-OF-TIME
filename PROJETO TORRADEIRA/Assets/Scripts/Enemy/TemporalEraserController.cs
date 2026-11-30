@@ -1,10 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// IA do TemporalEraser: patrulha -> persegue quando ve o jogador -> procura onde o viu por ultimo.
-// Mais esperto: guarda o rastro do jogador (migalhas a cada 1,5 m). Ao perder o jogador segue o rastro
-// fresco por alguns metros; na patrulha prefere lugares por onde o jogador passou; ouve corrida por perto.
-// O NavMeshAgent so calcula o caminho; a rotacao e suavizada aqui para ele nao "girar no eixo".
 [RequireComponent(typeof(NavMeshAgent))]
 public class TemporalEraserController : MonoBehaviour
 {
@@ -91,7 +87,6 @@ public class TemporalEraserController : MonoBehaviour
     public bool IsChasing => currentState == State.Chasing;
     public bool IsStunned => Time.time < stunnedUntil;
 
-    // Reacao a urina (PeeReaction): foge com nojo ou fica furioso.
     private float fleeUntil, rageUntil, nextFleePath;
     public bool IsFleeing => Time.time < fleeUntil;
     public bool IsEnraged => Time.time < rageUntil;
@@ -111,7 +106,7 @@ public class TemporalEraserController : MonoBehaviour
             Vector3 p = me + new Vector3(c.x, 0f, c.y);
             if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) continue;
             if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
-            // Caminho nao pode passar perto do jogador.
+
             float closest = float.MaxValue;
             foreach (Vector3 corner in path.corners) closest = Mathf.Min(closest, Vector3.Distance(corner, pl));
             if (closest < 1.5f && Vector3.Distance(me, pl) > 3f) continue;
@@ -127,7 +122,6 @@ public class TemporalEraserController : MonoBehaviour
     {
         if (!IsFleeing)
         {
-            // Acabou a fuga: volta atras do jogador (procura onde ele esta agora).
             if (wasFleeing)
             {
                 wasFleeing = false;
@@ -141,8 +135,7 @@ public class TemporalEraserController : MonoBehaviour
         wasFleeing = true;
         agent.isStopped = false;
         agent.speed = chaseSpeed * 1.15f;
-        // Destino so e trocado quando chega, quando trava ou a cada 3 s (antes trocava toda hora
-        // e ele ficava indeciso, parado no lugar "andando").
+
         bool arrived = !agent.pathPending && agent.remainingDistance <= destinationTolerance + 0.5f;
         bool stuck = agent.velocity.sqrMagnitude < 0.05f && Time.time > nextFleePath - 2.4f;
         if (Time.time >= nextFleePath || arrived || stuck)
@@ -152,7 +145,6 @@ public class TemporalEraserController : MonoBehaviour
                 agent.SetDestination(dest);
             else
             {
-                // Sem ponto bom: so se afasta na direcao oposta ao jogador.
                 Vector3 away = transform.position - player.position;
                 away.y = 0f;
                 if (away.sqrMagnitude < 0.01f) away = -transform.forward;
@@ -164,7 +156,6 @@ public class TemporalEraserController : MonoBehaviour
         return true;
     }
 
-    // Flash da camera de perto: fica atordoado, parado, e depois procura onde o jogador estava.
     public void Stun(float seconds)
     {
         stunnedUntil = Time.time + seconds;
@@ -193,13 +184,8 @@ public class TemporalEraserController : MonoBehaviour
 
     private void OnDestroy() => GameSettings.Changed -= ApplyThreatTuning;
 
-    // Valores da cena eram faceis de despistar. Garante um minimo de agressividade
-    // (sobrescreve o que estiver serializado so quando for mais "bonzinho").
     private void ApplyThreatTuning()
     {
-        // Equilibrio: perigoso, mas da para despistar quebrando a linha de visao e
-        // se escondendo. Correndo (6) o jogador abre distancia; andando (3.5) nao.
-        // Valores vem da dificuldade (Resources/Difficulty). Ver docs/DIFICULDADE.md.
         DifficultyProfile d = DifficultyProfile.Current;
         chaseSpeed = d.chaseSpeed;
         roamingSpeed = d.roamingSpeed;
@@ -213,7 +199,6 @@ public class TemporalEraserController : MonoBehaviour
         activationDelay = Mathf.Min(activationDelay, 3f);
     }
 
-    // ---------- Debug, barulho e esconderijo ----------
     public string StateName => inspectSpot != null ? "Inspect" : currentState.ToString();
     public float SightProgress => reactionTime > 0f ? Mathf.Clamp01(sightTimer / reactionTime) : 0f;
     public float HearWalkRange => hearWalk;
@@ -222,7 +207,6 @@ public class TemporalEraserController : MonoBehaviour
     private HidingSpot inspectSpot;
     private float inspectWaitUntil = -1f;
 
-    // Barulho (objeto arremessado, porta batendo): vai investigar se estiver no raio.
     public void HearNoise(Vector3 position, float radius)
     {
         if (!isActiveAndEnabled || IsFleeing || currentState == State.Chasing) return;
@@ -232,7 +216,6 @@ public class TemporalEraserController : MonoBehaviour
         StartSearching();
     }
 
-    // O jogador entrou num esconderijo. Se ele viu, vai ate la conferir; senao perde o rastro.
     public void OnPlayerHid(HidingSpot spot, bool seen)
     {
         if (seen)
@@ -259,7 +242,7 @@ public class TemporalEraserController : MonoBehaviour
         }
         agent.speed = searchSpeed;
         if (!HasReachedDestination()) return true;
-        if (inspectWaitUntil < 0f) inspectWaitUntil = Time.time + 1.4f;   // para e "escuta"
+        if (inspectWaitUntil < 0f) inspectWaitUntil = Time.time + 1.4f;
         if (Time.time < inspectWaitUntil) { agent.isStopped = true; return true; }
         agent.isStopped = false;
         HidingSpot spot = inspectSpot;
@@ -319,7 +302,6 @@ public class TemporalEraserController : MonoBehaviour
         if (!agent.isOnNavMesh && !EnsureOnNavMesh())
             return;
 
-        // Comeco da partida: parado, so "existindo" (Time.time nao anda na intro nem na pausa).
         if (Time.time < activateAt)
         {
             agent.isStopped = true;
@@ -346,11 +328,10 @@ public class TemporalEraserController : MonoBehaviour
         if (UpdateFleeing())
             return;
 
-        bool sees = vision.CanSeePlayer() || IsEnraged; // furioso: sabe onde voce esta
+        bool sees = vision.CanSeePlayer() || IsEnraged;
 
         if (!sees && currentState != State.Chasing && Hears())
         {
-            // Ouviu: vai ate o barulho (sem saber exatamente onde o jogador esta).
             lastKnownPlayerPosition = player.position + Random.insideUnitSphere * 1.5f;
             lastSeenTime = Time.time;
             StartSearching();
@@ -362,7 +343,6 @@ public class TemporalEraserController : MonoBehaviour
             lastSeenTime = Time.time;
         }
 
-        // De tempos em tempos ele "fareja" a regiao do jogador em vez de vagar a esmo.
         if (currentState == State.Roaming && Time.time >= nextHunt)
         {
             nextHunt = Time.time + huntInterval * Random.Range(0.7f, 1.3f);
@@ -393,9 +373,6 @@ public class TemporalEraserController : MonoBehaviour
         UpdateStuck();
     }
 
-    // O agente so anda no NavMesh; se ele estiver desatualizado (fitas/paredes adicionadas
-    // depois do bake), o inimigo atravessava. Aqui cada passo e conferido contra colisores
-    // solidos: se cruzar um, volta e recorta o NavMesh naquele ponto para recalcular o caminho.
     private void LateUpdate()
     {
         if (agent == null || !agent.isOnNavMesh) return;
@@ -405,7 +382,7 @@ public class TemporalEraserController : MonoBehaviour
         Vector3 delta = pos - lastSafePosition;
         delta.y = 0f;
         if (delta.sqrMagnitude < 0.0001f) return;
-        if (delta.sqrMagnitude > 4f) { lastSafePosition = pos; return; } // teleporte (Warp/reset)
+        if (delta.sqrMagnitude > 4f) { lastSafePosition = pos; return; }
 
         float radius = Mathf.Max(0.15f, agent.radius * 0.6f);
         Vector3 from = lastSafePosition + Vector3.up * 0.9f;
@@ -413,11 +390,11 @@ public class TemporalEraserController : MonoBehaviour
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         foreach (RaycastHit h in hits)
         {
-            if (h.collider == null || h.distance <= 0f) continue;   // ja estava dentro: ignora
+            if (h.collider == null || h.distance <= 0f) continue;
             Transform t = h.collider.transform;
             if (t.IsChildOf(transform) || (player != null && t.IsChildOf(player))) continue;
             if (h.collider.attachedRigidbody != null && !h.collider.attachedRigidbody.isKinematic) continue;
-            if (h.collider.GetComponentInParent<Door>() != null) continue; // portas tem NavMeshObstacle proprio
+            if (h.collider.GetComponentInParent<Door>() != null) continue;
 
             agent.Warp(lastSafePosition);
             BlockAt(h.point, h.collider);
@@ -442,7 +419,6 @@ public class TemporalEraserController : MonoBehaviour
         }
         else
         {
-            // Colisor grande (parede inteira): recorta so um pedaco no ponto do impacto.
             GameObject g = new GameObject("NavBlock");
             g.transform.position = point;
             NavMeshObstacle o = g.AddComponent<NavMeshObstacle>();
@@ -458,8 +434,6 @@ public class TemporalEraserController : MonoBehaviour
         }
     }
 
-    // ---------- Estados ----------
-
     private void UpdateRoaming(bool sees)
     {
         if (Notice(sees, reactionTime))
@@ -468,7 +442,6 @@ public class TemporalEraserController : MonoBehaviour
             return;
         }
 
-        // Viu algo: para e encara o jogador ate decidir (rotacao em UpdateRotation).
         if (sightTimer > 0f)
         {
             agent.isStopped = true;
@@ -488,7 +461,6 @@ public class TemporalEraserController : MonoBehaviour
 
         if (HasReachedDestination())
         {
-            // Para e "escuta" antes de seguir.
             agent.isStopped = true;
             pauseUntil = Time.time + Random.Range(roamPause.x, roamPause.y);
         }
@@ -527,7 +499,6 @@ public class TemporalEraserController : MonoBehaviour
 
         if (HasReachedDestination())
         {
-            // Primeiro segue o rastro fresco deixado depois de sumir de vista.
             if (NextTrailPoint(out Vector3 crumb))
             {
                 agent.SetDestination(crumb);
@@ -550,7 +521,6 @@ public class TemporalEraserController : MonoBehaviour
             ReturnToRoaming();
     }
 
-    // Precisa ver o jogador por um instante antes de reagir (sem "estalar" ao primeiro pixel).
     private bool Notice(bool sees, float time)
     {
         sightTimer = sees ? sightTimer + Time.deltaTime : Mathf.Max(0f, sightTimer - Time.deltaTime * 0.5f);
@@ -595,7 +565,6 @@ public class TemporalEraserController : MonoBehaviour
         SetRoamingDestination();
     }
 
-    // Pula a espera do comeco da partida (usado pelos testes automaticos).
     public void ActivateNow()
     {
         activateAt = 0f;
@@ -603,7 +572,6 @@ public class TemporalEraserController : MonoBehaviour
             agent.isStopped = false;
     }
 
-    // Chamado no "tentar de novo": volta ao ponto inicial e esquece o jogador.
     public void ResetToStart() => ResetToStart(activationDelay);
 
     public void ResetToStart(float wakeDelay)
@@ -629,13 +597,10 @@ public class TemporalEraserController : MonoBehaviour
         }
     }
 
-    // ---------- Movimento ----------
-
     private void UpdateRotation()
     {
         Vector3 look = agent.desiredVelocity;
 
-        // Perto do jogador (ou percebendo ele), encara ele em vez da direcao do caminho.
         bool noticing = currentState != State.Chasing && sightTimer > 0f;
         if (noticing || (currentState == State.Chasing && Vector3.Distance(transform.position, player.position) < 2.5f))
             look = player.position - transform.position;
@@ -648,7 +613,6 @@ public class TemporalEraserController : MonoBehaviour
         transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
     }
 
-    // Se ficar parado sem chegar (preso num canto), escolhe outro destino.
     private void UpdateStuck()
     {
         bool shouldMove = !agent.isStopped && agent.hasPath && agent.remainingDistance > destinationTolerance;
@@ -685,13 +649,10 @@ public class TemporalEraserController : MonoBehaviour
         return false;
     }
 
-    // Ponto do NavMesh mais perto do alvo (o jogador pode estar fora dele, ex.: em cima de algo).
     private Vector3 ReachablePoint(Vector3 target)
     {
         return NavMesh.SamplePosition(target, out NavMeshHit hit, 2.5f, NavMesh.AllAreas) ? hit.position : target;
     }
-
-    // ---------- Rastro ----------
 
     private void RecordTrail()
     {
@@ -727,7 +688,7 @@ public class TemporalEraserController : MonoBehaviour
         while (trailIndex >= 0 && trailIndex < trail.Count && trailSteps < trailMaxSteps)
         {
             int i = trailIndex++;
-            // So o trecho fresco (logo depois de sumir de vista) ainda tem "cheiro".
+
             if (trailTime[i] > lastSeenTime + trailFreshness)
                 break;
             if ((trail[i] - transform.position).sqrMagnitude < 2.25f)
@@ -760,7 +721,6 @@ public class TemporalEraserController : MonoBehaviour
 
     private void SetRoamingDestination()
     {
-        // Prefere lugares por onde o jogador passou (nao muito recentes, para nao ir direto nele).
         if (trail.Count > 4 && Random.value < trailRoamChance)
         {
             for (int i = 0; i < 6; i++)
@@ -790,7 +750,6 @@ public class TemporalEraserController : MonoBehaviour
             }
         }
 
-        // Volta para perto do inicio se nao achou nada longe o suficiente.
         agent.SetDestination(ReachablePoint(startPosition));
     }
 

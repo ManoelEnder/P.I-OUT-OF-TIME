@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class TemporalObjectPickup : MonoBehaviour, IInteractable
@@ -61,7 +60,6 @@ public class TemporalObjectPickup : MonoBehaviour, IInteractable
 
     public bool IsCollected => isCollected;
 
-    // Save: peca ja coletada numa sessao anterior (sem somar de novo na missao).
     public void RestoreCollected()
     {
         isCollected = true;

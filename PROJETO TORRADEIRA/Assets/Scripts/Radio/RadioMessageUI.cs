@@ -3,10 +3,6 @@ using UnityEngine.UI;
 using TMPro;
 using System.Collections;
 
-// Mensagem do radio:
-// - um radio portatil em pixel art (preto e branco com LED vermelho) aparece ao lado do texto e
-//   balanca para cima e para baixo enquanto a transmissao toca (LED piscando, antena tremendo);
-// - nao funciona no modo camera: se o visor abrir, a mensagem some na hora.
 public class RadioMessageUI : MonoBehaviour
 {
     public TextMeshProUGUI messageText;
@@ -46,8 +42,7 @@ public class RadioMessageUI : MonoBehaviour
     {
         rectTransform = GetComponent<RectTransform>();
         targetPosition = rectTransform.anchoredPosition;
-        // Radio removido do jogo: so sobra a legenda para avisos do sistema (ex.: camera perdida).
-        // As dicas agora aparecem no menu de pausa e nas telas de carregamento (GameTips).
+
         if (radio != null)
             Destroy(radio.gameObject);
         radio = null; radioImage = null; led = null; antenna = null;
@@ -65,7 +60,6 @@ public class RadioMessageUI : MonoBehaviour
         if (animationCoroutine != null)
             StopCoroutine(animationCoroutine);
 
-        // Com o visor aberto o radio nao toca: espera ele fechar.
         animationCoroutine = StartCoroutine(WaitCameraThenShow(message, audioClip));
     }
 
@@ -81,7 +75,6 @@ public class RadioMessageUI : MonoBehaviour
         showing = true;
         messageText.text = message;
 
-        // Sem chiado/voz de radio.
         audioClip = null;
 
         Vector2 startPosition = targetPosition - new Vector2(0f, startOffset);
@@ -129,7 +122,6 @@ public class RadioMessageUI : MonoBehaviour
         HideImmediate();
     }
 
-    // Visor aberto no meio da transmissao: corta o audio e esconde tudo.
     private bool Interrupted()
     {
         if (photo == null || !photo.IsCameraMode)
@@ -149,7 +141,7 @@ public class RadioMessageUI : MonoBehaviour
         messageText.color = color;
         if (radioImage != null) radioImage.color = new Color(1f, 1f, 1f, a);
         if (led != null) { Color c = led.color; c.a = a; led.color = c; }
-        // A antena tambem some junto (antes ficava um risco escuro solto no canto).
+
         if (antenna != null) antenna.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.12f, a);
     }
 
@@ -160,8 +152,6 @@ public class RadioMessageUI : MonoBehaviour
         rectTransform.anchoredPosition = targetPosition - new Vector2(0f, startOffset);
     }
 
-    // ---------- Radio em pixel art ----------
-
     public void BuildRadio()
     {
         if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
@@ -170,7 +160,7 @@ public class RadioMessageUI : MonoBehaviour
         GameObject go = new GameObject("RadioArte", typeof(RectTransform), typeof(Image));
         go.layer = gameObject.layer;
         radio = go.GetComponent<RectTransform>();
-        // Embaixo do texto, no canto esquerdo (o texto fica junto da borda da tela).
+
         radio.SetParent(messageText != null ? messageText.rectTransform : rectTransform, false);
         radio.anchorMin = radio.anchorMax = new Vector2(0f, 0f);
         radio.pivot = new Vector2(0f, 1f);
@@ -181,7 +171,6 @@ public class RadioMessageUI : MonoBehaviour
         radioImage.raycastTarget = false;
         radioImage.preserveAspect = true;
 
-        // LED vermelho e antena separados (piscam/tremem).
         GameObject ledGo = new GameObject("Led", typeof(RectTransform), typeof(Image));
         ledGo.layer = gameObject.layer;
         ledGo.transform.SetParent(radio, false);
@@ -206,7 +195,6 @@ public class RadioMessageUI : MonoBehaviour
         antImg.raycastTarget = false;
     }
 
-    // Balanca para cima e para baixo (ritmo de fala), inclina um pouco, LED pisca e antena treme.
     private void AnimateRadio(bool talking)
     {
         if (radio == null) return;
@@ -226,7 +214,6 @@ public class RadioMessageUI : MonoBehaviour
         }
     }
 
-    // Radio 22x38: corpo cinza com contorno, visor escuro, grade de alto-falante e botoes.
     private static Texture2D RadioTexture()
     {
         const int w = 22, h = 38;
@@ -243,26 +230,25 @@ public class RadioMessageUI : MonoBehaviour
         void Set(int x, int y, Color c) { if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = c; }
         void Rect(int x0, int y0, int x1, int y1, Color c) { for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) Set(x, y, c); }
 
-        // Corpo (cantos arredondados) com luz a esquerda e sombra a direita.
         Rect(2, 0, 19, 35, outline);
         Rect(3, 1, 18, 34, body);
         Rect(3, 1, 4, 34, light);
         Rect(17, 1, 18, 34, dark);
         Set(2, 0, clear); Set(19, 0, clear); Set(2, 35, clear); Set(19, 35, clear);
-        // Base da antena.
+
         Rect(5, 35, 9, 37, outline);
         Rect(6, 35, 8, 36, dark);
-        // Visor.
+
         Rect(5, 22, 16, 30, outline);
         Rect(6, 23, 15, 29, screen);
         for (int x = 7; x <= 14; x += 2) Set(x, 26, screenLine);
         Set(8, 27, screenLine); Set(12, 25, screenLine);
-        // Grade do alto-falante.
+
         for (int y = 6; y <= 18; y += 2) Rect(6, y, 15, y, dark);
-        // Botoes laterais.
+
         Rect(0, 20, 1, 26, outline);
         Rect(20, 14, 21, 18, outline);
-        // Botao de falar.
+
         Rect(8, 2, 13, 4, outline);
         Rect(9, 3, 12, 3, light);
 

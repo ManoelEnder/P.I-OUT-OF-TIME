@@ -1,8 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-// Garra mecanica de teto (portico): trilhos no teto, ponte que corre em Z, carro que corre em X,
-// braco telescopico que desce e uma garra de 3 dedos. Pega uma peca num ponto e solta em outro.
 public class ClawMachine : MonoBehaviour
 {
     public float ceilingY = 4.1f;
@@ -15,7 +13,7 @@ public class ClawMachine : MonoBehaviour
     [SerializeField, HideInInspector] private Transform[] fingers = new Transform[3];
     private AudioSource motor, sfx;
     private static AudioClip servo, clank;
-    [SerializeField, HideInInspector] private float armLength = 0.6f;   // comprimento estendido abaixo do carro
+    [SerializeField, HideInInspector] private float armLength = 0.6f;
     [SerializeField, HideInInspector] private Material metal, dark, accent, lamp;
     [SerializeField, HideInInspector] private Light headLight;
 
@@ -26,7 +24,6 @@ public class ClawMachine : MonoBehaviour
         float spanX = railX.y - railX.x, spanZ = railZ.y - railZ.x;
         float cx = (railX.x + railX.y) * 0.5f, cz = (railZ.x + railZ.y) * 0.5f;
 
-        // Trilhos fixos (em Z) nas laterais.
         Box("RailL", transform, new Vector3(railX.x - 0.25f, y, cz), new Vector3(0.18f, 0.22f, spanZ + 0.8f), dark);
         Box("RailR", transform, new Vector3(railX.y + 0.25f, y, cz), new Vector3(0.18f, 0.22f, spanZ + 0.8f), dark);
         for (int i = 0; i < 4; i++)
@@ -36,7 +33,6 @@ public class ClawMachine : MonoBehaviour
             Box("Hanger", transform, new Vector3(railX.y + 0.25f, y + 0.3f, z), new Vector3(0.06f, 0.4f, 0.06f), metal);
         }
 
-        // Ponte (corre em Z) com faixa de aviso.
         bridge = new GameObject("Bridge").transform;
         bridge.SetParent(transform, false);
         bridge.localPosition = new Vector3(cx, y - 0.2f, cz);
@@ -45,7 +41,6 @@ public class ClawMachine : MonoBehaviour
         Box("TruckL", bridge, new Vector3(-(spanX * 0.5f + 0.25f), 0.12f, 0f), new Vector3(0.3f, 0.16f, 0.5f), dark);
         Box("TruckR", bridge, new Vector3(spanX * 0.5f + 0.25f, 0.12f, 0f), new Vector3(0.3f, 0.16f, 0.5f), dark);
 
-        // Carro (corre em X) com motor e luz.
         carriage = new GameObject("Carriage").transform;
         carriage.SetParent(bridge, false);
         carriage.localPosition = new Vector3(0f, -0.26f, 0f);
@@ -53,7 +48,6 @@ public class ClawMachine : MonoBehaviour
         Box("Motor", carriage, new Vector3(0.18f, 0.08f, -0.3f), new Vector3(0.22f, 0.22f, 0.16f), dark);
         Box("Lamp", carriage, new Vector3(-0.18f, 0.05f, -0.26f), new Vector3(0.08f, 0.08f, 0.04f), lamp);
 
-        // Braco telescopico (dois tubos) e cabeca.
         armOuter = new GameObject("ArmOuter").transform;
         armOuter.SetParent(carriage, false);
         Cyl("Tube", armOuter, new Vector3(0f, -0.35f, 0f), new Vector3(0.14f, 0.35f, 0.14f), metal);
@@ -65,7 +59,6 @@ public class ClawMachine : MonoBehaviour
         Cyl("Hub", head, Vector3.zero, new Vector3(0.3f, 0.06f, 0.3f), accent);
         Box("Neck", head, new Vector3(0f, 0.07f, 0f), new Vector3(0.12f, 0.08f, 0.12f), dark);
 
-        // Tres dedos articulados (120 graus).
         for (int i = 0; i < 3; i++)
         {
             Transform pivot = new GameObject("Finger" + i).transform;
@@ -114,14 +107,13 @@ public class ClawMachine : MonoBehaviour
     private void SetArm(float length)
     {
         armLength = Mathf.Max(0.45f, length);
-        // Tubo externo ate a metade, pistao ate o fim; cabeca na ponta.
+
         float outer = Mathf.Min(armLength, 1.2f);
         armOuter.localScale = new Vector3(1f, outer / 0.7f, 1f);
         armInner.localScale = new Vector3(1f, armLength / 0.7f, 1f);
         head.localPosition = new Vector3(0f, -0.15f - armLength, 0f);
     }
 
-    // 0 = aberta, 1 = fechada.
     private void SetGrip(float g)
     {
         foreach (Transform f in fingers)
@@ -140,7 +132,7 @@ public class ClawMachine : MonoBehaviour
             float k = Smooth(t / time);
             bridge.localPosition = new Vector3(b.x, b.y, Mathf.Lerp(b.z, z, k));
             carriage.localPosition = new Vector3(Mathf.Lerp(c.x, x, k), c.y, c.z);
-            // Leve balanco da cabeca pela inercia.
+
             head.localRotation = Quaternion.Euler(Mathf.Sin(k * Mathf.PI) * 4f, 0f, 0f);
             yield return null;
         }
@@ -176,7 +168,6 @@ public class ClawMachine : MonoBehaviour
         SetGrip(to);
     }
 
-    // Pega o objeto em 'item' e o coloca em 'target' (posicao e rotacao no mundo).
     public IEnumerator Transfer(Transform item, Vector3 target, Quaternion targetRot, Transform newParent)
     {
         headLight.intensity = 2.5f;
@@ -190,7 +181,6 @@ public class ClawMachine : MonoBehaviour
         yield return MoveTo(target.x - transform.position.x, target.z - transform.position.z);
         yield return Extend(target.y + 0.32f);
 
-        // Encaixa: ajusta a peca para a posicao final antes de soltar.
         Vector3 p0 = item.position; Quaternion r0 = item.rotation;
         for (float t = 0f; t < 0.3f; t += Time.deltaTime)
         {
@@ -213,7 +203,6 @@ public class ClawMachine : MonoBehaviour
         yield return Grip(0f, 1f);
     }
 
-    // Comemora: gira a cabeca e pisca a luz.
     public IEnumerator Flourish()
     {
         for (float t = 0f; t < 1.2f; t += Time.deltaTime)

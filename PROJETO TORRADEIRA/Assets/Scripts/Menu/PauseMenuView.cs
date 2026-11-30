@@ -5,12 +5,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Visual e animacao do menu de pausa (o PauseMenu continua cuidando da logica):
-// - coluna a esquerda com espacamento fixo (nada sobreposto), titulo grande com linha vermelha;
-// - fundo em degrade escuro e o HUD do jogo some durante a pausa;
-// - itens entram em cascata deslizando; troca de tela animada;
-// - hover: a opcao desliza e acende uma barrinha vermelha.
-// Tudo em tempo real (a pausa usa timeScale 0).
 public class PauseMenuView : MonoBehaviour
 {
     private static readonly Color Ink = Color.white;
@@ -75,7 +69,6 @@ public class PauseMenuView : MonoBehaviour
         if (controlsPanel != null) yield return controlsPanel;
     }
 
-    // Percebe quando o PauseMenu liga/desliga cada tela e anima.
     private void LateUpdate()
     {
         if (!laidOut)
@@ -101,8 +94,6 @@ public class PauseMenuView : MonoBehaviour
         SetBackdrop(anyOpen);
     }
 
-    // ---------- Fundo e HUD ----------
-
     private void BuildBackdrop()
     {
         GameObject go = new GameObject("PauseBackdrop", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(CanvasGroup));
@@ -115,7 +106,6 @@ public class PauseMenuView : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
 
-        // Degrade: bem escuro a esquerda (onde fica o texto), mais leve a direita.
         var texture = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         for (int x = 0; x < 64; x++)
         {
@@ -177,8 +167,6 @@ public class PauseMenuView : MonoBehaviour
             hud.alpha = 1f;
     }
 
-    // ---------- Layout ----------
-
     private void LayOut()
     {
         LayOutPause();
@@ -218,7 +206,6 @@ public class PauseMenuView : MonoBehaviour
             MakeItem(button, label);
         }
 
-        // Dica (antes vinha pelo radio). Troca a cada vez que o jogo e pausado.
         tipText = NewText(root, "Dica", header != null ? header.font : null, "", 24f, Dim);
         tipText.textWrappingMode = TextWrappingModes.Normal;
         tipText.alignment = TextAlignmentOptions.TopLeft;
@@ -252,7 +239,6 @@ public class PauseMenuView : MonoBehaviour
                 RectTransform t = text.rectTransform;
                 if (text.name == "Name")
                 {
-                    // Nome a esquerda, alinhado com a coluna.
                     t.anchorMin = t.anchorMax = new Vector2(0f, 0.5f);
                     t.pivot = new Vector2(0f, 0.5f);
                     t.sizeDelta = new Vector2(300f, 40f);
@@ -262,7 +248,6 @@ public class PauseMenuView : MonoBehaviour
                 }
                 else
                 {
-                    // Porcentagem logo depois do slider.
                     t.anchorMin = t.anchorMax = new Vector2(1f, 0.5f);
                     t.pivot = new Vector2(0f, 0.5f);
                     t.sizeDelta = new Vector2(130f, 40f);
@@ -300,7 +285,6 @@ public class PauseMenuView : MonoBehaviour
             y -= 70f;
         }
 
-        // Linha de idioma (criada pelo SettingsMenu copiando a de Flashes).
         SettingsMenu settingsMenu = settingsPanel.GetComponentInChildren<SettingsMenu>(true);
         if (settingsMenu == null) settingsMenu = settingsPanel.GetComponentInParent<SettingsMenu>(true);
         if (settingsMenu == null) settingsMenu = FindFirstObjectByType<SettingsMenu>(FindObjectsInactive.Include);
@@ -351,7 +335,7 @@ public class PauseMenuView : MonoBehaviour
             list.fontSize = 22f;
             list.lineSpacing = 12f;
             list.text = list.text.Replace("<pos=130>", "<pos=170>");
-            // Interagir agora e com o clique esquerdo (o mesmo clique tira foto com o visor aberto).
+
             if (!list.text.Contains("(visor)"))
                 list.text = list.text.Replace("<color=#FFFFFF>E</color>", "<color=#FFFFFF>CLIQUE</color>")
                                      .Replace("Tirar foto", "Tirar foto (visor)");
@@ -396,11 +380,8 @@ public class PauseMenuView : MonoBehaviour
         LeftAnchor(hint.rectTransform, new Vector2(Left, y), new Vector2(400f, 34f));
     }
 
-    // ---------- Animacao de entrada ----------
-
     private IEnumerator Enter(GameObject panel)
     {
-        // Elementos de primeiro nivel da tela, de cima para baixo.
         var items = new List<RectTransform>();
         Transform root = panel.transform.Find("Terminal");
         if (root == null)
@@ -450,11 +431,8 @@ public class PauseMenuView : MonoBehaviour
         }
     }
 
-    // ---------- Itens com hover ----------
-
     private void MakeItem(Button button, TMP_Text label)
     {
-        // O "> " do ButtonHoverEffect da lugar a barrinha deslizante.
         ButtonHoverEffect old = button.GetComponent<ButtonHoverEffect>();
         if (old != null)
         {
@@ -473,8 +451,6 @@ public class PauseMenuView : MonoBehaviour
         m.anchoredPosition = new Vector2(-22f, 0f);
         item.Init(label, m);
     }
-
-    // ---------- Utilitarios ----------
 
     private static void Stretch(RectTransform rect)
     {
@@ -545,7 +521,6 @@ public class PauseMenuView : MonoBehaviour
     }
 }
 
-// Opcao do menu de pausa: no hover desliza para a direita e acende a barrinha vermelha.
 public class PauseMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {
     private TMP_Text label;

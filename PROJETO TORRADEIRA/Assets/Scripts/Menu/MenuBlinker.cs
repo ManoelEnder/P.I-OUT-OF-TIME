@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// Faz LEDs, lampadas, luzes e textos do menu piscarem.
-// Usa MaterialPropertyBlock, entao varios LEDs podem dividir o mesmo material.
 public class MenuBlinker : MonoBehaviour
 {
     public enum Mode { Blink, Pulse, Flicker, Random }
@@ -65,7 +63,7 @@ public class MenuBlinker : MonoBehaviour
                 return 0.5f + 0.5f * Mathf.Sin(t / p * Mathf.PI * 2f);
 
             case Mode.Flicker:
-                // Lampada fluorescente cansada: quase sempre acesa, com quedas curtas.
+
                 float n = Mathf.PerlinNoise(t * 6f / p, offset);
                 return n > 0.22f ? 1f : (Mathf.PerlinNoise(t * 40f, offset) > 0.5f ? 0.6f : 0.05f);
 

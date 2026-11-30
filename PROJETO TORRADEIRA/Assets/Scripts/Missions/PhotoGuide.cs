@@ -3,12 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Guia de enquadramento no visor: cantoneiras em volta do proximo ponto de foto.
-// - Fora das regras: cantoneiras abertas, brancas, e o que falta (MUITO LONGE, FALTA ZOOM...).
-// - Enquadramento certo: cantoneiras fecham (forma muda), ficam na cor de destaque, aparece "OK" e um
-//   clique de foco. Nao depende so de cor.
-// Ao fotografar: aceita ("LOCAL REGISTRADO") ou recusa com o motivo.
-// Perto de um ponto, o player comenta uma vez ("Isso daria uma boa foto.").
 public class PhotoGuide : MonoBehaviour
 {
     private static PhotoGuide instance;
@@ -122,7 +116,6 @@ public class PhotoGuide : MonoBehaviour
         root.gameObject.SetActive(show || Time.unscaledTime < flashUntil);
         if (!show) { DrawFlashOnly(); return; }
 
-        // Posicao e tamanho na tela.
         Vector3 sp = cam.WorldToScreenPoint(target.TargetPoint);
         RectTransform canvasRect = (RectTransform)transform;
         float scale = canvasRect.rect.width / Screen.width;
@@ -134,7 +127,6 @@ public class PhotoGuide : MonoBehaviour
         root.sizeDelta = Vector2.one * size * pulse;
         root.pivot = new Vector2(0.5f, 0.5f);
 
-        // Aberto (fora da regra) x fechado (OK): a forma muda, alem da cor.
         Color col = ok ? GameSettings.Accent : new Color(0.93f, 0.93f, 0.9f, 0.85f);
         for (int i = 0; i < 4; i++)
         {
@@ -163,7 +155,6 @@ public class PhotoGuide : MonoBehaviour
         label.color = Color.white;
     }
 
-    // Proximo ponto ainda nao fotografado, dentro de 1,5x o alcance e na frente da camera.
     private static PhotoLocation Pick(Camera cam)
     {
         PhotoLocation best = null;
@@ -181,7 +172,6 @@ public class PhotoGuide : MonoBehaviour
         return best;
     }
 
-    // Chamado pela camera ao tirar a foto: aceita ou diz por que recusou.
     public static void OnPhotoTaken(Camera cam)
     {
         if (instance == null || cam == null) return;
@@ -197,7 +187,6 @@ public class PhotoGuide : MonoBehaviour
         if (c != PhotoCheck.Ok) ScientistBarks.Bark("bad_photo");
     }
 
-    // Com o visor fechado, perto de um ponto novo: o player comenta (uma vez por ponto).
     private void CommentWhenNear(Camera cam)
     {
         if (cam == null || Time.frameCount % 20 != 0) return;

@@ -4,8 +4,6 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Mede o tempo de cada quadro por trecho nomeado e grava CSV em <persistentDataPath>/perf/.
-// Ativo em build de desenvolvimento, ou em qualquer build/editor com -perf ou -benchmark.
 public class PerfProbe : MonoBehaviour
 {
     private static PerfProbe instance;
@@ -77,7 +75,6 @@ public class PerfProbe : MonoBehaviour
         return summary;
     }
 
-    // Carregamento = da descarga da cena anterior ate o primeiro quadro da nova (Awake/Start inclusos).
     private void OnSceneUnloaded(Scene scene)
     {
         unloadStart = Time.realtimeSinceStartup;

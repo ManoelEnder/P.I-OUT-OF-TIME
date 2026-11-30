@@ -6,10 +6,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Escolha de slots de save (botao JOGAR do menu), no estilo de etiquetas de fita VHS.
-// Cada slot mostra vazio/ocupado, fotos, pecas e data do ultimo save.
-// Slot vazio: novo jogo. Slot ocupado: continuar, novo jogo (sobrescreve) ou apagar, com confirmacao.
-// Mouse, teclado e controle; tempo nao escalado.
 public class SaveSlotsPanel : MonoBehaviour
 {
     private class Entry
@@ -32,7 +28,7 @@ public class SaveSlotsPanel : MonoBehaviour
     private int selected;
     private float openedAt;
     private int focusSlot = -1;
-    private string confirm;          // acao pendente de confirmacao
+    private string confirm;
     private Action confirmAction;
     private bool closing;
     private AudioSource sfx;
@@ -81,7 +77,6 @@ public class SaveSlotsPanel : MonoBehaviour
         ShowSlots();
     }
 
-    // ---------- Telas ----------
     private void ShowSlots()
     {
         focusSlot = -1;
@@ -124,10 +119,9 @@ public class SaveSlotsPanel : MonoBehaviour
         Clear();
         Add(Localization.T("NÃO"), () => { if (focusSlot > 0) ShowSlot(focusSlot); else ShowSlots(); }, 80f, false);
         Add("<color=#D23A32>" + Localization.T("SIM") + "</color>", () => confirmAction?.Invoke(), 80f, false);
-        Select(0); // padrao seguro: NAO
+        Select(0);
     }
 
-    // ---------- Linhas ----------
     private void Clear()
     {
         foreach (Entry e in entries) if (e.rect != null) Destroy(e.rect.gameObject);
@@ -141,7 +135,7 @@ public class SaveSlotsPanel : MonoBehaviour
         Entry en = new Entry { text = text, action = action };
         en.rect = Rect(list, new Vector2(0.5f, 1f), new Vector2(0f, -y), new Vector2(1200f, height));
         int index = entries.Count;
-        // Etiqueta de fita: retangulo claro com faixa escura (so nos slots).
+
         en.tape = Img(en.rect, tape ? new Color(0.9f, 0.88f, 0.82f, 0.08f) : new Color(1f, 1f, 1f, 0.001f));
         en.tape.rectTransform.anchorMin = Vector2.zero; en.tape.rectTransform.anchorMax = Vector2.one;
         en.tape.rectTransform.offsetMin = en.tape.rectTransform.offsetMax = Vector2.zero;
@@ -233,7 +227,6 @@ public class SaveSlotsPanel : MonoBehaviour
         if (clip != null) sfx.PlayOneShot(clip, 0.25f);
     }
 
-    // ---------- UI ----------
     private TextMeshProUGUI Text(RectTransform parent, string value, float size, Color color, TextAlignmentOptions align)
     {
         GameObject go = new GameObject("Texto", typeof(RectTransform));

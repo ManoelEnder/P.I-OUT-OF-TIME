@@ -4,10 +4,6 @@ using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Aparelho portatil de 1975 com tela CRT: mapa do andar (gerado do NavMesh, revelado conforme
-// o jogador explora) + varredura de radar. Pecas pulsam em branco, o inimigo em vermelho.
-// Fica abaixado no canto; segurar Q levanta o aparelho. O LED vermelho pisca mais rapido
-// quanto mais perto o inimigo estiver. Tudo desenhado em pixel art no codigo.
 public class RadarDevice : MonoBehaviour
 {
     [Header("Tela")]
@@ -19,10 +15,9 @@ public class RadarDevice : MonoBehaviour
     [Header("Mao")]
     [SerializeField] private Key raiseKey = Key.Q;
 
-    // Tamanhos em pixels do desenho (exibido em escala 4x).
     private const int DeviceW = 80, DeviceH = 96, Scale = 5;
     private const int ScreenX = 13, ScreenY = 37, ScreenW = 54, ScreenH = 40;
-    private const int TexW = 108, TexH = 80; // tela em meia-resolucao do aparelho
+    private const int TexW = 108, TexH = 80;
     private const float CellSize = 0.5f;
 
     private static readonly Color32 Black = new Color32(6, 7, 8, 255);
@@ -44,7 +39,6 @@ public class RadarDevice : MonoBehaviour
     private readonly List<Transform> pieces = new List<Transform>();
     private float nextRefresh;
 
-    // Bipe de peca proxima: mais rapido e agudo conforme chega perto (mais alto com o radar levantado).
     [SerializeField] private float beepRange = 12f;
     private AudioSource beepSource;
     private AudioClip beepClip;
@@ -59,7 +53,6 @@ public class RadarDevice : MonoBehaviour
     private float raise;
     private float nextFrame;
 
-    // Mapa do andar atual.
     private bool[] walk;
     private bool[] edge;
     private bool[] explored;
@@ -68,7 +61,6 @@ public class RadarDevice : MonoBehaviour
     private float floorY = float.NaN;
     private float nextReveal;
 
-    // Pulsos: hora em que a varredura passou por cada alvo.
     private readonly Dictionary<Transform, float> pulses = new Dictionary<Transform, float>();
     private float lastSweepAngle;
 
@@ -103,7 +95,6 @@ public class RadarDevice : MonoBehaviour
         }
     }
 
-    // Desenha o aparelho de novo (editor; fica salvo na cena).
     public void Rebuild()
     {
         root = (RectTransform)transform;
@@ -125,7 +116,6 @@ public class RadarDevice : MonoBehaviour
         movement = FindFirstObjectByType<PlayerMovement>();
         RefreshTargets();
 
-        // O detector antigo ficava no braco escondido; o radar assume o bipe.
         foreach (DetectorPecas old in FindObjectsByType<DetectorPecas>(FindObjectsSortMode.None))
             old.enabled = false;
 
@@ -178,8 +168,6 @@ public class RadarDevice : MonoBehaviour
         return clip;
     }
 
-    // ---------- Desenho do aparelho ----------
-
     private void BuildBody()
     {
         var tex = new Texture2D(DeviceW, DeviceH, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "RadarDeviceBody" };
@@ -196,7 +184,6 @@ public class RadarDevice : MonoBehaviour
         for (int i = 0; i < px.Length; i++)
             px[i] = clear;
 
-        // Antenas.
         foreach (int ax in new[] { 16, 63 })
         {
             for (int y = 82; y < 94; y++)
@@ -204,7 +191,6 @@ public class RadarDevice : MonoBehaviour
             Rect(px, ax - 1, 93, ax + 1, 95, bodyLight);
         }
 
-        // Corpo arredondado com contorno, luz em cima e sombra embaixo.
         for (int y = 2; y < 84; y++)
         {
             for (int x = 3; x < 77; x++)
@@ -215,19 +201,17 @@ public class RadarDevice : MonoBehaviour
 
                 bool border = x == 3 || x == 76 || y == 2 || y == 83;
                 Color32 c = border ? outline : (y > 79 ? bodyLight : y < 6 ? bodyDark : body);
-                // Textura leve de metal escovado.
+
                 if (!border && (x * 7 + y * 13) % 11 == 0)
                     c = new Color32((byte)(c.r - 8), (byte)(c.g - 8), (byte)(c.b - 8), 255);
                 Set(px, x, y, c);
             }
         }
 
-        // Moldura da tela (com cantos chanfrados).
         Rect(px, ScreenX - 4, ScreenY - 4, ScreenX + ScreenW + 3, ScreenY + ScreenH + 3, bezel);
         Rect(px, ScreenX - 4, ScreenY + ScreenH + 3, ScreenX + ScreenW + 3, ScreenY + ScreenH + 3, outline);
         Rect(px, ScreenX - 1, ScreenY - 1, ScreenX + ScreenW, ScreenY + ScreenH, outline);
 
-        // Botao giratorio, LEDs e botao de ligar.
         Circle(px, 21, 18, 7, outline);
         Circle(px, 21, 18, 6, bodyDark);
         Circle(px, 21, 18, 4, bodyLight);
@@ -237,11 +221,9 @@ public class RadarDevice : MonoBehaviour
         Rect(px, 57, 14, 65, 22, new Color32(120, 40, 36, 255));
         Rect(px, 60, 16, 62, 21, new Color32(40, 14, 12, 255));
 
-        // Grade de alto-falante.
         for (int y = 9; y < 28; y += 3)
             Rect(px, 34, y, 47, y, bodyDark);
 
-        // Etiqueta.
         Rect(px, 30, 30, 50, 31, bodyDark);
 
         tex.SetPixels32(px);
@@ -270,8 +252,6 @@ public class RadarDevice : MonoBehaviour
         screen.raycastTarget = false;
         PlacePx(screen.rectTransform, ScreenX, ScreenY, ScreenW, ScreenH);
     }
-
-    // ---------- Atualizacao ----------
 
     private void Update()
     {
@@ -307,11 +287,9 @@ public class RadarDevice : MonoBehaviour
         raise = Mathf.MoveTowards(raise, up ? 1f : 0f, Time.unscaledDeltaTime * 5f);
         float e = raise * raise * (3f - 2f * raise);
 
-        // Abaixado: so a metade de cima aparece no canto. Levantado: sobe e chega mais perto do centro.
         float lowered = -DeviceH * Scale * 0.2f;
         Vector2 pos = new Vector2(Mathf.Lerp(-70f, -150f, e), Mathf.Lerp(lowered, 60f, e));
 
-        // Balanca com os passos e atrasa um pouco quando a camera gira (aparelho na mao).
         if (movement != null && Time.timeScale > 0f)
         {
             float phase = movement.StepPhase - Mathf.Floor(movement.StepPhase);
@@ -364,8 +342,6 @@ public class RadarDevice : MonoBehaviour
         enemy = e != null ? e.transform : null;
     }
 
-    // ---------- Mapa do andar (NavMesh) ----------
-
     private void BuildMap(float y)
     {
         floorY = y;
@@ -401,7 +377,6 @@ public class RadarDevice : MonoBehaviour
             FillTriangle(ToCell(a), ToCell(b), ToCell(c));
         }
 
-        // Borda = chao encostado em algo nao andavel (vira a linha clara das paredes).
         for (int gy = 0; gy < gridH; gy++)
             for (int gx = 0; gx < gridW; gx++)
             {
@@ -461,8 +436,6 @@ public class RadarDevice : MonoBehaviour
             }
     }
 
-    // ---------- Tela ----------
-
     private void DrawScreen()
     {
         float ppm = TexW / (rangeMeters * 2f);
@@ -476,7 +449,6 @@ public class RadarDevice : MonoBehaviour
             bool dimRow = (y & 1) == 1;
             for (int x = 0; x < TexW; x++)
             {
-                // Pixel da tela -> metros relativos ao jogador (frente = cima), girado pela direcao.
                 float sx = (x - center.x) / ppm, sy = (y - center.y) / ppm;
                 float wx = player.position.x + sx * cos + sy * sin;
                 float wz = player.position.z - sx * sin + sy * cos;
@@ -515,7 +487,6 @@ public class RadarDevice : MonoBehaviour
         float angle = Mathf.Repeat(Time.time / sweepSeconds, 1f) * Mathf.PI * 2f;
         float radius = Mathf.Max(TexW, TexH);
 
-        // Rastro da varredura (algumas linhas em leque).
         for (int k = 0; k < 6; k++)
         {
             float a = angle - k * 0.05f;
@@ -524,7 +495,6 @@ public class RadarDevice : MonoBehaviour
                 Blend(Mathf.RoundToInt(center.x + Mathf.Sin(a) * r), Mathf.RoundToInt(center.y + Mathf.Cos(a) * r), col, 0.35f);
         }
 
-        // Quem a varredura cruzou neste quadro ganha um pulso novo.
         foreach (Transform target in Targets())
         {
             Vector3 d = target.position - player.position;
@@ -550,7 +520,6 @@ public class RadarDevice : MonoBehaviour
             bool isPhoto = target.GetComponent<PhotoLocation>() != null;
             Vector2 p = center + new Vector2(lx, ly) * ppm;
 
-            // Fora do alcance: fica na borda da tela.
             p.x = Mathf.Clamp(p.x, 2f, TexW - 3f);
             p.y = Mathf.Clamp(p.y, 2f, TexH - 3f);
 
@@ -561,7 +530,6 @@ public class RadarDevice : MonoBehaviour
                 for (int x = -dot; x <= dot; x++)
                     Blend((int)p.x + x, (int)p.y + y, color, fade);
 
-            // Anel do pulso se abrindo.
             float ring = (isEnemy || isGoal ? 9f : 6f) * Mathf.Clamp01(age / 0.7f);
             if (age < 0.7f)
             {
@@ -585,16 +553,13 @@ public class RadarDevice : MonoBehaviour
         if (enemy != null && enemy.gameObject.activeInHierarchy && Mathf.Abs(enemy.position.y - player.position.y) < 3f)
             yield return enemy;
 
-        // Camera perdida no superaquecimento: aparece em qualquer andar.
         Transform lost = overheat != null ? overheat.LostCamera : null;
         if (lost != null)
             yield return lost;
 
-        // Missao final: o ponto de montagem aparece quando da para entregar.
         if (DeliveryPoint.Instance != null && DeliveryPoint.Instance.Active)
             yield return DeliveryPoint.Instance.transform;
 
-        // Lugares que ainda faltam fotografar (ponto verde), no andar atual.
         foreach (PhotoLocation loc in PhotoLocation.All)
             if (loc != null && !loc.Photographed && Mathf.Abs(loc.transform.position.y - player.position.y) < 3.5f)
                 yield return loc.transform;
@@ -604,7 +569,7 @@ public class RadarDevice : MonoBehaviour
     {
         if (to >= from)
             return bearing > from && bearing <= to;
-        return bearing > from || bearing <= to; // deu a volta
+        return bearing > from || bearing <= to;
     }
 
     private void DrawPlayer(Vector2 center)
@@ -622,8 +587,6 @@ public class RadarDevice : MonoBehaviour
         int i = y * TexW + x;
         pixels[i] = Color32.Lerp(pixels[i], color, Mathf.Clamp01(alpha));
     }
-
-    // ---------- Utilitarios ----------
 
     private static void Set(Color32[] px, int x, int y, Color32 c)
     {
@@ -663,7 +626,6 @@ public class RadarDevice : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
-    // Posiciona em pixels do desenho (origem embaixo a esquerda).
     private static void PlacePx(RectTransform rect, int x, int y, int w, int h)
     {
         rect.anchorMin = rect.anchorMax = Vector2.zero;

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Dicas do jogo (antes tocadas pelo radio). Aparecem no menu de pausa e nas telas de carregamento.
 public static class GameTips
 {
     public static readonly string[] All =

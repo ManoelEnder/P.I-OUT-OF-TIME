@@ -2,18 +2,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Efeito de camera de 1975 no HUD do visor (so aparece com o visor aberto, pois fica dentro dele):
-// - linhas de varredura, granulado de fita, faixa clara rolando e vinheta;
-// - "[CAM] MODO TEMPORAL" vira um cabecalho de gravacao: ponto vermelho piscando, REC e o tempo
-//   desde que o visor abriu; embaixo "MODO TEMPORAL // LAB 1975" e a leitura de zoom;
-// - o contador "Fotos: N" sai do visor;
-// - mensagens curtas no centro (ex.: album cheio).
 public class CameraHudFx : MonoBehaviour
 {
     private static CameraHudFx instance;
 
     private PhotoCamera photo;
-    // Montado no editor (Tools > OUT OF TIME > Montar tudo na cena) e salvo na cena.
+
     [SerializeField, HideInInspector] private RectTransform hud;
     [SerializeField, HideInInspector] private RawImage scan, noise, band;
     [SerializeField, HideInInspector] private Image recDot;
@@ -51,7 +45,7 @@ public class CameraHudFx : MonoBehaviour
             enabled = false;
             return;
         }
-        // Ajusta a camada ao tamanho real da tela e cria o granulado (muda a cada quadro).
+
         Canvas canvas = hud.GetComponentInParent<Canvas>(true);
         if (canvas != null)
         {
@@ -65,10 +59,6 @@ public class CameraHudFx : MonoBehaviour
         Restyle();
     }
 
-    // ---------- OSD limpo ----------
-    // Sai o texto "MODO TEMPORAL // LAB 1975", a faixa clara correndo e o "ZOOM 1.0x".
-    // Entram indicadores pequenos de camcorder: quadradinhos do album (fotos guardadas) e
-    // uma regua de zoom. Album cheio = os quadradinhos ficam vermelhos e piscam ao tentar fotografar.
     private Image[] albumSlots;
     private Image[] zoomTicks;
     private float albumPulseAt = -10f;
@@ -99,7 +89,7 @@ public class CameraHudFx : MonoBehaviour
         album = FindFirstObjectByType<AlbumController>();
 
         Color ink = new Color(0.93f, 0.93f, 0.9f, 0.9f);
-        // Album: quadradinhos no canto superior direito.
+
         int slots = album != null ? Mathf.Max(1, album.Max) : 4;
         RectTransform box = Rect("Album", hud, new Vector2(1f, 1f), new Vector2(-40f, -38f), new Vector2(slots * 26f, 20f));
         albumSlots = new Image[slots];
@@ -111,7 +101,7 @@ public class CameraHudFx : MonoBehaviour
             Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 12f));
             albumSlots[i] = inner;
         }
-        // Zoom: regua de 10 tracos no canto inferior direito.
+
         RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 9f, 18f));
         zoomTicks = new Image[10];
         for (int i = 0; i < 10; i++)
@@ -187,7 +177,7 @@ public class CameraHudFx : MonoBehaviour
         Canvas canvas = photo.cameraHUD.GetComponentInParent<Canvas>(true);
         if (hudRoot == null || canvas == null)
             return;
-        // Camada do tamanho da tela inteira, dentro do HUD do visor (o objeto do HUD tem tamanho zero).
+
         RectTransform canvasRect = canvas.rootCanvas.GetComponent<RectTransform>();
         hud = new GameObject("EfeitoCamera", typeof(RectTransform)).GetComponent<RectTransform>();
         hud.gameObject.layer = hudRoot.gameObject.layer;
@@ -204,12 +194,11 @@ public class CameraHudFx : MonoBehaviour
             if (font == null) font = t.font;
             string s = t.text == null ? string.Empty : t.text.Trim();
             if (s.StartsWith("Fotos"))
-                t.gameObject.SetActive(false);                 // tira o contador de fotos do visor
+                t.gameObject.SetActive(false);
             else if (s.Contains("MODO TEMPORAL"))
-                t.gameObject.SetActive(false);                 // substituido pelo cabecalho novo
+                t.gameObject.SetActive(false);
         }
 
-        // ---- Efeitos de tela (atras dos elementos do HUD) ----
         Texture2D lines = new Texture2D(1, 3, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
         lines.SetPixels(new[] { new Color(0f, 0f, 0f, 0.12f), Color.clear, Color.clear });
         lines.Apply();
@@ -239,7 +228,6 @@ public class CameraHudFx : MonoBehaviour
         vig.Apply();
         Raw("Vinheta", vig);
 
-        // ---- Cabecalho de gravacao ----
         RectTransform header = new GameObject("Gravacao", typeof(RectTransform)).GetComponent<RectTransform>();
         header.SetParent(hud, false);
         header.anchorMin = header.anchorMax = new Vector2(0f, 1f);

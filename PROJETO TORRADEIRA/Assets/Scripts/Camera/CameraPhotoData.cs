@@ -185,10 +185,6 @@ public class CameraPhotoData : MonoBehaviour
         previewCoroutine = null;
     }
 
-    // ---------- Foto instantanea ----------
-    // A foto sai de baixo num cartao branco (na proporcao certa), "revela" do branco ate a imagem
-    // e depois voa encolhendo para o canto do album.
-
     private RectTransform card;
     private Image developLayer;
     private TextMeshProUGUI cardLabel;
@@ -216,7 +212,6 @@ public class CameraPhotoData : MonoBehaviour
         frame.color = new Color(0.92f, 0.91f, 0.87f, 1f);
         frame.raycastTarget = false;
 
-        // Sombra simples atras do cartao (filho desenhado antes).
         Image shadow = new GameObject("Shadow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
         shadow.gameObject.layer = go.layer;
         shadow.transform.SetParent(parent, false);
@@ -224,7 +219,6 @@ public class CameraPhotoData : MonoBehaviour
         shadow.raycastTarget = false;
         shadow.gameObject.SetActive(false);
 
-        // A foto vai para dentro do cartao.
         RectTransform photo = photoPreview.rectTransform;
         photo.SetParent(card, false);
         photo.anchorMin = Vector2.zero;
@@ -311,7 +305,6 @@ public class CameraPhotoData : MonoBehaviour
         Vector2 below = new Vector2(half.x * 0.42f, -half.y - card.sizeDelta.y);
         Vector2 rest = new Vector2(half.x * 0.42f, -half.y + card.sizeDelta.y * 0.5f + 70f);
 
-        // 1) Sai de baixo, girando ate assentar.
         SetDevelop(1f);
         yield return Tween(0.38f, t =>
         {
@@ -320,13 +313,11 @@ public class CameraPhotoData : MonoBehaviour
             card.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-14f, -4f, EaseOutCubic(t)));
         });
 
-        // 2) Revela: branco -> imagem.
         yield return Tween(1.1f, t => SetDevelop(1f - Mathf.SmoothStep(0f, 1f, t)));
         SetDevelop(0f);
 
         yield return new WaitForSeconds(Mathf.Max(0f, previewDuration - 1.1f));
 
-        // 3) Voa para o canto do album, encolhendo.
         Vector2 corner = new Vector2(half.x - cornerMargin.x - 50f, -half.y + cornerMargin.y + 40f);
         ShowAlbumHint(corner + new Vector2(30f, 70f));
 
@@ -365,7 +356,6 @@ public class CameraPhotoData : MonoBehaviour
         if (albumHint == null)
             return;
 
-        // So um "+1" discreto; album cheio aparece nos quadradinhos do visor, sem texto.
         if (!lastStoredInAlbum)
         {
             albumHint.gameObject.SetActive(false);

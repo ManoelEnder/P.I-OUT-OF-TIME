@@ -12,8 +12,6 @@ public class ArmToggle : MonoBehaviour
 
         if (radar != null)
         {
-            // O radar redondo antigo da lugar ao aparelho portatil (mapa + varredura),
-            // sempre no canvas principal do HUD.
             GameObject hudCanvas = GameObject.Find("HUDCanvas");
             Transform hud = hudCanvas != null ? hudCanvas.transform : radar.transform.parent;
             RadarDevice device = RadarDevice.Create(hud);

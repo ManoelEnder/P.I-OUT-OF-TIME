@@ -34,7 +34,6 @@ public class InteractionDetector : MonoBehaviour
 
         DetectInteraction();
 
-        // Interagir = botao esquerdo do mouse (com o visor fechado).
         if (currentInteractable != null && InteractInput.Pressed)
         {
             currentInteractable.Interact();
@@ -45,7 +44,6 @@ public class InteractionDetector : MonoBehaviour
     {
         IInteractable detectedInteractable = null;
 
-        // Visor aberto: clique e para foto, nada de interagir.
         if (RadioMessageUI.CameraOpen)
         {
             currentInteractable = null;
@@ -96,7 +94,6 @@ public class InteractionDetector : MonoBehaviour
 
         currentInteractable = detectedInteractable;
 
-        // Em vez da legenda embaixo: iconezinho de mouse no proprio objeto.
         if (currentInteractable is Component c)
             InteractionIcon.Show(c, lastHitPoint);
         if (InteractionUI.Instance != null)

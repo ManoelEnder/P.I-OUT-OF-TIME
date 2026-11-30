@@ -27,7 +27,6 @@ public class InteractionUI : MonoBehaviour
             return;
         }
 
-        // Evita reconstruir a malha do TMP a cada quadro com o mesmo texto.
         if (interactText.text != message)
             interactText.text = message;
 

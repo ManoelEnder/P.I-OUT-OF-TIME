@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Contador de FPS / tempo de quadro para reproduzir travamentos.
-// So existe no Editor e em Development Build. F3 liga/desliga.
 public class DebugOverlay : MonoBehaviour
 {
     public static bool Visible { get; private set; }

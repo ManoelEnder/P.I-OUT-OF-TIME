@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Entrada central do jogo (teclado/mouse e controle), com troca de teclas salva.
-// Os scripts leem daqui em vez de Keyboard.current, entao a troca vale para tudo.
 public static class GameInput
 {
     private const string SaveKey = "Opt_Bindings";
@@ -12,7 +10,6 @@ public static class GameInput
     public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album, Throw, Tapes,
                                Missions, Flashlight, Radar, Pause, Pee, Delete, Confirm, Cancel;
 
-    // Acoes que aparecem na tela de troca de teclas (nome mostrado passa pela traducao).
     public static readonly (string label, string action)[] Rebindable =
     {
         ("Interagir", "Interact"), ("Abrir/fechar visor", "Camera"), ("Tirar foto", "Shoot"), ("Álbum", "Album"),
@@ -83,7 +80,6 @@ public static class GameInput
         return map.FindAction(name);
     }
 
-    // Leituras prontas.
     public static Vector2 MoveValue { get { Ensure(); return Move.ReadValue<Vector2>(); } }
     public static Vector2 LookDelta
     {
@@ -91,7 +87,7 @@ public static class GameInput
         {
             Ensure();
             Vector2 d = Look.ReadValue<Vector2>();
-            // Analogico: vira "pixels de mouse por quadro" (mesma sensibilidade do mouse).
+
             if (Look.activeControl != null && Look.activeControl.device is Gamepad)
                 d *= 1500f * Time.deltaTime * GameSettings.GamepadLookSpeed;
             if (GameSettings.InvertY) d.y = -d.y;
@@ -102,7 +98,6 @@ public static class GameInput
     public static bool Pressed(InputAction a) { Ensure(); return a != null && a.WasPressedThisFrame(); }
     public static bool Held(InputAction a) { Ensure(); return a != null && a.IsPressed(); }
 
-    // ---------- Troca de teclas ----------
     public static string BindingText(string action, bool gamepad)
     {
         InputAction a = Find(action);
@@ -152,7 +147,6 @@ public static class GameInput
         op.Start();
     }
 
-    // Outra acao com a mesma tecla? (Interagir e Tirar foto podem dividir: um so vale com o visor aberto.)
     public static string Conflict(string action, bool gamepad)
     {
         InputAction a = Find(action);
@@ -184,7 +178,6 @@ public static class GameInput
         PlayerPrefs.Save();
     }
 
-    // Texto da tela de controles da pausa, com as teclas atuais.
     public static string ControlsList()
     {
         var sb = new System.Text.StringBuilder();
@@ -206,7 +199,6 @@ public static class GameInput
         return sb.ToString().TrimEnd();
     }
 
-    // Lista de teclas atuais para a tela de controles.
     public static List<(string label, string key)> Describe()
     {
         var list = new List<(string, string)>();

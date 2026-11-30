@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-// Opcao de acessibilidade (fotossensibilidade): liga/desliga todo clarao de tela.
 public static class FlashSettings
 {
     private const string Key = "FlashEnabled";
@@ -29,7 +28,6 @@ public static class FlashSettings
 
     public static string Label => Enabled ? "LIGADO" : "DESLIGADO";
 
-    // Shaders que pulsam (ex.: Retro/TemporalRim) leem este global: 1 = flashes ligados.
     private static readonly int ShaderFlag = Shader.PropertyToID("_RetroFlashes");
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

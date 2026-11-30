@@ -2,14 +2,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Mecanica escondida (easter egg): segurar U para urinar.
-// Nao aparece em nenhuma tela de controles de proposito.
-// Jato de particulas com gravidade, pocas que somem devagar e som de agua gerado em codigo.
-// A "bexiga" esvazia enquanto segura e enche de novo com o tempo.
 public class PlayerPee : MonoBehaviour
 {
     private const Key PeeKey = Key.U;
-    private const float Capacity = 6f;     // segundos de jato
+    private const float Capacity = 6f;
     private const float RefillPerSecond = 0.08f;
 
     private ParticleSystem stream;
@@ -55,7 +51,6 @@ public class PlayerPee : MonoBehaviour
         if (peeing) bladder = Mathf.Max(0f, bladder - Time.deltaTime);
         else bladder = Mathf.Min(Capacity, bladder + RefillPerSecond * Time.deltaTime);
 
-        // Origem: na altura da cintura, um pouco a frente, apontando para onde o jogador olha.
         Vector3 fwd = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
         if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
         stream.transform.position = transform.position + Vector3.up * 0.85f + fwd * 0.25f;
@@ -63,7 +58,7 @@ public class PlayerPee : MonoBehaviour
         stream.transform.rotation = Quaternion.LookRotation(fwd + Vector3.up * (0.25f + pitch * 0.5f));
 
         var emission = stream.emission;
-        // Fim do jato fica fraco.
+
         emission.rateOverTime = peeing ? Mathf.Lerp(25f, 90f, Mathf.Clamp01(bladder / 1.5f)) : 0f;
         var main = stream.main;
         main.startSpeed = Mathf.Lerp(1.6f, 3.4f, Mathf.Clamp01(bladder / 1.5f));
@@ -113,7 +108,7 @@ public class PlayerPee : MonoBehaviour
     {
         Vector3 origin = stream.transform.position;
         Vector3 dir = stream.transform.forward;
-        // Ponto aproximado onde o jato cai.
+
         Vector3 guess = origin + Vector3.ProjectOnPlane(dir, Vector3.up).normalized * 0.7f;
         if (!Physics.Raycast(guess + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore))
             return;
@@ -130,7 +125,6 @@ public class PlayerPee : MonoBehaviour
         p.AddComponent<PeePuddle>();
     }
 
-    // Sprites/Default sempre vai no build e multiplica a cor da particula: amarelo garantido.
     private static Material LiquidMaterial()
     {
         if (liquidMat != null) return liquidMat;
@@ -165,7 +159,6 @@ public class PlayerPee : MonoBehaviour
     }
 }
 
-// Poca que encolhe e some com o tempo.
 public class PeePuddle : MonoBehaviour
 {
     private float life = 25f;

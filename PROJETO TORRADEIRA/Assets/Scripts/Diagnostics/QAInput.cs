@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// Teclado e mouse virtuais para testes automaticos e para o benchmark da build.
-// Os eventos entram pelo Input System, entao os scripts do jogo leem como input real.
 public static class QAInput
 {
     private static Keyboard keyboard;
@@ -45,7 +43,6 @@ public static class QAInput
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
     }
 
-    // Aperta num quadro e solta no seguinte (wasPressedThisFrame dispara uma vez).
     public static IEnumerator Tap(Key key)
     {
         Hold(key, true);
@@ -72,7 +69,6 @@ public static class QAInput
         yield return null;
     }
 
-    // Movimento do mouse (olhar) por varios quadros.
     public static IEnumerator Look(Vector2 deltaPerFrame, int frames)
     {
         for (int i = 0; i < frames; i++)

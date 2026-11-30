@@ -3,13 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Traduz automaticamente TODO texto TextMeshPro do jogo (cenas e textos montados por script):
-// - escuta o evento de "texto mudou" do TMP e anota o texto;
-// - no LateUpdate (antes da interface ser desenhada) troca o portugues pelo idioma atual.
-//   Trocar DENTRO do evento nao funciona: o evento acontece no meio da reconstrucao da
-//   interface e o Unity ignora mudancas nessa hora (era por isso que alguns textos ficavam
-//   em portugues);
-// - guarda o original de cada texto para poder trocar de idioma de novo a qualquer momento.
 public class TextAutoLocalizer : MonoBehaviour
 {
     private class Entry { public string original; public string shown; }
@@ -57,7 +50,6 @@ public class TextAutoLocalizer : MonoBehaviour
         }
         else if (current != e.shown)
         {
-            // Um script escreveu um texto novo (em portugues): esse vira o original.
             e.original = current;
         }
 

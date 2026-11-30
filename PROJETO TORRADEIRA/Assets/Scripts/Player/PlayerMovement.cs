@@ -2,11 +2,6 @@
 using UnityEngine.InputSystem;
 using TMPro;
 
-// Movimento em primeira pessoa:
-// - acelera e freia suave (sem arrancar/parar seco), com pouco controle no ar;
-// - passos medidos pela DISTANCIA andada: o balanco da camera e o som do passo andam juntos;
-// - camera desce no apoio do pe, balanca de lado, inclina ao andar de lado e "afunda" ao pousar;
-// - respiracao bem leve parado.
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Velocidade")]
@@ -58,14 +53,13 @@ public class PlayerMovement : MonoBehaviour
     [Range(0f, 1f)] public float volumePassoAndando = 0.7f;
     [Range(0f, 1f)] public float volumePassoCorrendo = 1f;
 
-    // Lidos pelo aparelho de radar (RadarDevice) para balancar na mao.
     public float StepPhase { get; private set; }
     public float MoveBlend { get; private set; }
-    // Correndo faz barulho: o inimigo escuta de mais longe.
+
     public bool IsSprinting { get; private set; }
     public Vector2 LookDelta { get; private set; }
     public float LandingOffset => landOffset;
-    // Entrada de movimento atual (-1..1), lida pela inclinacao da corrida (RunCameraRig).
+
     public Vector2 MoveInput { get; private set; }
 
     private const string SensitivityKey = "MouseSensitivity";
@@ -109,7 +103,6 @@ public class PlayerMovement : MonoBehaviour
         RefreshSensitivity();
     }
 
-    // O slider de sensibilidade (0-100%) salva em PlayerPrefs; 100% = velocidade original.
     public void RefreshSensitivity()
     {
         sensitivityFactor = Mathf.Lerp(0.15f, 1f, Mathf.Clamp01(PlayerPrefs.GetFloat(SensitivityKey, 1f)));
@@ -128,14 +121,13 @@ public class PlayerMovement : MonoBehaviour
         if (grounded)
             lastGroundedTime = Time.time;
 
-        // ---------- Horizontal com aceleracao ----------
         bool sprinting = GameInput.Held(GameInput.Sprint) && input.y > 0.1f && grounded && PlayerStamina.CanSprint;
         IsSprinting = sprinting;
         float targetSpeed = sprinting ? sprintSpeed : moveSpeed;
-        // Saiu do chao sem pular (beirada, degrau): guarda a velocidade que tinha.
+
         if (!grounded && wasGrounded && airSpeed <= 0f)
             airSpeed = new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
-        // No ar mantem a velocidade da decolagem (pular correndo nao freia no meio do pulo).
+
         if (!grounded)
             targetSpeed = Mathf.Max(targetSpeed, airSpeed);
         Vector3 wish = (transform.right * input.x + transform.forward * input.y) * targetSpeed;
@@ -145,7 +137,6 @@ public class PlayerMovement : MonoBehaviour
             rate *= airControl;
         planarVelocity = Vector3.MoveTowards(planarVelocity, wish, rate * dt);
 
-        // ---------- Vertical ----------
         if (grounded && yVelocity < 0f)
             yVelocity = -2f;
 
@@ -154,16 +145,14 @@ public class PlayerMovement : MonoBehaviour
 
         if (Time.time - jumpPressedTime <= jumpBuffer && Time.time - lastGroundedTime <= coyoteTime)
         {
-            // Velocidade para chegar exatamente a jumpForce metros com a gravidade de subida.
             yVelocity = Mathf.Sqrt(jumpForce * -2f * gravity * riseGravityMultiplier);
             lastGroundedTime = -999f;
             jumpPressedTime = -999f;
             airSpeed = new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
-            // Leve impulso da camera para baixo ao tomar impulso.
+
             landVelocity -= landingDip * 3f;
         }
 
-        // Subindo: gravidade de subida; caindo: cai mais rapido (pulo firme, altura sempre igual).
         float g = gravity * (yVelocity > 0f ? riseGravityMultiplier : fallGravityMultiplier);
         yVelocity += g * dt;
         if (!grounded)
@@ -173,11 +162,9 @@ public class PlayerMovement : MonoBehaviour
         motion.y = yVelocity;
         CollisionFlags flags = controller.Move(motion * dt);
 
-        // Bateu a cabeca no teto: comeca a cair na hora (nao fica grudado).
         if ((flags & CollisionFlags.Above) != 0 && yVelocity > 0f)
             yVelocity = 0f;
 
-        // Bateu numa parede: perde a velocidade nessa direcao (nao "gruda" deslizando rapido).
         if ((flags & CollisionFlags.Sides) != 0)
         {
             Vector3 real = controller.velocity;
@@ -232,8 +219,6 @@ public class PlayerMovement : MonoBehaviour
         transform.Rotate(Vector3.up * delta.x);
     }
 
-    // ---------- Passos ----------
-
     private void UpdateSteps(bool grounded, bool sprinting, float dt)
     {
         float speed = new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
@@ -242,7 +227,6 @@ public class PlayerMovement : MonoBehaviour
 
         if (!grounded || speed < 0.2f)
         {
-            // Parado: termina o passo atual devagar para a camera assentar no lugar.
             StepPhase = Mathf.MoveTowards(StepPhase, Mathf.Round(StepPhase), dt * 2f);
             return;
         }
@@ -251,7 +235,6 @@ public class PlayerMovement : MonoBehaviour
         stepDistance += speed * dt;
         StepPhase += speed * dt / stride;
 
-        // Cada passo completo = um pe no chao.
         int step = Mathf.FloorToInt(StepPhase);
         if (step != stepCount)
         {
@@ -264,7 +247,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void PlayFootstep(float volume)
     {
-        // Passos novos (concreto, 5 variacoes recortadas de uma gravacao real).
         if (passosNovos == null)
         {
             System.Collections.Generic.List<AudioClip> list = new System.Collections.Generic.List<AudioClip>();
@@ -287,7 +269,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void Land()
     {
-        // Afunda proporcional a velocidade da queda (mola volta sozinha).
         float impact = Mathf.Clamp01((fallSpeed - 2f) / 8f);
         landVelocity -= landingDip * 12f * Mathf.Max(0.25f, impact);
         fallSpeed = 0f;
@@ -295,8 +276,6 @@ public class PlayerMovement : MonoBehaviour
         if (impact > 0.1f)
             PlayFootstep(Mathf.Lerp(0.6f, 1f, impact));
     }
-
-    // ---------- Camera ----------
 
     private void UpdateCamera(Vector2 input, bool sprinting, float dt)
     {
@@ -306,17 +285,14 @@ public class PlayerMovement : MonoBehaviour
         bobWeight = Mathf.MoveTowards(bobWeight, MoveBlend, dt * 3f);
         float amount = Mathf.Lerp(bobWalk, bobSprint, sprinting ? 1f : 0f) * bobWeight * GameSettings.BobScale;
 
-        // Fase 0..1 de cada passo: desce no apoio (fase 0/1), sobe no meio.
         float phase = StepPhase - Mathf.Floor(StepPhase);
         float vertical = -amount * (0.5f + 0.5f * Mathf.Cos(phase * Mathf.PI * 2f));
-        // Lado alterna a cada passo (um ciclo lateral = dois passos).
+
         float side = Mathf.Sin(StepPhase * Mathf.PI);
         float lateral = side * amount * swayAmount;
 
-        // Respiracao parado.
         float breath = Mathf.Sin(Time.time * 1.6f) * breathing * (1f - bobWeight);
 
-        // Mola do pouso, em passos pequenos (um quadro longo nao pode deixar a mola explodir).
         float remaining = Mathf.Min(dt, 0.1f);
         while (remaining > 0f)
         {
@@ -336,8 +312,6 @@ public class PlayerMovement : MonoBehaviour
 
         cameraTransform.localRotation = Quaternion.Euler(xRotation + pitchDip, 0f, rollCurrent);
     }
-
-    // ---------- Coleta ----------
 
     private void OnTriggerEnter(Collider other)
     {

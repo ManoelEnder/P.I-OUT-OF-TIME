@@ -4,11 +4,6 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Visao do jogador como uma tela CRT.
-// - A distorcao (abaulado de tubo), aberracao cromatica e vinheta ficam no GameplayVolume
-//   (Assets/Settings/Volumes) para continuar funcionando com o calor da camera e o pause.
-// - Aqui: motion blur (Volume proprio) + moldura com cantos curvos do tubo + linhas de
-//   varredura PARADAS e bem leves. Nada se move na tela.
 public class CrtOverlay : MonoBehaviour
 {
     private static readonly string[] GameplayScenes = { "Principal" };
@@ -32,12 +27,11 @@ public class CrtOverlay : MonoBehaviour
     {
         Canvas canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = -50; // abaixo do HUD: o texto continua legivel
+        canvas.sortingOrder = -50;
 
         RawImage scan = NewLayer("Scanlines", ScanTexture());
         scan.uvRect = new Rect(0f, 0f, 1f, Screen.height / 3f);
         scan.color = new Color(1f, 1f, 1f, 0.05f);
-
 
         Volume volume = gameObject.AddComponent<Volume>();
         volume.isGlobal = true;
@@ -81,7 +75,6 @@ public class CrtOverlay : MonoBehaviour
         return scanTex;
     }
 
-    // Cantos pretos arredondados + sombra interna: formato do vidro de um tubo CRT.
     public static Texture2D BezelTexture()
     {
         if (bezelTex != null) return bezelTex;
@@ -92,13 +85,12 @@ public class CrtOverlay : MonoBehaviour
         for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++)
         {
-            // Coordenadas -1..1 com leve curvatura de tubo.
             float u = x / (w - 1f) * 2f - 1f, v = y / (h - 1f) * 2f - 1f;
             float cu = u * (1f + v * v * 0.02f), cv = v * (1f + u * u * 0.03f);
-            // Retangulo arredondado (superelipse).
+
             float d = Mathf.Pow(Mathf.Pow(Mathf.Abs(cu), 8f) + Mathf.Pow(Mathf.Abs(cv), 8f), 1f / 8f);
-            float edge = Mathf.InverseLerp(0.99f, 1.0f, d);   // fora do vidro: preto
-            float shade = Mathf.InverseLerp(0.9f, 1.0f, d);   // sombra interna
+            float edge = Mathf.InverseLerp(0.99f, 1.0f, d);
+            float shade = Mathf.InverseLerp(0.9f, 1.0f, d);
             float a = Mathf.Clamp01(edge + shade * shade * 0f);
             px[y * w + x] = new Color(0f, 0f, 0f, a);
         }

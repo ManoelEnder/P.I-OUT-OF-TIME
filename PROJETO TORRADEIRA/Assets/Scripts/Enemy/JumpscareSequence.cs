@@ -4,18 +4,11 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// Jumpscare do Apagador, em fases (tempo real, nao depende do timeScale):
-// 1) Encarada: a camera vira de supetao para o rosto dele; tudo prende a respiracao.
-// 2) Bote: ele acelera ate o rosto do jogador, cabeca torta; estrondo grave + grito.
-// 3) Ataque: tremor, distorcao de lente, aberracao cromatica, granulado, vinheta vermelha, glitch de
-//    fita (barras rasgando, quadros travando), inimigo tremendo colado na camera.
-// 4) Fim: fechamento em circulo pixelado sobre o rosto dele (borda vermelha), fita parando, preto.
-// Com flashes desligados (fotossensibilidade) nao ha piscadas: so escurece.
 public static class JumpscareSequence
 {
     private const float StareTime = 0.16f;
     private const float LungeTime = 0.34f;
-    private const float Close = 0.34f;     // olhos a esta distancia: rosto enche a tela sem atravessar
+    private const float Close = 0.34f;
     private const float AttackTime = 0.95f;
     private const float CircleTime = 0.9f;
     private const float BlackHold = 0.35f;
@@ -25,11 +18,10 @@ public static class JumpscareSequence
     public static IEnumerator Play(MonoBehaviour host, Camera cam, TemporalEraserController enemy, float volume)
     {
         bool flashes = FlashSettings.Enabled;
-        // O Cinemachine para de mexer na camera: o jumpscare controla ela direto.
+
         if (RunCameraRig.Instance != null) RunCameraRig.Instance.SetBrainEnabled(false);
         if (CameraFlashlight.Instance != null) CameraFlashlight.Instance.Set(false, false);
 
-        // ---- Som ----
         AudioSource source = host.gameObject.AddComponent<AudioSource>();
         source.spatialBlend = 0f;
         source.priority = 0;
@@ -39,8 +31,6 @@ public static class JumpscareSequence
         if (stat == null) stat = BuildStatic();
         if (tapeStop == null) tapeStop = BuildTapeStop();
 
-        // ---- Tela (overlay + pos-processamento) ----
-        // HUD (radar, avisos) some durante o susto.
         GameObject hud = GameObject.Find("HUDCanvas");
         Canvas hudCanvas = hud != null ? hud.GetComponent<Canvas>() : null;
         if (hudCanvas != null) hudCanvas.enabled = false;
@@ -71,13 +61,12 @@ public static class JumpscareSequence
             Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(enemyT.position, Vector3.one * 2f);
             foreach (Renderer r in rs) b.Encapsulate(r.bounds);
             faceHeight = Mathf.Max(0.5f, b.max.y - enemyT.position.y - 0.28f);
-            // Ponto da cabeca no espaco do inimigo (o pivo do modelo nao fica no meio do corpo).
+
             headLocal = enemyT.InverseTransformPoint(new Vector3(b.center.x, b.max.y - b.size.y * 0.07f, b.center.z));
-            if (animator != null) animator.enabled = false;   // congela a pose antes de medir
+            if (animator != null) animator.enabled = false;
             if (EyesWorld(enemyT, out Vector3 eyes))
                 headLocal = enemyT.InverseTransformVector(eyes - enemyT.position);
 
-            // De onde ele veio (posicao real) para a frente do jogador.
             Vector3 toEnemy = enemyT.position - camPos;
             toEnemy.y = 0f;
             forward = toEnemy.sqrMagnitude > 0.04f ? toEnemy.normalized : Flat(cam.transform.forward);
@@ -90,7 +79,6 @@ public static class JumpscareSequence
         Arms arms = enemyT != null ? new Arms(enemyT) : null;
         Vector3 camRight = Vector3.Cross(Vector3.up, forward).normalized;
 
-        // 1) Encarada: camera vira para o rosto, zoom leve, vinheta fechando, silencio antes do grito.
         for (float t = 0f; t < StareTime; t += Time.unscaledDeltaTime)
         {
             float k = Smooth(t / StareTime);
@@ -109,8 +97,6 @@ public static class JumpscareSequence
         source.PlayOneShot(scream, volume);
         source.PlayOneShot(stat, volume * 0.55f);
 
-        // 2) Bote em pancadas: avanca acelerando, recua um pouco e bate de novo; braços abrindo em
-        //    direcao a tela; a cada pancada o zoom "chuta" (sensacao de motion blur).
         float tiltDir = Random.value < 0.5f ? -1f : 1f;
         float startDist = cam != null && enemyT != null ? Vector3.Distance(Flat3(enemyStart), Flat3(camPos)) : 1.5f;
         if (animator != null) animator.enabled = false;
@@ -152,24 +138,22 @@ public static class JumpscareSequence
             yield return null;
         }
 
-        // 3) Ataque: colado na camera, tremendo; a fita trava e pula quadros.
         Vector3 held = Vector3.zero;
         int frame = 0;
         for (float t = 0f; t < AttackTime; t += Time.unscaledDeltaTime, frame++)
         {
             float k = t / AttackTime;
             float decay = 1f - k * 0.6f;
-            bool skip = (frame % 4) == 0 || Random.value < 0.15f;   // quadro travado
+            bool skip = (frame % 4) == 0 || Random.value < 0.15f;
             if (!skip) held = Random.insideUnitSphere * 0.035f;
             if (cam != null && enemyT != null)
             {
                 Vector3 face = FacePoint(Close + Mathf.Sin(t * 31f) * 0.015f);
-                float side = Mathf.Sin(t * 64f) * 11f + Random.Range(-3f, 3f);       // cabeca chacoalhando
+                float side = Mathf.Sin(t * 64f) * 11f + Random.Range(-3f, 3f);
                 PlaceEnemy(enemyT, face + held, faceHeight, forward, tiltDir * 12f + side, new Vector3(Random.Range(-4f, 4f), Mathf.Sin(t * 41f) * 7f, 0f));
                 arms?.Reach(cam.transform.position, camRight, 1f);
                 cam.transform.rotation = Quaternion.LookRotation(face - camPos) * Shake(2.2f * decay);
                 cam.fieldOfView = startFov * 0.74f + Mathf.Sin(t * 23f) * 1.2f;
-
             }
 
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 26f);
@@ -187,8 +171,6 @@ public static class JumpscareSequence
             yield return null;
         }
 
-
-        // 4) Circulo fechando sobre o rosto dele; fita parando.
         source.PlayOneShot(tapeStop, volume * 0.9f);
         Vector2 center = new Vector2(0.5f, 0.5f);
         if (cam != null && enemyT != null)
@@ -199,7 +181,7 @@ public static class JumpscareSequence
         for (float t = 0f; t < CircleTime; t += Time.unscaledDeltaTime)
         {
             float k = Mathf.Clamp01(t / CircleTime);
-            float radius = Mathf.Lerp(1.25f, 0f, k * k * k);                   // devagar no comeco, rapido no fim
+            float radius = Mathf.Lerp(1.25f, 0f, k * k * k);
             if (cam != null && enemyT != null)
                 cam.transform.rotation = Quaternion.LookRotation(FacePoint(Close) - camPos) * Shake(1.2f * (1f - k));
             fx.Set(vignette: 0.7f, chroma: 1f - k * 0.5f, grain: 1f, distortion: -0.5f * (1f - k), exposure: -0.4f - k);
@@ -226,7 +208,6 @@ public static class JumpscareSequence
         HostedOverlay = overlay;
     }
 
-    // Depois que a tela de derrota aparece, o preto some devagar por cima dela.
     public static Overlay HostedOverlay;
 
     public static IEnumerator FadeOutOverlay()
@@ -242,11 +223,8 @@ public static class JumpscareSequence
         o.Dispose();
     }
 
-    // ---------- Apoio ----------
-
     private static Vector3 headOffset;
 
-    // Centro dos olhos (submalha com material "Eyes") na pose atual, em coordenadas do mundo.
     private static bool EyesWorld(Transform root, out Vector3 world)
     {
         world = Vector3.zero;
@@ -275,7 +253,7 @@ public static class JumpscareSequence
     private static void PlaceEnemy(Transform enemy, Vector3 face, float faceHeight, Vector3 forward, float tilt, Vector3 jitterEuler)
     {
         enemy.rotation = Quaternion.LookRotation(-forward, Vector3.up) * Quaternion.Euler(jitterEuler.x, jitterEuler.y, tilt);
-        // A cabeca (e nao o pivo) fica exatamente no ponto do rosto.
+
         enemy.position = face - enemy.TransformVector(headOffset);
     }
 
@@ -316,7 +294,7 @@ public static class JumpscareSequence
             for (int i = 0; i < 2; i++)
             {
                 if (upper[i] == null || fore[i] == null) continue;
-                // Lado do braco em relacao a camera (abre para o canto do mesmo lado).
+
                 float outSign = Mathf.Sign(Vector3.Dot(upper[i].position - (upper[0].position + upper[1 - i].position) * 0.5f, camRight));
                 if (outSign == 0f) outSign = i == 0 ? 1f : -1f;
                 Vector3 corner = cam + camRight * outSign * 0.38f + Vector3.up * 0.12f;
@@ -338,7 +316,6 @@ public static class JumpscareSequence
         }
     }
 
-    // Volume global temporario com os efeitos de lente.
     private class VolumeFx
     {
         private readonly GameObject go;
@@ -385,11 +362,10 @@ public static class JumpscareSequence
         }
     }
 
-    // Overlay de tela: flash, glitch de fita e o circulo pixelado.
     public class Overlay
     {
-        private const int GW = 160, GH = 90;   // glitch em baixa resolucao (pixelado)
-        private const int CW = 320, CH = 180;  // circulo pixelado
+        private const int GW = 160, GH = 90;
+        private const int CW = 320, CH = 180;
         private readonly GameObject canvasGo;
         private readonly Image flash;
         private readonly RawImage glitch, circle;
@@ -410,7 +386,7 @@ public static class JumpscareSequence
             gp = new Color32[GW * GH];
             glitch = Full<RawImage>("Glitch");
             glitch.texture = glitchTex;
-            glitch.enabled = false;   // textura nova vem cinza: so aparece depois de desenhada
+            glitch.enabled = false;
 
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
             int cw = Mathf.RoundToInt(CH * aspect);
@@ -436,7 +412,6 @@ public static class JumpscareSequence
 
         public void Flash(Color c) => flash.color = c;
 
-        // Barras horizontais rasgando, faixas deslocadas e chiado (estilo fita VHS).
         public void Glitch(float amount, bool flashes)
         {
             if (amount <= 0.01f)
@@ -462,7 +437,7 @@ public static class JumpscareSequence
                         gp[yy * GW + x] = red ? new Color32(v, 0, 0, a) : new Color32(v, v, v, a);
                     }
             }
-            // Chiado esparso.
+
             int dots = Mathf.RoundToInt(amount * 260);
             for (int d = 0; d < dots; d++)
             {
@@ -471,11 +446,10 @@ public static class JumpscareSequence
             }
             glitchTex.SetPixels32(gp);
             glitchTex.Apply(false);
-            // A faixa toda pula de vez em quando (quadro rolando).
+
             glitch.uvRect = new Rect(0f, Random.value < 0.2f ? Random.Range(-0.08f, 0.08f) : 0f, 1f, 1f);
         }
 
-        // Preto fora do circulo (centro em viewport 0..1, raio relativo a altura), com borda suave escura.
         public void Circle(Vector2 center, float radius)
         {
             circle.enabled = true;
@@ -488,7 +462,7 @@ public static class JumpscareSequence
                     float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy));
                     Color32 c;
                     if (d > r) c = new Color32(0, 0, 0, 255);
-                    else if (d > r - 2f) c = new Color32(0, 0, 0, 120);      // sombra interna
+                    else if (d > r - 2f) c = new Color32(0, 0, 0, 120);
                     else c = new Color32(0, 0, 0, 0);
                     cp[y * w + x] = c;
                 }
@@ -511,9 +485,6 @@ public static class JumpscareSequence
         }
     }
 
-    // ---------- Sons sintetizados ----------
-
-    // Grito: serra grave descendo + chiado agudo + ruido, saturado.
     private static AudioClip BuildScream()
     {
         const int rate = 44100;
@@ -539,7 +510,6 @@ public static class JumpscareSequence
         return Clip("JumpscareScream", data, rate);
     }
 
-    // Estrondo grave (impacto) no inicio do bote.
     private static AudioClip BuildBoom()
     {
         const int rate = 44100;
@@ -558,7 +528,6 @@ public static class JumpscareSequence
         return Clip("JumpscareBoom", data, rate);
     }
 
-    // Estatica de fita (ruido filtrado com picos).
     private static AudioClip BuildStatic()
     {
         const int rate = 44100;
@@ -577,7 +546,6 @@ public static class JumpscareSequence
         return Clip("JumpscareStatic", data, rate);
     }
 
-    // Fita parando: tom descendo ate parar, com ruido.
     private static AudioClip BuildTapeStop()
     {
         const int rate = 44100;

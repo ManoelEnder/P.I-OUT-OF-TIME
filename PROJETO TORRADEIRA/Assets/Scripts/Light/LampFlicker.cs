@@ -1,8 +1,5 @@
 using UnityEngine;
 
-// Lampada com defeito: quase sempre acesa, com crises curtas de pisca-pisca de tempos em tempos
-// e (algumas) um zumbido leve de intensidade. Com flashes desligados so esmaece, sem piscar.
-// Adicionada pelo RandomEvents em parte das luzes da fase.
 public class LampFlicker : MonoBehaviour
 {
     public Vector2 burstEvery = new Vector2(4f, 14f);

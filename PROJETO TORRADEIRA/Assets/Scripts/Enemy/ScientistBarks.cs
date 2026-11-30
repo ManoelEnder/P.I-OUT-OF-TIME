@@ -3,15 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Falas do cientista pelo radio, dirigidas por dados (Resources/Barks/scientist_barks.json).
-// Grupos: idle (aleatorias), stuck (jogador parado), first_piece, location_photo, almost_done,
-// bad_photo, album_full, near_enemy, lore. Cada grupo tem prioridade, cooldown e humor (tier).
-// Regras: nunca fala durante perseguicao, susto, transicao, pausa, montagem ou com o radio ocupado;
-// eventos importantes vencem os aleatorios; nunca repete a mesma fala em sequencia.
 public class ScientistBarks : MonoBehaviour
 {
-    [Serializable] private class Group { public string id; public int priority; public float cooldown; public int tier; public string[] lines; }
-    [Serializable] private class Data { public Group[] groups; }
+    [Serializable] private class Group { public string id = ""; public int priority = 0; public float cooldown = 0f; public int tier = 0; public string[] lines = new string[0]; }
+    [Serializable] private class Data { public Group[] groups = new Group[0]; }
 
     private static ScientistBarks instance;
     private readonly Dictionary<string, Group> groups = new Dictionary<string, Group>();
@@ -50,7 +45,6 @@ public class ScientistBarks : MonoBehaviour
         nextIdle = Time.time + UnityEngine.Random.Range(70f, 110f);
     }
 
-    // Outros sistemas pedem uma fala por evento (ex.: Bark("bad_photo")).
     public static void Bark(string id)
     {
         if (instance == null || !instance.groups.TryGetValue(id, out Group g)) return;
@@ -107,7 +101,6 @@ public class ScientistBarks : MonoBehaviour
         ScientistRadio.SayLine(g.lines[pick], g.tier, 0.2f);
     }
 
-    // ---------- Gatilhos ----------
     private void WatchProgress()
     {
         MissionSystem m = FindMissions();

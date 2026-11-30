@@ -64,7 +64,6 @@ public class PauseMenu : MonoBehaviour
 
         SetupLensDistortion();
 
-        // Visual e animacoes do menu (layout em coluna, fundo, cascata, hover).
         if (GetComponent<PauseMenuView>() == null)
             gameObject.AddComponent<PauseMenuView>().Init(pauseMenu, settingsMenu, controlsMenu);
 
@@ -74,11 +73,9 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        // A tela de opcoes cuida do proprio Escape; na montagem o ESC pula a cena.
         if (OptionsMenu.IsOpen || (AssemblyStation.Instance != null && AssemblyStation.Instance.Running))
             return;
 
-        // O Escape que fechou o album ou o visor reativa este script no mesmo quadro.
         if (Time.frameCount == enabledFrame)
             return;
 
@@ -90,7 +87,6 @@ public class PauseMenu : MonoBehaviour
     {
         if (!IsPaused)
         {
-            // Intro, derrota (inclusive o jumpscare) ou outro painel modal ja congelou o jogo.
             if (Time.timeScale <= 0f || DefeatController.IsDefeated)
                 return;
 
@@ -202,7 +198,6 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = false;
     }
 
-    // Configuracoes agora abrem a tela de Opcoes completa (acessibilidade, audio, controles...).
     public void OpenSettings()
     {
         if (pauseMenu != null)
@@ -233,7 +228,6 @@ public class PauseMenu : MonoBehaviour
 
     public void OpenControls()
     {
-        // Lista de controles montada com as teclas atuais (inclui troca de teclas).
         if (controlsMenu != null)
             foreach (TMPro.TMP_Text t in controlsMenu.GetComponentsInChildren<TMPro.TMP_Text>(true))
                 if (t.name == "ControlsText")

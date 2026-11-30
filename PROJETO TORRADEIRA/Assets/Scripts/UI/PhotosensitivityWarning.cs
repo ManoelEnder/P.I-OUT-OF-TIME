@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Aviso de fotossensibilidade: primeira coisa que aparece ao abrir o jogo.
-// Monta a propria UI em tempo de execucao; [F] liga/desliga os flashes, ENTER continua.
 public class PhotosensitivityWarning : MonoBehaviour
 {
     [SerializeField] private TMP_FontAsset font;
@@ -21,8 +19,6 @@ public class PhotosensitivityWarning : MonoBehaviour
 
     public static bool IsShowing { get; private set; }
 
-    // Bloqueia o "pressione qualquer tecla" enquanto o aviso esta na tela
-    // e no frame em que ele fecha (o mesmo ENTER nao pode pular a tela inicial).
     public static bool BlocksInput => IsShowing || Time.frameCount <= closedFrame + 1;
 
     private static readonly Color White = Color.white;
@@ -70,7 +66,6 @@ public class PhotosensitivityWarning : MonoBehaviour
             return;
         }
 
-        // Pulso lento (nao e flash): ~0,8 Hz entre 35% e 100%.
         if (continueText != null)
         {
             float a = Mathf.Lerp(0.35f, 1f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f));

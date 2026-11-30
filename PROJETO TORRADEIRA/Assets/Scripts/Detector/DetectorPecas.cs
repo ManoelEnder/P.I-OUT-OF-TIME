@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class DetectorPecas : MonoBehaviour
@@ -26,7 +25,6 @@ public class DetectorPecas : MonoBehaviour
     private AudioSource audioSource;
     private float tempoProximoBip;
 
-    // Os marcadores so somem (SetActive false); basta atualizar a lista de vez em quando.
     private const float IntervaloBuscaMarcadores = 1f;
     private GameObject[] marcadores = new GameObject[0];
     private float proximaBuscaMarcadores;
@@ -112,7 +110,6 @@ public class DetectorPecas : MonoBehaviour
 
         if (tempoProximoBip <= 0f)
         {
-            // Um bipe por vez: Play reinicia a fonte em vez de empilhar copias do som.
             audioSource.clip = som;
             audioSource.volume = volume;
             audioSource.pitch = Mathf.Lerp(1f, pitchPerto, proximidade);

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Cintilacao sutil de tubo CRT: varia a luz da tela e o alfa da interface.
 public class CrtFlicker : MonoBehaviour
 {
     [SerializeField] private Light screenLight;
@@ -24,7 +23,6 @@ public class CrtFlicker : MonoBehaviour
         float t = Time.unscaledTime * speed + seed;
         float noise = Mathf.PerlinNoise(t, seed) * 2f - 1f;
 
-        // Quedas rapidas e raras de sinal.
         if (Mathf.PerlinNoise(seed, t * 0.3f) > 0.86f)
             noise -= 0.6f;
 

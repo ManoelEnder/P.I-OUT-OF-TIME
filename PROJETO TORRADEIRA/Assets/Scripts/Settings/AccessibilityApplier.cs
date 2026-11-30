@@ -4,8 +4,6 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-// Aplica as opcoes nas cenas: grao e motion blur dos Volumes, filtro de daltonismo e
-// volume dos canais de musica e ambiente. Roda em toda cena e quando uma opcao muda.
 public class AccessibilityApplier : MonoBehaviour
 {
     private static AccessibilityApplier instance;
@@ -41,7 +39,6 @@ public class AccessibilityApplier : MonoBehaviour
         ApplyQuality();
     }
 
-    // Guarda o valor original da cena uma vez e liga/desliga a partir dele.
     private static readonly Dictionary<VolumeComponent, float> baseValues = new Dictionary<VolumeComponent, float>();
 
     private static void Scale(VolumeComponent c, ClampedFloatParameter p, bool on)
@@ -54,7 +51,6 @@ public class AccessibilityApplier : MonoBehaviour
         p.Override(on ? b : 0f);
     }
 
-    // Filtro de daltonismo (aproximado) com Channel Mixer, acima dos outros volumes.
     private void ApplyColorBlind()
     {
         ColorBlindMode mode = GameSettings.ColorBlind;
@@ -73,7 +69,7 @@ public class AccessibilityApplier : MonoBehaviour
             mixer = profile.Add<ChannelMixer>(true);
         }
         colorVolume.weight = 1f;
-        // Desloca o que a pessoa nao distingue para canais que ela enxerga (valores em %).
+
         Vector3 r, g, b;
         switch (mode)
         {
@@ -81,7 +77,7 @@ public class AccessibilityApplier : MonoBehaviour
             case ColorBlindMode.Deuteranopia: r = new Vector3(62.5f, 37.5f, 0f); g = new Vector3(70f, 30f, 0f); b = new Vector3(0f, 30f, 70f); break;
             default: r = new Vector3(95f, 5f, 0f); g = new Vector3(0f, 43.3f, 56.7f); b = new Vector3(0f, 47.5f, 52.5f); break;
         }
-        // Inverso aproximado: realca a diferenca em vez de simular a perda.
+
         mixer.redOutRedIn.Override(200f - r.x); mixer.redOutGreenIn.Override(-r.y); mixer.redOutBlueIn.Override(-r.z);
         mixer.greenOutRedIn.Override(-g.x * 0.5f); mixer.greenOutGreenIn.Override(100f + g.x * 0.5f); mixer.greenOutBlueIn.Override(0f);
         mixer.blueOutRedIn.Override(r.y * 0.5f); mixer.blueOutGreenIn.Override(0f); mixer.blueOutBlueIn.Override(100f);

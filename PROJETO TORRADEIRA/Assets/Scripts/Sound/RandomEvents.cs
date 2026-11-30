@@ -3,9 +3,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Eventos aleatorios na fase: luz piscando, porta abrindo/fechando sozinha e passos atras do
-// jogador. Um a cada 25-60 s de jogo, perto (5-20 m) e de preferencia fora da visao.
-// Fica salvo na cena Principal (Tools > OUT OF TIME > Montar tudo na cena).
 public class RandomEvents : MonoBehaviour
 {
     [SerializeField] private Vector2 interval = new Vector2(25f, 60f);
@@ -18,7 +15,6 @@ public class RandomEvents : MonoBehaviour
     private AudioSource steps;
     private static AudioClip stepClip;
 
-    // Lampadas com defeito ja colocadas na cena pelo editor.
     [SerializeField, HideInInspector] private bool lampsBaked;
     public void BakeLamps()
     {
@@ -49,7 +45,6 @@ public class RandomEvents : MonoBehaviour
             AddFaultyLamps();
     }
 
-    // Uma parte das lampadas da fase fica com defeito (pisca de tempos em tempos).
     private static void AddFaultyLamps()
     {
         int index = 0;
@@ -60,7 +55,6 @@ public class RandomEvents : MonoBehaviour
             if (light.GetComponentInParent<DeliveryPoint>() != null || light.GetComponentInParent<Camera>() != null)
                 continue;
 
-            // Estavel entre partidas: 1 em cada 3 lampadas.
             if (index++ % 3 != 0)
                 continue;
 
@@ -76,7 +70,6 @@ public class RandomEvents : MonoBehaviour
 
     private void Update()
     {
-        // Time.time nao anda na pausa/intro; derrota tambem segura os eventos.
         if (player == null || DefeatController.IsDefeated || Time.time < nextEvent)
             return;
 
@@ -114,8 +107,6 @@ public class RandomEvents : MonoBehaviour
         return v.z < 0f || v.x < -0.05f || v.x > 1.05f || v.y < -0.05f || v.y > 1.05f;
     }
 
-    // ---------- Luz piscando ----------
-
     private bool TryFlicker()
     {
         Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None)
@@ -135,7 +126,6 @@ public class RandomEvents : MonoBehaviour
 
         while (Time.time < end && light != null)
         {
-            // Com flashes desligados (fotossensibilidade) so esmaece, sem piscar.
             light.intensity = FlashSettings.Enabled
                 ? (Random.value < 0.5f ? original * Random.Range(0f, 0.2f) : original)
                 : original * (0.45f + 0.15f * Mathf.Sin(Time.time * 6f));
@@ -145,8 +135,6 @@ public class RandomEvents : MonoBehaviour
         if (light != null)
             light.intensity = original;
     }
-
-    // ---------- Porta ----------
 
     private bool TryDoor()
     {
@@ -160,8 +148,6 @@ public class RandomEvents : MonoBehaviour
         doors[0].Interact();
         return true;
     }
-
-    // ---------- Passos atras do jogador ----------
 
     private IEnumerator Footsteps()
     {

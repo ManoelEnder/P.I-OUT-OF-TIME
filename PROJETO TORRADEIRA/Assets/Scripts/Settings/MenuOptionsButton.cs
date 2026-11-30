@@ -4,8 +4,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Botao "OPCOES" no canto do menu principal (dentro: idioma, audio, acessibilidade, controles).
-// Fica dentro da area segura de TV e tambem abre com F2 ou Select do controle.
 public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private TextMeshProUGUI label;
@@ -37,7 +35,7 @@ public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
         btn.transform.SetParent(root.transform, false);
         RectTransform r = (RectTransform)btn.transform;
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
-        r.anchoredPosition = new Vector2(-96f, -54f); // 5% de margem (overscan de TV)
+        r.anchoredPosition = new Vector2(-96f, -54f);
         r.sizeDelta = new Vector2(360f, 56f);
         btn.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);
 

@@ -1,9 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Debug do Enemy (so Editor e Development Build, F4 liga/desliga):
-// cone de visao (com e sem lanterna), visao periferica, "sentir de perto", alcance de audicao
-// andando/correndo e a linha ate o jogador: verde = nao ve, amarelo = suspeitando, vermelho = vendo.
 public class EnemyDebugView : MonoBehaviour
 {
     private static bool visible;

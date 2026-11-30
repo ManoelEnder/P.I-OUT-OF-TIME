@@ -6,10 +6,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Tela de opcoes do jogo (menu principal e pausa), no estilo de OSD de fita.
-// Abas: Audio, Video/Efeitos, Legendas, Controles, Jogo. Funciona com mouse, teclado e controle:
-// cima/baixo escolhe, esquerda/direita muda, Enter/A ativa, Esc/B volta, Q/E ou LB/RB troca de aba.
-// Tudo em tempo nao escalado (funciona com o jogo pausado).
 public class OptionsMenu : MonoBehaviour
 {
     private class Row
@@ -52,7 +48,6 @@ public class OptionsMenu : MonoBehaviour
         instance.Build();
     }
 
-    // ---------- Montagem ----------
     private void Build()
     {
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
@@ -78,7 +73,6 @@ public class OptionsMenu : MonoBehaviour
         Stretch(dim.rectTransform);
         dim.raycastTarget = true;
 
-        // Area segura de TV: 90% da tela.
         panel = Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 900f));
         TextMeshProUGUI title = Text(panel, Localization.T("OPÇÕES"), 46f, Color.white, TextAlignmentOptions.TopLeft);
         Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -10f), new Vector2(800f, 60f));
@@ -113,7 +107,6 @@ public class OptionsMenu : MonoBehaviour
         SetTab(0);
     }
 
-    // ---------- Conteudo das abas ----------
     private void Fill()
     {
         foreach (Row r in rows) if (r.rect != null) Destroy(r.rect.gameObject);
@@ -272,7 +265,6 @@ public class OptionsMenu : MonoBehaviour
             : "[↑↓] escolher   [←→] mudar   [ENTER] confirmar   [Q/E] abas   [ESC] voltar");
     }
 
-    // ---------- Entrada ----------
     private void Update()
     {
         float t = Time.unscaledTime - openedAt;
@@ -361,7 +353,6 @@ public class OptionsMenu : MonoBehaviour
         cb?.Invoke();
     }
 
-    // ---------- Aplicar opcoes que ja existiam ----------
     private static void SetMaster(float v)
     {
         PlayerPrefs.SetFloat("GameVolume", v);
@@ -390,7 +381,6 @@ public class OptionsMenu : MonoBehaviour
         if (p != null) p.ReloadSensitivity();
     }
 
-    // ---------- Som e UI ----------
     private void Tick()
     {
         if (tickClip == null)

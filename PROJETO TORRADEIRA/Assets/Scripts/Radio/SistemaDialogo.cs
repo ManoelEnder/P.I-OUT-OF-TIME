@@ -29,7 +29,6 @@ public class SistemaDialogo : MonoBehaviour
 
     void Update()
     {
-        
         botaoProximo.interactable = !audioSource.isPlaying;
     }
 

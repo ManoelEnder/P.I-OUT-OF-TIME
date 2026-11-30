@@ -3,24 +3,18 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Easter egg: urinar no TemporalEraser.
-// 1a e 2a vez: ele trava em curto-circuito, solta um "glitch de nojo" e FOGE de voce.
-// 3a vez: a paciencia dele acaba -> fica FURIOSO (sabe onde voce esta e corre mais).
-// O cientista comenta tudo pelo radio, e a 1a vez desbloqueia uma "conquista".
 public static class PeeReaction
 {
     private static int hits;
     private static float cooldownUntil;
     private static readonly ParticleSystem.Particle[] buffer = new ParticleSystem.Particle[400];
 
-    // Ao renascer: zera a reacao para nada "vazar" da vida anterior.
     public static void ResetState()
     {
         hits = 0;
         cooldownUntil = Time.time + 3f;
     }
 
-    // Urinar na maquina de montagem / ponto de entrega: o cientista reclama (cada vez uma fala).
     private static float machineCooldown;
     private static int machineHits;
     private static readonly string[] MachineLines =
@@ -81,7 +75,6 @@ public static class PeeReaction
 
     private static IEnumerator React(TemporalEraserController enemy, int count)
     {
-        // Curto-circuito: trava e treme (o Stun ja faz o glitch visual dele).
         enemy.Stun(1.3f);
         PlayClip(enemy.transform.position, ShortCircuit(), 0.7f);
 
@@ -109,13 +102,12 @@ public static class PeeReaction
         }
         else
         {
-            PlayClip(enemy.transform.position, Disgust(), 0.9f, 0.55f); // o mesmo grito, grave e bravo
+            PlayClip(enemy.transform.position, Disgust(), 0.9f, 0.55f);
             enemy.Enrage(12f);
             hits = 0;
         }
     }
 
-    // ---------- Sons (gerados em codigo) ----------
     private static AudioClip shortCircuit, disgust;
 
     private static void PlayClip(Vector3 pos, AudioClip clip, float volume, float pitch = 1f)
@@ -130,7 +122,6 @@ public static class PeeReaction
         Object.Destroy(go, clip.length / pitch + 0.2f);
     }
 
-    // Chiado eletrico com estalos: "agua no circuito".
     private static AudioClip ShortCircuit()
     {
         if (shortCircuit != null) return shortCircuit;
@@ -142,9 +133,9 @@ public static class PeeReaction
         for (int i = 0; i < n; i++)
         {
             float x = (float)i / rate;
-            if (i % 40 == 0) hold = (float)(rng.NextDouble() * 2 - 1);            // ruido "bitcrush"
+            if (i % 40 == 0) hold = (float)(rng.NextDouble() * 2 - 1);
             float crackle = rng.NextDouble() < 0.004 ? (float)(rng.NextDouble() * 2 - 1) * 3f : 0f;
-            float buzz = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 60f * x)) * 0.25f;  // zumbido de 60 Hz
+            float buzz = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 60f * x)) * 0.25f;
             d[i] = Mathf.Clamp((hold * 0.35f + crackle + buzz) * Mathf.Exp(-x * 1.6f), -1f, 1f) * 0.7f;
         }
         shortCircuit = AudioClip.Create("CurtoCircuito", n, 1, rate, false);
@@ -152,7 +143,6 @@ public static class PeeReaction
         return shortCircuit;
     }
 
-    // Grito "de nojo" digital: tom que desce tremendo, quebrado em pedacos.
     private static AudioClip Disgust()
     {
         if (disgust != null) return disgust;
@@ -167,7 +157,7 @@ public static class PeeReaction
             float f = Mathf.Lerp(900f, 140f, k * k) * (1f + 0.08f * Mathf.Sin(x * 70f));
             phase += 2f * Mathf.PI * f / rate;
             float s = Mathf.Sin(phase) + 0.5f * Mathf.Sin(phase * 2.01f);
-            float gate = Mathf.Repeat(x * 18f, 1f) < 0.75f ? 1f : 0.15f;     // "picotado"
+            float gate = Mathf.Repeat(x * 18f, 1f) < 0.75f ? 1f : 0.15f;
             d[i] = Mathf.Round(s * 6f) / 6f * gate * Mathf.Sin(Mathf.PI * k) * 0.5f;
         }
         disgust = AudioClip.Create("Nojo", n, 1, rate, false);

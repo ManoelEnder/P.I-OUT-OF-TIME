@@ -51,11 +51,8 @@ public class SettingsMenu : MonoBehaviour
         UpdateInterface();
     }
 
-    // ---------- Idioma ----------
-    // Linha nova copiada da linha "Flashes": IDIOMA  [ Portugues (Brasil) ] / [ English ] / [ Espanol ].
     private TMP_Text languageValueText;
 
-    // Publico: o PauseMenuView chama antes de montar o layout (o painel comeca desligado).
     public void EnsureLanguageRow()
     {
         if (flashToggleButton == null) return;
@@ -82,7 +79,6 @@ public class SettingsMenu : MonoBehaviour
         Localization.Changed += UpdateLanguageText;
         UpdateLanguageText();
 
-        // A dica "[ESC] Voltar" desce uma linha para nao ficar por cima.
         Transform hint = row.parent.Find("BackHint");
         if (hint is RectTransform h)
             h.anchoredPosition = new Vector2(h.anchoredPosition.x, Mathf.Min(h.anchoredPosition.y, r.anchoredPosition.y - 60f));

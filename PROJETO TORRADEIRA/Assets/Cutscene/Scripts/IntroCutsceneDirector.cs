@@ -6,8 +6,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Linha do tempo central da cutscene de abertura: planos, falas, eventos de áudio e saída.
-// Edite os tempos aqui (Inspector do objeto "Diretor" na cena IntroCutscene).
 public class IntroCutsceneDirector : MonoBehaviour
 {
     [Serializable]
@@ -170,7 +168,6 @@ public class IntroCutsceneDirector : MonoBehaviour
             skipHint.alpha = time < skipHintUntil ? Mathf.Clamp01((skipHintUntil - time) * 2f) : 0f;
     }
 
-    // Saída única para fim natural e pulo: inicia a jogabilidade uma só vez.
     public void Finish()
     {
         if (exiting)
@@ -220,7 +217,6 @@ public class IntroCutsceneDirector : MonoBehaviour
         return false;
     }
 
-    // Determinístico: usado pelo jogo e pela exportação de prévia no Editor.
     public void Evaluate(float t)
     {
         if (layers.Count == 0)

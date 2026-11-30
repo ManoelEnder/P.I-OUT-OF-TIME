@@ -2,8 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// Creditos no CRT: quando cada nome chega ao meio da tela, uma camera da sala dispara
-// e a TV do prototipo congela a "foto" 100x100 por alguns segundos.
 public class CreditsSnapshots : MonoBehaviour
 {
     [SerializeField] private RectTransform viewport;
@@ -48,7 +46,6 @@ public class CreditsSnapshots : MonoBehaviour
 
     private void Shoot()
     {
-        // O flash acende a luz na hora; a foto e tirada no mesmo frame.
         if (cameras != null && cameras.Length > 0)
         {
             PhotoFlash camera = cameras[nextCamera % cameras.Length];

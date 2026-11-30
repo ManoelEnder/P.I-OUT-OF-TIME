@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Visao do TemporalEraser: cone de visao + visao periferica curta, bloqueada por qualquer
-// superficie solida (paredes, portas, moveis). Testa a cabeca e o peito do jogador.
 public class TemporalEraserVision : MonoBehaviour
 {
     [Header("References")]
@@ -31,12 +29,11 @@ public class TemporalEraserVision : MonoBehaviour
     {
         ApplyDifficulty();
         GameSettings.Changed += ApplyDifficulty;
-        if (Camera.main != null) cameraRoot = Camera.main.transform; // so a camera (a hierarquia agora tem grupos)
+        if (Camera.main != null) cameraRoot = Camera.main.transform;
     }
 
     private void OnDestroy() => GameSettings.Changed -= ApplyDifficulty;
 
-    // Alcance e angulo vem da dificuldade escolhida.
     public void ApplyDifficulty()
     {
         DifficultyProfile d = DifficultyProfile.Current;
@@ -46,7 +43,6 @@ public class TemporalEraserVision : MonoBehaviour
         senseDistance = Mathf.Max(senseDistance, 2.2f);
     }
 
-    // Lanterna ligada: ele te ve de mais longe (o dilema enxergar x ser visto).
     public float EffectiveRange => detectionDistance * (FlashlightOn ? DifficultyProfile.Current.flashlightVisionMultiplier : 1f);
     public float BaseRange => detectionDistance;
     public float FieldOfView => fieldOfView;
@@ -62,7 +58,6 @@ public class TemporalEraserVision : MonoBehaviour
         if (player == null || eyePoint == null)
             return false;
 
-        // Escondido (armario, embaixo da mesa): so e visto se ele abrir o esconderijo.
         if (PlayerHiding.IsHidden)
             return false;
 
@@ -74,7 +69,6 @@ public class TemporalEraserVision : MonoBehaviour
         if (flatDistance > EffectiveRange)
             return false;
 
-        // Direcao do corpo (o EyePoint pode girar com a animacao/jumpscare).
         Vector3 forward = transform.forward;
         forward.y = 0f;
         float angle = flatDistance > 0.01f ? Vector3.Angle(forward, toPlayer) : 0f;
@@ -87,7 +81,6 @@ public class TemporalEraserVision : MonoBehaviour
         if (!inside)
             return false;
 
-        // Basta a cabeca ou o peito estarem a vista.
         foreach (float height in TargetHeights)
         {
             if (Visible(eye, player.position + Vector3.up * height))
@@ -108,11 +101,9 @@ public class TemporalEraserVision : MonoBehaviour
         {
             Transform hit = hits[i].transform;
 
-            // Ignora o proprio inimigo e o jogador.
             if (hit.IsChildOf(transform) || hit == player || hit.IsChildOf(player))
                 continue;
-            // Camera do jogador (Cinemachine fica fora do Player) e objetos pequenos/soltos
-            // (pecas, baterias, papeis) nao escondem o jogador.
+
             if (cameraRoot != null && hit.IsChildOf(cameraRoot))
                 continue;
             Collider col = hits[i].collider;

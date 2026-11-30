@@ -1,9 +1,5 @@
 using UnityEngine;
 
-// Porta com mola:
-// - abre para o lado oposto ao jogador (ele empurra a porta na direcao em que esta indo);
-// - abre rapido, passa um pouco do ponto e assenta; fecha batendo no batente com um leve rebote;
-// - pode ser interrompida no meio (apertar E de novo inverte).
 public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 {
     [Header("Configuracao")]
@@ -20,11 +16,11 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
     [SerializeField, Range(0f, 0.6f)] private float closeRebound = 0.25f;
 
     private bool isOpen;
-    private float angle;          // 0 = fechada, openAngle = aberta (sempre positivo)
+    private float angle;
     private float angularVelocity;
-    private float side = 1f;      // +1 ou -1: para que lado abre
+    private float side = 1f;
     private Quaternion closedRotation;
-    private Vector3 leafLocal;    // do eixo (dobradica) ate o centro da folha, em espaco local
+    private Vector3 leafLocal;
     private Collider[] doorColliders;
     private CharacterController playerController;
 
@@ -35,7 +31,6 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
         if (pm != null) playerController = pm.GetComponent<CharacterController>();
 
-        // Centro da folha da porta em relacao a dobradica (o pivo do objeto).
         Renderer[] renderers = GetComponentsInChildren<Renderer>();
         if (renderers.Length > 0)
         {
@@ -55,8 +50,8 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
     public Vector3 IconPosition(Vector3 viewer)
     {
-        Vector3 leafNow = transform.rotation * leafLocal;          // dobradica -> centro da folha
-        Vector3 handle = transform.position + leafNow * 1.75f;     // perto da borda livre
+        Vector3 leafNow = transform.rotation * leafLocal;
+        Vector3 handle = transform.position + leafNow * 1.75f;
         if (floorY == null)
         {
             Renderer[] rs = GetComponentsInChildren<Renderer>();
@@ -64,7 +59,7 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         }
         float floor = floorY.Value;
         handle.y = floor + 1.0f;
-        // Lado da porta onde o jogador esta.
+
         Vector3 normal = Vector3.Cross(leafNow.normalized, Vector3.up);
         if (Vector3.Dot(viewer - handle, normal) < 0f) normal = -normal;
         return handle + normal * 0.06f;
@@ -84,15 +79,12 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
     {
         isOpen = !isOpen;
         if (isOpen) PlayCreak();
-        else creakFading = true;   // fechando: o rangido some rapido (nao fica tocando por cima)
-        // So escolhe o lado quando a porta esta (quase) fechada: aberta, ela volta pelo mesmo caminho.
+        else creakFading = true;
+
         if (isOpen && angle < 5f)
             side = SideAwayFromPlayer();
     }
 
-    // ---------- Sons ----------
-    // Abrir: rangido (som do projeto). Fechar: batida de madeira + trinco (gerado em codigo),
-    // mais forte quanto mais rapido a porta bate.
     private AudioSource doorAudio;
     private float nextSlam;
     private float lastCreak = -10f;
@@ -118,15 +110,14 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
     private void PlayCreak()
     {
-        // Abrindo e fechando rapido: nao reinicia o rangido toda hora.
         if (Time.time - lastCreak < 0.35f) return;
-        AudioClip clip = Resources.Load<AudioClip>("Sfx/door_open");   // ~0,75 s, igual a animacao
+        AudioClip clip = Resources.Load<AudioClip>("Sfx/door_open");
         if (clip == null) return;
         lastCreak = Time.time;
         AudioSource s = DoorAudio();
         s.Stop();
         s.clip = clip;
-        s.pitch = Random.Range(0.92f, 1.1f);   // cada porta range um pouco diferente
+        s.pitch = Random.Range(0.92f, 1.1f);
         s.volume = 0.45f;
         creakFading = false;
         s.Play();
@@ -135,7 +126,7 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
     private void PlaySlam(float strength)
     {
         AudioSource s = DoorAudio();
-        if (s.clip != null && s.isPlaying) s.Stop();   // corta o rangido
+        if (s.clip != null && s.isPlaying) s.Stop();
         s.volume = 1f;
         creakFading = false;
         if (slamClip == null) slamClip = BuildSlam();
@@ -153,13 +144,13 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         for (int i = 0; i < n; i++)
         {
             float x = (float)i / rate;
-            // Corpo de madeira: tom grave que cai rapido.
+
             float body = Mathf.Sin(2f * Mathf.PI * (95f - 30f * x) * x) * Mathf.Exp(-x * 14f);
-            // Impacto: ruido curto filtrado.
+
             float noise = (float)(rng.NextDouble() * 2 - 1);
             lp += (noise - lp) * 0.25f;
             float hit = lp * Mathf.Exp(-x * 45f);
-            // Trinco metalico um instante depois.
+
             float lx = x - 0.045f;
             float latch = lx > 0f ? Mathf.Sin(2f * Mathf.PI * 2300f * lx) * Mathf.Exp(-lx * 90f) * 0.35f : 0f;
             d[i] = Mathf.Clamp(body * 0.9f + hit * 1.2f + latch, -1f, 1f) * 0.8f;
@@ -180,7 +171,7 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
         Vector3 axis = closedRotation * Vector3.up;
         Vector3 leaf = closedRotation * leafLocal;
-        // Para onde a folha anda girando um pouco no sentido positivo.
+
         Vector3 move = Quaternion.AngleAxis(10f, axis) * leaf - leaf;
         Vector3 toPlayer = Vector3.ProjectOnPlane(player.position - transform.position, axis);
         return Vector3.Dot(move, toPlayer) > 0f ? -1f : 1f;
@@ -192,7 +183,6 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         float k = isOpen ? openStiffness : closeStiffness;
         float c = isOpen ? openDamping : closeDamping;
 
-        // Mola em passos pequenos (estavel mesmo com quadro longo).
         float remaining = Mathf.Min(Time.deltaTime, 0.1f);
         while (remaining > 0f)
         {
@@ -201,7 +191,6 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
             angle += angularVelocity * dt;
             remaining -= dt;
 
-            // Batente: a porta nao atravessa o batente; bate e volta um pouco.
             if (angle < 0f)
             {
                 if (!isOpen && angularVelocity < -25f && Time.time > nextSlam)
@@ -229,9 +218,6 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         Quaternion previous = transform.rotation;
         transform.rotation = closedRotation * Quaternion.Euler(0f, angle * side, 0f);
 
-        // A porta e girada por transform: se ela entrar no CharacterController, o Unity
-        // empurra o jogador para fora com forca (o bug de "arremessar" o player).
-        // Agora o jogador bloqueia a porta: ela para onde encostou nele.
         if (previous != transform.rotation && OverlapsPlayer())
         {
             transform.rotation = previous;

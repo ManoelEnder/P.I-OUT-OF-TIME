@@ -1,8 +1,6 @@
 using Unity.Cinemachine;
 using UnityEngine;
 
-// Copia o FOV que os scripts do jogo escrevem na Camera para a lente da CinemachineCamera,
-// antes do Brain aplicar (ordem de execucao bem cedo no LateUpdate).
 [DefaultExecutionOrder(-10000)]
 public class FovBridge : MonoBehaviour
 {
@@ -30,7 +28,7 @@ public class FovBridge : MonoBehaviour
     {
         if (cam == null || vcam == null)
             return;
-        // Se alguem mudou o FOV da camera desde o ultimo quadro, esse e o novo pedido.
+
         if (Mathf.Abs(cam.fieldOfView - lastApplied) > 0.001f && cam.fieldOfView > 1f)
             requested = cam.fieldOfView;
         float fov = rig != null ? rig.RunFov(requested) : requested;

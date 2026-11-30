@@ -23,7 +23,6 @@ public class NPCMissao : MonoBehaviour
 
     void Start()
     {
-        
         if (player == null)
         {
             GameObject obj = GameObject.FindGameObjectWithTag("Player");
@@ -129,7 +128,6 @@ public class NPCMissao : MonoBehaviour
         digitando = false;
     }
 
- 
     IEnumerator FinalDoJogo(string frase)
     {
         yield return StartCoroutine(DigitarTexto(frase));
@@ -143,20 +141,17 @@ public class NPCMissao : MonoBehaviour
         else
             Debug.LogError("Canvas Final não foi atribuído!");
 
-   
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
         Time.timeScale = 0f;
     }
 
-  
     public void VoltarMenu()
     {
         Debug.Log("BOTÃO CLICADO");
 
         Time.timeScale = 1f;
-
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

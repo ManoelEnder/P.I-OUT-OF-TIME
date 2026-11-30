@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-// Roda as corrotinas dos testes automaticos e do benchmark; sobrevive a troca de cena.
 public class QACoroutineHost : MonoBehaviour
 {
     private static QACoroutineHost instance;

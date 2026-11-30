@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Brilho do lugar de foto: pulsa devagar.
 public class PhotoMarkerPulse : MonoBehaviour
 {
     private Renderer rend;

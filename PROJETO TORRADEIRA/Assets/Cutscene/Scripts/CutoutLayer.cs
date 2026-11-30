@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// Uma camada recortada da cutscene. O estado é função pura do tempo (Evaluate),
-// então a mesma animação roda no jogo e na exportação da prévia pelo Editor.
 public class CutoutLayer : MonoBehaviour
 {
     public enum Entrance { Cut, Drop, Fade, Pop }
@@ -77,7 +75,6 @@ public class CutoutLayer : MonoBehaviour
         if (text == null) text = GetComponent<TMP_Text>();
     }
 
-    // t = segundos desde o início do plano âncora; speaking = há fala ativa.
     public void Evaluate(float t, string shotId, bool speaking)
     {
         Cache();
@@ -101,7 +98,7 @@ public class CutoutLayer : MonoBehaviour
         switch (entrance)
         {
             case Entrance.Drop:
-                // desacelera na chegada, passa um pouco do ponto e acomoda
+
                 float drop = 1f - EaseOutCubic(k);
                 pos.y += drop * dropHeight;
                 rot += drop * 6f * Mathf.Sin(phase);
@@ -121,7 +118,6 @@ public class CutoutLayer : MonoBehaviour
         if (exit >= 0f && t >= exit)
             alpha *= 1f - Mathf.Clamp01((t - exit) / Mathf.Max(0.0001f, exitDuration));
 
-        // movimento roteirizado
         if (moveEnd > moveStart)
         {
             float m = Mathf.Clamp01((t - moveStart) / (moveEnd - moveStart));
@@ -137,7 +133,6 @@ public class CutoutLayer : MonoBehaviour
             scale.x *= fillX.x;
         }
 
-        // vida: só depois de assentar, para os pesados ficarem firmes
         float settled = Mathf.Clamp01((local - enterDuration) / 0.6f);
         float time = local + phase;
         rot += Mathf.Sin(time * swaySpeed * 6.283f) * swayDegrees * settled;

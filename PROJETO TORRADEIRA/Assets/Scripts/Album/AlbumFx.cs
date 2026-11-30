@@ -5,9 +5,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Visual de album fisico: livro aberto de papel, cantoneiras nas fotos, espacos vazios com
-// silhueta, lixeira desenhada, carimbo "DESCARTAR?" e foto sendo rasgada. Sons de papel.
-// Tudo em tempo nao escalado (o album pausa o jogo).
 public class AlbumFx : MonoBehaviour
 {
     private static AlbumFx runner;
@@ -31,7 +28,6 @@ public class AlbumFx : MonoBehaviour
         return runner;
     }
 
-    // ---------- Abrir / fechar ----------
     public static void PlayOpen(GameObject panel)
     {
         Runner().StartCoroutine(Slide(panel, true, null));
@@ -66,7 +62,6 @@ public class AlbumFx : MonoBehaviour
         done?.Invoke();
     }
 
-    // ---------- Livro de papel atras das fotos ----------
     public static void DressBook(RectTransform panel)
     {
         if (panel == null || panel.Find("PaperBook") != null) return;
@@ -78,13 +73,12 @@ public class AlbumFx : MonoBehaviour
         Shadow s = book.gameObject.AddComponent<Shadow>();
         s.effectColor = new Color(0f, 0f, 0f, 0.6f);
         s.effectDistance = new Vector2(8f, -10f);
-        // Lombada no meio.
+
         Image spine = NewImg("Spine", b, new Color(0.3f, 0.26f, 0.2f, 0.45f));
         spine.rectTransform.anchorMin = new Vector2(0.5f, 0f); spine.rectTransform.anchorMax = new Vector2(0.5f, 1f);
         spine.rectTransform.sizeDelta = new Vector2(6f, 0f);
     }
 
-    // ---------- Fotos ----------
     public static void AddCorners(RectTransform card)
     {
         if (card.Find("PhotoCorner") != null) return;
@@ -100,7 +94,6 @@ public class AlbumFx : MonoBehaviour
         }
     }
 
-    // Espaco vazio: moldura tracejada com silhueta de camera e "?" (falta foto aqui).
     public static GameObject EmptySlot(Transform container)
     {
         GameObject go = new GameObject("EmptyPhoto", typeof(RectTransform), typeof(Image));
@@ -123,7 +116,6 @@ public class AlbumFx : MonoBehaviour
         return go;
     }
 
-    // Lixeira desenhada no canto da foto selecionada (clique = descartar).
     public static GameObject TrashButton(RectTransform card, Action onClick)
     {
         RawImage t = NewRaw("TrashButton", card, TrashTexture(), Color.white);
@@ -136,7 +128,6 @@ public class AlbumFx : MonoBehaviour
         return t.gameObject;
     }
 
-    // Carimbo vermelho sobre a foto + botoes de confirmar/cancelar.
     public static GameObject Stamp(RectTransform card, Action yes, Action no)
     {
         GameObject root = new GameObject("Stamp", typeof(RectTransform));
@@ -153,7 +144,7 @@ public class AlbumFx : MonoBehaviour
         word.rectTransform.anchorMin = Vector2.zero; word.rectTransform.anchorMax = Vector2.one;
         word.rectTransform.offsetMin = word.rectTransform.offsetMax = Vector2.zero;
         word.characterSpacing = 4f;
-        // Botoes redondos: SIM (Y / A) e NAO (N / B), com letra e simbolo (nao so cor).
+
         Button(rr, "✔ Y", new Vector2(0.28f, 0.12f), red, yes);
         Button(rr, "✖ N", new Vector2(0.72f, 0.12f), Ink, no);
         Runner().StartCoroutine(Punch(frame.rectTransform));
@@ -187,7 +178,6 @@ public class AlbumFx : MonoBehaviour
         r.localScale = Vector3.one;
     }
 
-    // Foto sendo rasgada: as duas metades se separam girando e somem; depois chama done.
     public static void Rip(RectTransform card, Action done)
     {
         Play(RipSound(), 0.8f);
@@ -213,7 +203,6 @@ public class AlbumFx : MonoBehaviour
         done?.Invoke();
     }
 
-    // ---------- Utilitarios ----------
     private static void AddClick(GameObject go, Action click)
     {
         EventTrigger et = go.AddComponent<EventTrigger>();
@@ -262,7 +251,6 @@ public class AlbumFx : MonoBehaviour
         return t;
     }
 
-    // Papel: fibras e manchas leves (pixel), repetido.
     private static Texture2D PaperTexture()
     {
         if (paperTex != null) return paperTex;
@@ -293,7 +281,6 @@ public class AlbumFx : MonoBehaviour
         return cornerTex;
     }
 
-    // Lixeira em pixel art 16x16.
     private static Texture2D TrashTexture()
     {
         if (trashTex != null) return trashTex;
@@ -340,7 +327,6 @@ public class AlbumFx : MonoBehaviour
         return false;
     }
 
-    // ---------- Sons de papel (gerados em codigo) ----------
     private static AudioClip Flip()
     {
         if (flipClip != null) return flipClip;

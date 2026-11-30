@@ -43,7 +43,6 @@ public class AlbumController : MonoBehaviour
 
     private int selectedIndex = -1;
 
-    // Abas ALBUM | MISSOES (TAB troca de pagina).
     private FieldJournal journal;
     public FieldJournal Journal => journal;
     private int currentPage;
@@ -73,7 +72,6 @@ public class AlbumController : MonoBehaviour
         TMP_FontAsset font = deleteConfirmationText != null ? deleteConfirmationText.font : null;
         journal.Init(albumPanel, photoContainer, font);
 
-        // Album de 4 fotos: grade 2x2 com cartoes de foto instantanea (proporcao do cartao ~ 4:3.6).
         maxPhotos = Mathf.Min(maxPhotos, 4);
         GridLayoutGroup grid = photoContainer != null ? photoContainer.GetComponent<GridLayoutGroup>() : null;
         if (grid != null && photoContainer is RectTransform area)
@@ -85,7 +83,7 @@ public class AlbumController : MonoBehaviour
             Vector2 spacing = new Vector2(Mathf.Max(28f, size.x * 0.06f), Mathf.Max(24f, size.y * 0.06f));
             float w = (size.x - spacing.x - grid.padding.horizontal) / columns;
             float h = (size.y - spacing.y - grid.padding.vertical) / rows;
-            // Mantem a proporcao do cartao (foto 16:9 + margem de baixo).
+
             float cardW = Mathf.Min(w, h / 0.78f);
             grid.cellSize = new Vector2(cardW, cardW * 0.78f);
             grid.spacing = spacing;
@@ -118,7 +116,6 @@ public class AlbumController : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        // Nao abre durante cutscene/transicao, susto, pausa ou montagem.
         if (!IsAlbumOpen && !CanOpenNow())
             return;
 
@@ -154,7 +151,6 @@ public class AlbumController : MonoBehaviour
         if (!IsAlbumOpen)
             return;
 
-        // V: lista das fitas VHS encontradas (lore).
         if (GameInput.Pressed(GameInput.Tapes))
         {
             VhsViewer.OpenLibrary();
@@ -167,7 +163,6 @@ public class AlbumController : MonoBehaviour
             return;
         }
 
-        // Na pagina de missoes as setas e o Delete nao mexem nas fotos.
         if (journal != null && journal.OnMissionsPage)
             return;
 
@@ -198,7 +193,6 @@ public class AlbumController : MonoBehaviour
         OpenAlbum(0);
     }
 
-    // Abre direto na pagina de missoes (TAB fora do album).
     public void OpenMissions()
     {
         OpenAlbum(1);
@@ -362,7 +356,6 @@ public class AlbumController : MonoBehaviour
 
         confirmingDelete = true;
 
-        // Carimbo "DESCARTAR?" sobre a propria foto, com botoes (sem caixa de texto).
         RemoveStamp();
         AlbumPhotoSlot target = SlotAt(selectedIndex);
         if (target != null)
@@ -408,7 +401,6 @@ public class AlbumController : MonoBehaviour
         confirmingDelete = false;
         RemoveStamp();
 
-        // A foto rasga e some; so depois sai do album.
         AlbumPhotoSlot target = SlotAt(indexToRemove);
         if (target != null)
             AlbumFx.Rip((RectTransform)target.transform, () => RemovePhoto(indexToRemove));
@@ -567,7 +559,6 @@ public class AlbumController : MonoBehaviour
             );
         }
 
-        // Espacos vazios do album (com silhueta) ate completar a pagina.
         for (int i = endIndex - startIndex; i < PhotosPerPage; i++)
             emptySlots.Add(AlbumFx.EmptySlot(photoContainer));
 
@@ -639,7 +630,6 @@ public class AlbumController : MonoBehaviour
         stamp = null;
     }
 
-    // Lixeira da foto (clique) pede a confirmacao com carimbo.
     public void RequestDelete(int index)
     {
         if (confirmingDelete) return;

@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Foto do album como foto instantanea: papel claro, foto recuada com margem larga embaixo,
-// legenda "FOTO NN", leve inclinacao e fita no topo. A selecionada fica reta com marcador vermelho.
 public class AlbumPhotoSlot :
     MonoBehaviour,
     IPointerClickHandler
@@ -69,7 +67,6 @@ public class AlbumPhotoSlot :
             return;
         styled = true;
 
-        // Papel.
         Image card = GetComponent<Image>();
         if (card != null)
         {
@@ -80,7 +77,6 @@ public class AlbumPhotoSlot :
         shadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
         shadow.effectDistance = new Vector2(5f, -6f);
 
-        // Foto recuada (margem larga embaixo, como foto instantanea), fundo escuro atras.
         RectTransform photoRect = photoImage.rectTransform;
         GameObject backing = new GameObject("PhotoBacking", typeof(RectTransform), typeof(Image));
         backing.transform.SetParent(transform, false);
@@ -91,7 +87,6 @@ public class AlbumPhotoSlot :
         Inset(backing.GetComponent<RectTransform>());
         Inset(photoRect);
 
-        // Legenda.
         GameObject label = new GameObject("Caption", typeof(RectTransform), typeof(TextMeshProUGUI));
         label.transform.SetParent(transform, false);
         RectTransform lr = label.GetComponent<RectTransform>();
@@ -110,7 +105,6 @@ public class AlbumPhotoSlot :
         if (anyText != null && anyText != caption)
             caption.font = anyText.font;
 
-        // Fita no topo.
         GameObject tape = new GameObject("Tape", typeof(RectTransform), typeof(Image));
         tape.transform.SetParent(transform, false);
         RectTransform tr = tape.GetComponent<RectTransform>();
@@ -122,7 +116,6 @@ public class AlbumPhotoSlot :
         tapeImage.color = new Color(0.82f, 0.8f, 0.74f, 0.75f);
         tapeImage.raycastTarget = false;
 
-        // Marcador de selecao: borda vermelha fina.
         if (selectionBorder != null)
         {
             selectionImage = selectionBorder.GetComponent<Image>();
@@ -148,13 +141,11 @@ public class AlbumPhotoSlot :
         if (selectionBorder != null)
             selectionBorder.SetActive(selected);
 
-        // Lixeira desenhada so na foto selecionada.
         if (selected && trash == null && album != null)
             trash = AlbumFx.TrashButton((RectTransform)transform, () => album.RequestDelete(index));
         if (trash != null)
             trash.SetActive(selected);
 
-        // A selecionada endireita e cresce um pouco.
         transform.localRotation = Quaternion.Euler(0f, 0f, selected ? 0f : tilt);
         transform.localScale = Vector3.one * (selected ? 1.04f : 1f);
     }

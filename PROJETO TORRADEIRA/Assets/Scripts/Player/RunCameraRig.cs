@@ -1,21 +1,13 @@
 using Unity.Cinemachine;
 using UnityEngine;
 
-// Camera do jogador pelo Cinemachine:
-// - o PlayerMovement passa a mover um "CameraAnchor" (balanco de passo, pouso, olhar);
-// - uma CinemachineCamera fica travada nesse anchor (posicao e rotacao);
-// - correndo, o Recomposer inclina para a frente (tilt) e para os lados (dutch: curva com o mouse,
-//   passo e andar de lado), o ruido Perlin aumenta e o FOV abre um pouco.
-// - FovBridge: os scripts que ja mudavam camera.fieldOfView (zoom do visor, efeitos) continuam
-//   funcionando: o valor e copiado para a lente da CinemachineCamera antes do Brain aplicar.
-// - Durante o jumpscare o Brain e desligado (o jumpscare controla a camera direto).
 public class RunCameraRig : MonoBehaviour
 {
     [Header("Inclinacao correndo")]
-    [SerializeField] private float forwardLean = 5f;      // graus para a frente
-    [SerializeField] private float strafeLean = 4f;       // graus andando de lado
-    [SerializeField] private float turnLean = 5f;         // graus na curva (mouse)
-    [SerializeField] private float stepLean = 1.6f;       // graus alternando a cada passo
+    [SerializeField] private float forwardLean = 5f;
+    [SerializeField] private float strafeLean = 4f;
+    [SerializeField] private float turnLean = 5f;
+    [SerializeField] private float stepLean = 1.6f;
     [SerializeField] private float leanSmooth = 6f;
     [SerializeField] private float runFovBoost = 1.08f;
 
@@ -27,7 +19,7 @@ public class RunCameraRig : MonoBehaviour
 
     private PlayerMovement movement;
     private Camera cam;
-    // Montado no editor e salvo na cena.
+
     [SerializeField, HideInInspector] private CinemachineBrain brain;
     [SerializeField, HideInInspector] private CinemachineCamera vcam;
     [SerializeField, HideInInspector] private CinemachineRecomposer recomposer;
@@ -60,16 +52,15 @@ public class RunCameraRig : MonoBehaviour
             enabled = false;
     }
 
-    // Cria anchor, CinemachineCamera, Brain e ponte de FOV (editor; no jogo so se faltar).
     public void Build()
     {
         movement = GetComponent<PlayerMovement>();
-        // Camera do jogador (o objeto do PhotoCamera tambem tem a tag MainCamera, entao nao usa Camera.main).
+
         PhotoCamera pc = FindFirstObjectByType<PhotoCamera>(FindObjectsInactive.Include);
         cam = pc != null && pc.playerCam != null ? pc.playerCam : Camera.main;
         if (movement == null || cam == null || movement.cameraTransform == null)
             return;
-        // Tira Brain e ponte de FOV que tenham ido parar em outra camera.
+
         foreach (Camera other in FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (other == cam) continue;
@@ -82,15 +73,12 @@ public class RunCameraRig : MonoBehaviour
             SceneBake.Kill(fb);
         if (movement.cameraTransform.name == "CameraAnchor")
         {
-            // Rebuild: volta o PlayerMovement para a camera real antes de recriar o anchor.
             Transform oldAnchor = movement.cameraTransform;
             movement.cameraTransform = cam.transform.parent == oldAnchor.parent ? cam.transform : oldAnchor;
             if (movement.cameraTransform == oldAnchor) return;
             SceneBake.Kill(oldAnchor.gameObject);
         }
 
-        // Anchor no lugar exato da camera real (mundo); o PlayerMovement passa a mexer nele.
-        // Se a camera e filha do objeto que o PlayerMovement move, o offset entre os dois e mantido.
         Transform moved = movement.cameraTransform;
         GameObject anchor = new GameObject("CameraAnchor");
         anchor.transform.SetParent(moved.parent, false);
@@ -108,21 +96,20 @@ public class RunCameraRig : MonoBehaviour
         brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
         brain.UpdateMethod = CinemachineBrain.UpdateMethods.LateUpdate;
 
-        // Criada inativa: o Cinemachine monta o pipeline com todos os componentes ao ativar.
         GameObject vgo = new GameObject("CM PlayerCamera");
         vgo.SetActive(false);
         vcam = vgo.AddComponent<CinemachineCamera>();
         vcam.Follow = eye;
         vcam.LookAt = null;
         vcam.Priority = 10;
-        // Lente copiada da camera real (inclui sensor/fisica: sem isso o FOV pode virar 0).
+
         LensSettings lens = LensSettings.FromCamera(cam);
         lens.FieldOfView = startFov;
         vcam.Lens = lens;
         vgo.AddComponent<CinemachineHardLockToTarget>();
         vgo.AddComponent<CinemachineRotateWithFollowTarget>();
         recomposer = vgo.AddComponent<CinemachineRecomposer>();
-        // AddComponent em tempo de jogo nao roda o Reset(): sem isso o zoom fica 0 (FOV minusculo).
+
         recomposer.ZoomScale = 1f;
         recomposer.FollowAttachment = 1f;
         recomposer.LookAtAttachment = 1f;
@@ -138,9 +125,6 @@ public class RunCameraRig : MonoBehaviour
         bridge.Init(cam, vcam, this, startFov);
     }
 
-    // Chamado pelo FovBridge antes do Brain: a corrida abre um pouco o FOV pedido pelos outros scripts.
-    // O FOV nao muda na corrida: os scripts do visor leem o FOV da camera e recalculam a partir dele
-    // a cada quadro (zoom), entao qualquer aumento aqui virava uma bola de neve com o visor aberto.
     public float RunFov(float baseFov) => baseFov;
 
     private void Update()
@@ -158,7 +142,7 @@ public class RunCameraRig : MonoBehaviour
 
         float targetTilt = forwardLean * run * Mathf.Max(0f, input.y);
         float targetDutch = (-input.x * strafeLean - turn * turnLean) * run + step * stepLean * run;
-        // Andando: so um resto bem leve da inclinacao lateral.
+
         targetDutch += -input.x * 0.8f * movement.MoveBlend * (1f - run);
 
         float k = 1f - Mathf.Exp(-leanSmooth * dt);
@@ -171,7 +155,6 @@ public class RunCameraRig : MonoBehaviour
         noise.FrequencyGain = Mathf.Lerp(1f, 1.8f, run);
     }
 
-    // Ruido de "camera na mao": posicao quase parada, rotacao balancando devagar.
     public static NoiseSettings BuildNoise()
     {
         NoiseSettings n = ScriptableObject.CreateInstance<NoiseSettings>();

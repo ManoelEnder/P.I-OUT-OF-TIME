@@ -2,9 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Lanterna embutida na camera: L liga/desliga. Gasta a mesma bateria da camera (1 barra a cada
-// drainInterval segundos ligada), somando ao gasto do visor. Sem bateria ou com a camera perdida
-// no superaquecimento, desliga sozinha. Bateria baixa: a luz treme.
 public class CameraFlashlight : MonoBehaviour
 {
     [SerializeField] private Key toggleKey = Key.L;
@@ -21,7 +18,7 @@ public class CameraFlashlight : MonoBehaviour
     private CameraBattery battery;
     private CameraOverheat overheat;
     private PhotoCamera photo;
-    // A lanterna so funciona com o visor aberto; ao fechar o visor ela apaga.
+
     private bool CameraOpen => photo != null && photo.IsCameraMode;
     private AudioSource clickSource;
     private static AudioClip click;
@@ -55,7 +52,6 @@ public class CameraFlashlight : MonoBehaviour
             BuildLabel();
     }
 
-    // Monta a luz (filha da camera do jogador) e o texto do HUD.
     public void BuildAll()
     {
         if (spot != null) SceneBake.Kill(spot.gameObject);
@@ -66,7 +62,6 @@ public class CameraFlashlight : MonoBehaviour
 
     private void BuildLight()
     {
-        // Camera do jogador (a do PhotoCamera tambem tem a tag MainCamera, entao nao usa Camera.main).
         PhotoCamera pc = FindFirstObjectByType<PhotoCamera>(FindObjectsInactive.Include);
         Camera cam = pc != null && pc.playerCam != null ? pc.playerCam : Camera.main;
         GameObject lightGo = new GameObject("Lanterna", typeof(Light));
@@ -124,7 +119,6 @@ public class CameraFlashlight : MonoBehaviour
                     BatteryWarning.Show(false);
             }
 
-            // Bateria baixa: tremula.
             float flicker = battery.IsLow && Random.value < 0.08f ? Random.Range(0.15f, 0.6f) : 1f;
             spot.intensity = intensity * (battery.IsLow ? 0.7f : 1f) * flicker;
         }

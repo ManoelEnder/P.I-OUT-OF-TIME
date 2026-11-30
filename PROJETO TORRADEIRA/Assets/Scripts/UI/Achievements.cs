@@ -2,8 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Conquistas: desbloqueiam uma vez (salvas em PlayerPrefs) e mostram um aviso curto no topo.
-// Uso: Achievements.Unlock("photo_miguel", "Olá, Miguel"); o nome passa pela traducao.
 public static class Achievements
 {
     private const string Prefix = "Achievement_";

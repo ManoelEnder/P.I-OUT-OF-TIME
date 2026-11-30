@@ -20,7 +20,6 @@ public struct PerfSummary
     public const string CsvHeader = "segmento,quadros,fps_medio,fps_1pct_low,pior_ms,quadros_acima_16_67ms";
 }
 
-// Resumo de um trecho a partir do tempo de cada quadro (ms).
 public static class PerfStats
 {
     public const float BudgetMs = 1000f / 60f;

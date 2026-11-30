@@ -6,7 +6,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-// Toca a cutscene renderizada no Remotion (640x360, ampliada sem filtro) e inicia a jogabilidade.
 public class IntroVideoCutscene : MonoBehaviour
 {
     public VideoPlayer player;
@@ -70,7 +69,6 @@ public class IntroVideoCutscene : MonoBehaviour
             skipHint.alpha = Time.unscaledTime < skipHintUntil ? Mathf.Clamp01((skipHintUntil - Time.unscaledTime) * 2f) : 0f;
     }
 
-    // Mesma saída para o fim do vídeo e para o pulo: a jogabilidade começa uma única vez.
     public void Finish()
     {
         if (exiting) return;
@@ -91,8 +89,7 @@ public class IntroVideoCutscene : MonoBehaviour
         player.Stop();
         Cursor.lockState = savedLock;
         Cursor.visible = savedVisible;
-        // Tela ja esta preta: entra direto na tela de carregamento (com dica) e a cena principal
-        // aparece com fade, em vez do corte seco de antes.
+
         LoadingScreen.Load(nextScene, fadeIn: false);
     }
 

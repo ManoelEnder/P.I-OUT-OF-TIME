@@ -4,8 +4,6 @@ using UnityEngine.UI;
 
 public enum Speaker { Scientist, Player, Narrator }
 
-// Sistema unico de legendas: cutscenes, radio do cientista e falas do player.
-// Le as opcoes (ligada, tamanho, fundo) e mostra quem fala por NOME + simbolo, nunca so por cor.
 public class SubtitleSystem : MonoBehaviour
 {
     public class Line
@@ -52,8 +50,6 @@ public class SubtitleSystem : MonoBehaviour
         _ => new Color(0.93f, 0.95f, 0.9f),
     };
 
-    // Abre uma linha de legenda (o texto e preenchido por quem chamou, ex.: maquina de escrever).
-    // Com legendas desligadas devolve uma linha invisivel (quem chamou nao precisa checar).
     public static Line Begin(Speaker speaker, Color textColor)
     {
         SubtitleSystem s = Get();
@@ -67,7 +63,7 @@ public class SubtitleSystem : MonoBehaviour
         line.Root.anchorMin = line.Root.anchorMax = new Vector2(0.5f, 0f);
         line.Root.pivot = new Vector2(0.5f, 0f);
         line.Root.sizeDelta = new Vector2(1240f * Mathf.Min(scale, 1.25f), 170f * scale);
-        // Area segura de TV: 5% acima da borda.
+
         line.BasePos = line.Root.anchoredPosition = new Vector2(0f, 1080f * 0.05f + 40f);
         line.Group.alpha = 0f;
 
@@ -111,7 +107,6 @@ public class SubtitleSystem : MonoBehaviour
         current = null;
     }
 
-    // Legenda simples com tempo (usada pelas cutscenes e pelas reacoes do player).
     public static Line ShowTimed(Speaker speaker, string text, float seconds)
     {
         Line line = Begin(speaker, new Color(0.95f, 0.95f, 0.92f));

@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Ataque do TemporalEraser: o jogador precisa estar perto E sem parede no meio
-// (o trigger sozinho alcancava atraves de paredes finas).
 public class TemporalEraserAttack : MonoBehaviour
 {
     [SerializeField] private DefeatController defeatController;
@@ -46,7 +44,6 @@ public class TemporalEraserAttack : MonoBehaviour
         if (flat.magnitude > reach)
             return;
 
-        // Nada solido entre o inimigo e o jogador.
         Vector3 direction = target - chest;
         foreach (RaycastHit hit in Physics.RaycastAll(chest, direction.normalized, direction.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
         {

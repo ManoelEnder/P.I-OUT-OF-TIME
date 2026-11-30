@@ -2,17 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Estacao de montagem dentro da fase (sala real, o jogador entra andando):
-// - bandeja de entrega perto da porta (E com todas as missoes prontas; aparece no radar);
-// - pedestal com a carcaca do prototipo de 1975 no fundo da sala;
-// - garra mecanica no teto que leva cada peca da bandeja ate o prototipo.
-// Ao entregar: o jogador para, as pecas caem na bandeja uma a uma, a garra monta, o prototipo liga
-// e o jogo segue para a cutscene final. Tudo montado em codigo a partir do centro/tamanho da sala.
 public class AssemblyStation : MonoBehaviour
 {
     [Header("Sala (mundo)")]
     public Vector3 floorCenter = new Vector3(-23.25f, 12f, -113.8f);
-    public Vector2 size = new Vector2(5.4f, 8.2f);     // x, z
+    public Vector2 size = new Vector2(5.4f, 8.2f);
     public float ceilingHeight = 5f;
     [Tooltip("Lado da porta (o jogador entra por aqui): -1 = z menor.")]
     public int doorSide = -1;
@@ -25,7 +19,6 @@ public class AssemblyStation : MonoBehaviour
     public bool Running { get; private set; }
     public bool Finished { get; private set; }
 
-    // Montado no editor (Ferramentas > OUT OF TIME > Montar tudo na cena) e salvo na cena.
     [SerializeField, HideInInspector] private bool built;
     [SerializeField, HideInInspector] private ClawMachine claw;
     [SerializeField, HideInInspector] private Transform tray, prototype;
@@ -66,7 +59,6 @@ public class AssemblyStation : MonoBehaviour
         hum.Play();
     }
 
-    // Monta a sala inteira (editor ou, se nao estiver na cena, ao iniciar).
     public void Build()
     {
         for (int i = transform.childCount - 1; i >= 0; i--)
@@ -76,15 +68,13 @@ public class AssemblyStation : MonoBehaviour
         sockets.Clear();
         MakeMaterials();
 
-        // Mede a sala real (paredes, piso, teto) e decora depois de montar a estacao.
         AssemblyRoomDecor decor = gameObject.AddComponent<AssemblyRoomDecor>();
         Physics.SyncTransforms();
         decor.Measure(floorCenter, size);
         floorCenter = decor.Center;
         Vector3 c = floorCenter;
-        float back = -doorSide;  // fundo da sala (oposto a porta)
+        float back = -doorSide;
 
-        // Pedestal + prototipo no fundo; bandeja perto da porta.
         Vector3 pedestal = c + new Vector3(0f, 0f, back * size.y * 0.22f);
         Vector3 trayPos = c + new Vector3(size.x * 0.22f, 0f, doorSide * size.y * 0.18f);
         BuildPedestal(pedestal);
@@ -99,7 +89,6 @@ public class AssemblyStation : MonoBehaviour
         claw.railZ = new Vector2(-size.y * 0.4f, size.y * 0.4f);
         claw.Build(matMetal, matDark, matAccent, matLampOn);
 
-        // Luz de trabalho fria sobre o pedestal e giroflex.
         Light work = new GameObject("LuzBancada", typeof(Light)).GetComponent<Light>();
         work.transform.SetParent(transform, false);
         work.transform.position = pedestal + Vector3.up * (ceilingHeight - 1.2f);
@@ -134,14 +123,13 @@ public class AssemblyStation : MonoBehaviour
     {
         if (beaconPivot != null)
             beaconPivot.Rotate(0f, (Running ? 300f : 40f) * Time.deltaTime, 0f);
-        // Bandeja pulsa quando da para entregar.
+
         DeliveryPoint dp = tray != null ? tray.GetComponent<DeliveryPoint>() : null;
         bool ready = dp != null && dp.Active && !Running;
         if (trayRing != null)
             trayRing.sharedMaterial = ready && Mathf.Repeat(Time.time * 2f, 1f) < 0.6f ? matGlowOn : matGlowOff;
     }
 
-    // Chamado pela missao ao entregar as pecas na bandeja.
     public void Begin(int pieces, MissionSystem missions)
     {
         if (Running) return;
@@ -152,7 +140,6 @@ public class AssemblyStation : MonoBehaviour
     {
         Running = true;
 
-        // Para o jogador e o inimigo durante a montagem.
         PhotoCamera photo = FindFirstObjectByType<PhotoCamera>();
         if (photo != null) photo.TryExitCameraMode();
         PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
@@ -173,13 +160,10 @@ public class AssemblyStation : MonoBehaviour
         beacon.enabled = true;
         hum.volume = 0.5f;
 
-        // Camera dedicada mostrando a maquina trabalhando (antes a camera ficava presa no jogador
-        // e a garra trabalhava fora do campo de visao). Pulavel segurando ESC/ENTER/A.
         AssemblyCinematic cine = gameObject.AddComponent<AssemblyCinematic>();
         cine.Begin(this, claw, prototype, pieces);
         ScientistRadio.SayLine(Localization.T("Isso! Coloque as peças na garra e deixe a máquina trabalhar."), 0, 0.4f);
 
-        // Pecas caem na bandeja.
         var items = new List<Transform>();
         for (int i = 0; i < pieces; i++)
         {
@@ -196,7 +180,6 @@ public class AssemblyStation : MonoBehaviour
             yield return new WaitForSeconds(0.15f);
         }
 
-        // A garra leva uma a uma para o prototipo.
         for (int i = 0; i < items.Count; i++)
         {
             Vector3 socket = prototype.TransformPoint(sockets[i % sockets.Count]);
@@ -223,8 +206,6 @@ public class AssemblyStation : MonoBehaviour
         if (missions != null)
             missions.LoadFinalScene(nextScene);
     }
-
-    // ---------- Construcao ----------
 
     private void BuildPedestal(Vector3 pos)
     {
@@ -262,7 +243,6 @@ public class AssemblyStation : MonoBehaviour
 
     private void BuildTray(Vector3 pos)
     {
-        // Bandeja de entrega: coluna com cuba metalica e anel de luz (a garra pega daqui).
         tray = new GameObject("BandejaEntrega").transform;
         tray.SetParent(transform, false);
         tray.position = pos + Vector3.up * 1.0f;

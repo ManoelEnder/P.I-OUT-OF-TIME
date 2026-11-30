@@ -2,8 +2,6 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// Camera fotografica dos anos 70 do cenario: dispara o flash de tempos em tempos.
-// Respeita FlashSettings: com flashes desligados toca so o obturador e acende um LED pequeno.
 public class PhotoFlash : MonoBehaviour
 {
     [Header("Disparo automatico")]
@@ -112,7 +110,6 @@ public class PhotoFlash : MonoBehaviour
 
         SetColor(flashRenderer, flashOff);
 
-        // LED de "carregando" enquanto o capacitor recarrega.
         yield return LedOnly();
     }
 
@@ -146,8 +143,6 @@ public class PhotoFlash : MonoBehaviour
         audioSource.PlayOneShot(shutterClip, volume);
     }
 
-    // Obturador sintetizado: dois estalos mecanicos (abre/fecha), o "pop" do flash
-    // e o apito baixinho do capacitor recarregando.
     private static AudioClip BuildShutterClip()
     {
         const int rate = 44100;
@@ -164,11 +159,9 @@ public class PhotoFlash : MonoBehaviour
             s += Click(t, 0.000f, noise, 0.9f);
             s += Click(t, 0.055f, noise, 0.7f);
 
-            // Pop grave do tubo de flash.
             if (t < 0.04f)
                 s += Mathf.Sin(2f * Mathf.PI * 140f * t) * Mathf.Exp(-t * 90f) * 0.5f;
 
-            // Recarga: apito subindo, bem baixo.
             if (t > 0.12f)
             {
                 float u = (t - 0.12f) / 0.78f;

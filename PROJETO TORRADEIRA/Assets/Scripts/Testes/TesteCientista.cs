@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Cena de teste: simula mortes e mostra o cientista falando no radio.
-// [ESPACO] ou botao = morrer  |  [R] = zerar mortes
 public class TesteCientista : MonoBehaviour
 {
     private void Update()

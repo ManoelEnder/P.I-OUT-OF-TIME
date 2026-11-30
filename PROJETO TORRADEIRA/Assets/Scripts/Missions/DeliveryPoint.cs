@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Ponto de montagem (missao final): bancada onde o jogador entrega as pecas da camera.
-// Fica apagado ate todas as missoes estarem prontas; depois acende e pulsa, e o E encerra a fase.
 public class DeliveryPoint : MonoBehaviour, IInteractable
 {
     [SerializeField] private Light glow;
@@ -61,7 +59,6 @@ public class DeliveryPoint : MonoBehaviour, IInteractable
         if (slotMaterials == null || missions == null)
             return;
 
-        // Um encaixe aceso por peca coletada.
         int pieces = missions.GetPieceCount();
         for (int i = 0; i < slotMaterials.Length; i++)
         {

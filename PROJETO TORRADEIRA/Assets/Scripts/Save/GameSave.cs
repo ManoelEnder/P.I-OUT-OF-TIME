@@ -7,33 +7,25 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Save de progresso da cena Principal (para o "CONTINUAR" do menu).
-// Salva sozinho: quando algo muda (foto, peca, local, bateria, album), a cada 45 s, ao voltar
-// ao menu pela pausa e ao fechar o jogo. Nunca salva durante a intro nem morto.
-// Guarda: posicao do jogador, missoes, pecas e baterias coletadas, bateria da camera,
-// fotos do album (PNG) e quantas vezes o cientista ja te salvou.
-// Ao terminar o jogo (entregar as pecas) o save e apagado.
 public class GameSave : MonoBehaviour
 {
     [Serializable]
     private class Data
     {
         public int version = 2;
-        public long savedAt;           // DateTime.Ticks (UTC) do ultimo save
+        public long savedAt;
         public int piecesRequired, photosRequired;
         public float px, py, pz, ry;
         public int photos, pieces, battery = -1, photoCount, deaths;
         public List<string> locations = new List<string>();
         public List<string> collectedPieces = new List<string>();
         public List<string> collectedBatteries = new List<string>();
-        public List<string> album = new List<string>(); // PNG em base64
-        public List<int> tapes = new List<int>();       // fitas VHS encontradas
+        public List<string> album = new List<string>();
+        public List<int> tapes = new List<int>();
     }
 
     private const string GameScene = "Principal";
-    // ---------- Slots ----------
-    // 3 slots: progresso_1.json ... progresso_3.json. O save antigo (progresso.json, um slot so)
-    // vira o slot 1 na primeira vez (migracao, versao 1 -> 2).
+
     public const int SlotCount = 3;
     public static int ActiveSlot { get; set; } = 1;
 
@@ -114,7 +106,6 @@ public class GameSave : MonoBehaviour
         LoadingScreen.Load(GameScene);
     }
 
-    // Novo jogo no slot (apaga o que tinha): abre a cutscene de abertura.
     public static void NewGame(int slot)
     {
         ActiveSlot = slot;
@@ -134,8 +125,6 @@ public class GameSave : MonoBehaviour
     private string lastSignature;
     private bool ready;
 
-    // ---------- API ----------
-    // Continuar = slot salvo mais recentemente.
     public static void ContinueGame()
     {
         int slot = MostRecentSlot();
@@ -153,7 +142,6 @@ public class GameSave : MonoBehaviour
         if (instance != null) instance.Save(false);
     }
 
-    // ---------- Instalacao ----------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
@@ -175,7 +163,7 @@ public class GameSave : MonoBehaviour
     private IEnumerator Start()
     {
         instance = this;
-        // Espera os sistemas da cena iniciarem (eles zeram os contadores no Start).
+
         yield return null;
         yield return null;
         if (Continuing)
@@ -215,7 +203,6 @@ public class GameSave : MonoBehaviour
         return FindFirstObjectByType<PlayerMovement>() != null;
     }
 
-    // Resumo do progresso: se mudou, salva na hora.
     private static string Signature()
     {
         MissionSystem m = FindFirstObjectByType<MissionSystem>();
@@ -230,7 +217,6 @@ public class GameSave : MonoBehaviour
                pieces + "|" + batteries + "|" + (a != null ? a.Count : 0) + "|" + (b != null ? b.Current : 0) + "|" + VhsTape.CollectedCount;
     }
 
-    // ---------- Salvar ----------
     private void Save(bool showIndicator)
     {
         if (!CanSave()) return;
@@ -271,7 +257,7 @@ public class GameSave : MonoBehaviour
             d.savedAt = DateTime.UtcNow.Ticks;
             string json = JsonUtility.ToJson(d);
             string path = FilePath;
-            // Escrever no disco fora da thread principal (sem engasgo ao salvar).
+
             System.Threading.Tasks.Task.Run(() =>
             {
                 try
@@ -293,7 +279,6 @@ public class GameSave : MonoBehaviour
         }
     }
 
-    // ---------- Carregar ----------
     private void Load()
     {
         Data d;
@@ -341,12 +326,10 @@ public class GameSave : MonoBehaviour
         PlayerRespawn.RestoreDeaths(d.deaths);
         if (d.tapes != null) VhsTape.Restore(d.tapes);
 
-        // O inimigo comeca longe e com um tempinho antes de cacar.
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
         if (enemy != null) enemy.ResetToStart(6f);
     }
 
-    // PNG de cada foto so e gerado uma vez (antes era a cada save).
     private static readonly Dictionary<Texture2D, string> pngCache = new Dictionary<Texture2D, string>();
 
     private static string Png(Texture2D tex)
@@ -359,7 +342,6 @@ public class GameSave : MonoBehaviour
         return b64;
     }
 
-    // Identificador estavel: nome + posicao inicial (as pecas e baterias nao se movem).
     private static string Id(Transform t)
     {
         Vector3 p = t.position;
@@ -367,7 +349,6 @@ public class GameSave : MonoBehaviour
     }
 }
 
-// "● SALVANDO" pequeno no canto, estilo OSD de fita.
 public class SaveIndicator : MonoBehaviour
 {
     private CanvasGroup group;

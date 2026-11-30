@@ -4,9 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Barulho que distrai: o jogador arremessa um parafuso/peca de metal (tecla G ou seta esquerda do controle).
-// Ao bater no chao faz barulho e o Enemy vai investigar o ponto (se estiver no raio).
-// Cargas limitadas que recarregam; objetos reaproveitados (pool).
 public class NoiseThrower : MonoBehaviour
 {
     public static int MaxCharges = 3;
@@ -97,7 +94,6 @@ public class NoiseThrower : MonoBehaviour
         AudioSource.PlayClipAtPoint(clank, at, 0.9f);
     }
 
-    // Metal batendo e quicando no chao.
     private static AudioClip BuildClank()
     {
         const int rate = 44100;
@@ -120,7 +116,6 @@ public class NoiseThrower : MonoBehaviour
         return c;
     }
 
-    // Contador discreto: losangos cheios/vazios + quanto falta, aparece ao arremessar.
     private void ShowHud()
     {
         hudUntil = Time.time + 2f;

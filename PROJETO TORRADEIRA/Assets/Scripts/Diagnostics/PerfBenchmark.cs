@@ -4,8 +4,6 @@ using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Percorre sozinho os trechos medidos do jogo quando a build roda com -benchmark.
-// Os resultados saem pelo PerfProbe (perf/<data>_summary.csv). Nenhuma cena e alterada.
 public class PerfBenchmark : MonoBehaviour
 {
     private const float SegmentSeconds = 20f;
@@ -26,7 +24,6 @@ public class PerfBenchmark : MonoBehaviour
         QAInput.Ensure();
         yield return Wait(2f);
 
-        // Tela inicial: fecha o aviso e passa para o menu.
         yield return QAInput.Tap(Key.Enter);
         yield return Wait(1f);
         yield return QAInput.Tap(Key.Space);
@@ -65,7 +62,6 @@ public class PerfBenchmark : MonoBehaviour
         float cooldown = data != null ? data.Cooldown + 0.15f : 1f;
         yield return Measure("fotos_sequencia", cooldown * 10f + 1f, Photos(10, cooldown, photo));
 
-        // 10 fotos seguidas superaquecem a camera (mecanica do jogo); recupera para medir o resto com camera.
         CameraOverheat heat = FindAnyObjectByType<CameraOverheat>();
         if (heat != null && heat.IsCameraLost)
             heat.RecoverCamera();
@@ -101,10 +97,8 @@ public class PerfBenchmark : MonoBehaviour
         Application.Quit();
     }
 
-    // Mede um trecho enquanto a acao roda; termina no tempo ou quando "done" ficar verdadeiro.
     private IEnumerator Measure(string name, float seconds, IEnumerator action, System.Func<bool> done = null)
     {
-        // A captura (PNG) trava um quadro: tirada antes de comecar a medir.
         Coroutine running = action != null ? StartCoroutine(action) : null;
         yield return ShotLater(name, 1f);
         yield return Wait(0.3f);
@@ -120,7 +114,6 @@ public class PerfBenchmark : MonoBehaviour
             StopCoroutine(running);
     }
 
-    // Captura comparavel (mesmo roteiro antes e depois), com HUD e pos-processamento.
     private static IEnumerator ShotLater(string name, float delay)
     {
         yield return Wait(delay);
@@ -187,7 +180,6 @@ public class PerfBenchmark : MonoBehaviour
         yield return null;
     }
 
-    // A intro de viagem no tempo congela o jogo; espera ela liberar.
     private static IEnumerator WaitGameplay()
     {
         float end = Time.realtimeSinceStartup + 60f;
@@ -206,8 +198,6 @@ public class PerfBenchmark : MonoBehaviour
         return enemy != null ? enemy.gameObject : null;
     }
 
-    // Jogador a 8-12 m do inimigo, num ponto do NavMesh com caminho livre ate ele, olhando para ele:
-    // a perseguicao dura alguns segundos antes da derrota (antes caia atras de parede ou em cima dele).
     public static bool PlaceInFrontOf(Transform player, Transform enemy)
     {
         foreach (float distance in new[] { 12f, 10f, 8f, 6f })

@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Pontos fixos da cena Principal usados nas capturas antes/depois e no trecho "principal_pesado"
-// do benchmark. Preenchidos pela linha de base (SceneCapture escolhe os mais pesados).
 public static class PerfPoints
 {
     public struct Point

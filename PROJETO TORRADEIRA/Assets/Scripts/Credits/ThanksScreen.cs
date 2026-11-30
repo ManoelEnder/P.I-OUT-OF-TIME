@@ -5,9 +5,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Cena de agradecimento (depois da cutscene final): "obrigado por jogar", equipe e creditos dos
-// assets, sons e ferramentas, rolando numa tela de CRT com estatica e linhas de varredura.
-// ESC/ENTER pula para o fim; no fim volta ao menu.
 public class ThanksScreen : MonoBehaviour
 {
     public TMP_FontAsset font;
@@ -85,7 +82,6 @@ public class ThanksScreen : MonoBehaviour
         StartCoroutine(Run());
     }
 
-    // Monta a tela (editor; fica salva na cena).
     public void Build()
     {
         if (canvasRoot != null) DestroyNow(canvasRoot);
@@ -99,7 +95,6 @@ public class ThanksScreen : MonoBehaviour
         scaler.referenceResolution = new Vector2(1280f, 720f);
         scaler.matchWidthOrHeight = 1f;
 
-        // Tela de CRT: fundo, texto rolando, estatica, linhas, vinheta.
         Image bg = Full(c.transform, "Fundo", new Color(0.035f, 0.04f, 0.04f, 1f));
         RectTransform mask = new GameObject("Tela", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
         mask.SetParent(c.transform, false);
@@ -179,7 +174,7 @@ public class ThanksScreen : MonoBehaviour
             content.anchoredPosition += Vector2.up * scrollSpeed * Time.deltaTime;
             yield return null;
         }
-        // Para no "fim da gravacao" e espera o jogador.
+
         while (!leaving)
             yield return null;
     }

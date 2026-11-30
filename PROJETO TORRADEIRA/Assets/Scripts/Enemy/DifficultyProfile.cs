@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Valores do Enemy por dificuldade (Resources/Difficulty/Easy, Normal, Hard).
-// Trocar a dificuldade nas opcoes aplica na hora.
 [CreateAssetMenu(menuName = "OUT OF TIME/Dificuldade", fileName = "Difficulty")]
 public class DifficultyProfile : ScriptableObject
 {

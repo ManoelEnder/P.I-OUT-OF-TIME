@@ -4,10 +4,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// Cutscene curta da sala de montagem: camera propria que sai da visao do jogador, sobe para um
-// ponto que enxerga a garra e o prototipo, e acompanha a cabeca da garra com movimento suave.
-// Mostra o progresso (pecas montadas) e pode ser pulada segurando ESC/ENTER/A (acelera o resto).
-// Ao terminar ou ser interrompida, devolve a camera do jogador (sem estado preso).
 public class AssemblyCinematic : MonoBehaviour
 {
     private ClawMachine claw;
@@ -41,7 +37,6 @@ public class AssemblyCinematic : MonoBehaviour
         startRot = playerCam.transform.rotation;
         go.transform.SetPositionAndRotation(startPos, startRot);
 
-        // Ponto de vista: na frente e acima do prototipo, de onde se ve a garra descendo.
         Vector3 toPlayer = startPos - proto.position;
         toPlayer.y = 0f;
         if (toPlayer.sqrMagnitude < 0.01f) toPlayer = -proto.forward;
@@ -59,7 +54,7 @@ public class AssemblyCinematic : MonoBehaviour
     {
         if (cine == null || ended) return;
         float t = Time.unscaledTime - startedAt;
-        // Entra suave (0,9 s) e depois balanca de leve acompanhando a garra.
+
         float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.9f));
         Vector3 drift = new Vector3(Mathf.Sin(t * 0.35f), Mathf.Sin(t * 0.27f) * 0.3f, 0f) * 0.25f * GameSettings.ShakeScale;
         Vector3 pos = Vector3.Lerp(startPos, vantage + drift, k);
@@ -67,7 +62,6 @@ public class AssemblyCinematic : MonoBehaviour
         Quaternion look = Quaternion.LookRotation(focus - pos);
         cine.transform.SetPositionAndRotation(pos, Quaternion.Slerp(startRot, look, k));
 
-        // Progresso e pular.
         if (label != null)
             label.text = Localization.T("MONTANDO PROTÓTIPO") + "   " + new string('■', done) +
                          "<color=#555555>" + new string('■', Mathf.Max(0, total - done)) + "</color>   " + done + "/" + total;
@@ -80,7 +74,7 @@ public class AssemblyCinematic : MonoBehaviour
         if (!skipping && skipHeld > 1f)
         {
             skipping = true;
-            Time.timeScale = 6f;   // acelera o resto da montagem
+            Time.timeScale = 6f;
         }
     }
 
@@ -90,7 +84,7 @@ public class AssemblyCinematic : MonoBehaviour
         ended = true;
         if (skipping) Time.timeScale = 1f;
         if (ui != null) Destroy(ui);
-        // A cena muda logo depois (cutscene final); a camera do jogador volta mesmo assim.
+
         if (playerCam != null) playerCam.enabled = true;
         if (cine != null) Destroy(cine.gameObject);
     }

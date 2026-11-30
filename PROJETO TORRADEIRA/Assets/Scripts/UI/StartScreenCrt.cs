@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Tela inicial na sala do laboratorio: "PRESSIONE QUALQUER TECLA" na TV principal.
-// Ao apertar, uma camera dispara, a tela escurece e o menu carrega.
 public class StartScreenCrt : MonoBehaviour
 {
     [SerializeField] private string menuSceneName = "Menu";
@@ -25,7 +23,6 @@ public class StartScreenCrt : MonoBehaviour
             fade.blocksRaycasts = false;
         }
 
-        // Espera o aviso de fotossensibilidade sair antes de clarear a sala.
         while (PhotosensitivityWarning.IsShowing)
             yield return null;
 

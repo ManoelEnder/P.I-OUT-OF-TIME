@@ -1,9 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Aviso de que o TemporalEraser esta chegando: batida de coracao que acelera e bordas da tela
-// escurecendo no ritmo dela. Comeca a ~12 m; perseguindo fica mais forte. Criado sozinho
-// pelo TemporalEraserPresence.
 public class EnemyProximityWarning : MonoBehaviour
 {
     [SerializeField] private float startDistance = 12f;
@@ -50,7 +47,6 @@ public class EnemyProximityWarning : MonoBehaviour
         if (enemy.IsStunned)
             near *= 0.3f;
 
-        // Batida: de ~1 a ~3 por segundo.
         if (near > 0.02f && Time.time >= nextBeat)
         {
             nextBeat = Time.time + Mathf.Lerp(1.05f, 0.33f, near);
@@ -104,7 +100,6 @@ public class EnemyProximityWarning : MonoBehaviour
         go.SetActive(false);
     }
 
-    // "Tum-tum": duas batidas graves curtas.
     private static AudioClip BuildHeartbeat()
     {
         const int rate = 44100;

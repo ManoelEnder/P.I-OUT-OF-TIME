@@ -5,13 +5,10 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// "Tentar de novo" sem recarregar a fase: tudo que o jogador conquistou (missoes, fotos,
-// pecas, baterias, portas) continua como estava. O jogador acorda atordoado num ponto
-// aleatorio do mapa, sempre longe do inimigo e fora da vista dele.
 public static class PlayerRespawn
 {
-    private const float MinEnemyDistance = 22f;   // em linha reta
-    private const float MinPathDistance = 30f;    // andando pelo NavMesh
+    private const float MinEnemyDistance = 22f;
+    private const float MinPathDistance = 30f;
 
     public static int Deaths { get; private set; }
     public static void ResetDeaths()
@@ -21,7 +18,6 @@ public static class PlayerRespawn
     }
     public static void RestoreDeaths(int value) => Deaths = Mathf.Max(0, value);
 
-    // So para a cena de teste do cientista.
     public static int SimulateDeath() => ++Deaths;
 
     public static bool TryRespawn()
@@ -31,9 +27,6 @@ public static class PlayerRespawn
         if (player == null) return false;
         PlayerHiding.Clear();
 
-        // Desfaz o que o jumpscare deixou travado.
-        // O jumpscare desliga o Cinemachine para controlar a camera: liga de novo
-        // (sem isso a camera fica presa e nao olha para cima/baixo).
         if (RunCameraRig.Instance != null) RunCameraRig.Instance.SetBrainEnabled(true);
 
         GameObject hud = GameObject.Find("HUDCanvas");
@@ -48,7 +41,7 @@ public static class PlayerRespawn
             Animator anim = enemy.GetComponentInChildren<Animator>();
             if (anim != null) anim.enabled = true;
             enemy.ClearPeeStates();
-            enemy.ResetToStart(3f); // volta a cacar logo (antes ficava ~12s parado)
+            enemy.ResetToStart(3f);
             enemyPos = enemy.transform.position;
         }
 
@@ -59,7 +52,7 @@ public static class PlayerRespawn
         if (cc != null) cc.enabled = false;
         Vector3 look = enemyPos - spawn;
         look.y = 0f;
-        // Acorda olhando para o lado oposto ao inimigo.
+
         Quaternion rot = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(-look.normalized) : player.transform.rotation;
         player.transform.SetPositionAndRotation(spawn + Vector3.up * 0.05f, rot);
         if (cc != null) cc.enabled = true;
@@ -67,7 +60,7 @@ public static class PlayerRespawn
 
         player.gameObject.AddComponent<PlayerStunned>();
         Deaths++;
-        // O cientista fala pelo radio logo depois dos olhos abrirem.
+
         PeeReaction.ResetState();
         ScientistRadio.Say(Deaths, 1.6f);
         return true;
@@ -91,7 +84,7 @@ public static class PlayerRespawn
 
             if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 0.5f, NavMesh.AllAreas)) continue;
             p = hit.position;
-            // Precisa caber o jogador (nada em cima nem encostado).
+
             if (Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.35f, ~0, QueryTriggerInteraction.Ignore)) continue;
 
             float straight = Vector3.Distance(p, enemy);
@@ -103,13 +96,12 @@ public static class PlayerRespawn
                 walk = 0f;
                 for (int k = 1; k < path.corners.Length; k++) walk += Vector3.Distance(path.corners[k - 1], path.corners[k]);
             }
-            else continue; // area isolada: o jogador ficaria preso
+            else continue;
 
             if (walk < MinPathDistance) continue;
             bool visible = !Physics.Linecast(enemy + Vector3.up * 1.6f, p + Vector3.up * 1.6f, ~0, QueryTriggerInteraction.Ignore);
             if (visible) continue;
 
-            // Aleatorio, com preferencia leve por longe do inimigo e longe de onde morreu.
             float score = Mathf.Min(walk, 60f) + Mathf.Min(Vector3.Distance(p, deathPoint), 20f) * 0.5f + Random.value * 25f;
             if (score > bestScore) { bestScore = score; best = p; }
         }
@@ -117,8 +109,6 @@ public static class PlayerRespawn
     }
 }
 
-// Atordoamento ao renascer: acorda piscando, visao borrada e torta, som abafado com zumbido,
-// respiracao ofegante; anda devagar e nao corre ate passar.
 public class PlayerStunned : MonoBehaviour
 {
     private const float Duration = 7f;
@@ -198,7 +188,7 @@ public class PlayerStunned : MonoBehaviour
         s.volume = vol;
         s.loop = loop;
         s.spatialBlend = 0f;
-        s.bypassListenerEffects = true; // o zumbido nao e abafado
+        s.bypassListenerEffects = true;
         if (loop) s.Play();
         return s;
     }
@@ -207,10 +197,9 @@ public class PlayerStunned : MonoBehaviour
     {
         if (PauseMenu.IsPaused) return;
         t += Time.deltaTime;
-        float k = Mathf.Clamp01(t / Duration);      // 0 = acabou de acordar, 1 = normal
+        float k = Mathf.Clamp01(t / Duration);
         float fade = 1f - Mathf.SmoothStep(0f, 1f, k);
 
-        // Piscadas pesadas nos primeiros segundos.
         float blink = 0f;
         if (t < 0.6f) blink = 1f;
         else if (t < 3.2f) blink = Mathf.Pow(Mathf.Abs(Mathf.Sin((t - 0.6f) * 1.6f)), 6f) * (1f - (t - 0.6f) / 2.6f);
@@ -267,7 +256,6 @@ public class PlayerStunned : MonoBehaviour
         return c;
     }
 
-    // Puxada de ar forte + duas respiracoes ofegantes.
     private static AudioClip BuildGasp()
     {
         const int rate = 44100;
@@ -287,7 +275,7 @@ public class PlayerStunned : MonoBehaviour
                 float u = (x - starts[b]) / lens[b];
                 if (u < 0f || u > 1f) continue;
                 env += Mathf.Sin(u * Mathf.PI) * amps[b] * (b == 0 ? Mathf.Lerp(1f, 0.6f, u) : 1f);
-                bright = b == 0 ? 0.45f : 0.2f;   // a primeira e um "arfar" mais agudo
+                bright = b == 0 ? 0.45f : 0.2f;
             }
             float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
             lp += (noise - lp) * bright;

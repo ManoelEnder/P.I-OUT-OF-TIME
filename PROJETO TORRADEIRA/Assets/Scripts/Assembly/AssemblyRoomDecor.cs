@@ -2,19 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Decoracao da sala de montagem (laboratorio do prototipo de 1975), montada em codigo:
-// - piso de ladrilho de laboratorio e lambri de chapa metalica nas paredes (texturas do projeto);
-// - bancada de engenharia com terminal CRT, gabinete, teclado, luminaria e itens de trabalho;
-// - painel de controle da garra com botoes piscando, mostradores e tela de osciloscopio animada;
-// - quadro de monitoramento na parede do fundo, estante com caixas, arquivo, cofre, aquecedor,
-//   relogio, luminarias de parede/teto, cabos no chao e faixa de seguranca na area da garra.
-// Cada peca so entra se o espaco estiver livre; as grandes tem colisor e obstaculo de NavMesh.
 public class AssemblyRoomDecor : MonoBehaviour
 {
-    private const float S = 1.25f; // escala do mundo (a fase e maior que o real)
+    private const float S = 1.25f;
 
     private AssemblyRoomKit kit;
-    [SerializeField, HideInInspector] private Vector3 c;            // centro do piso
+    [SerializeField, HideInInspector] private Vector3 c;
     [SerializeField, HideInInspector] private float xMin, xMax, zMin, zMax, floorY, ceilY;
     [SerializeField, HideInInspector] private Material matFloor, matPanel, matDark, matMetal, matStripe, matScreenA, matScreenB, matBtnOn, matBtnOff, matBtnRed, matLight, matCable;
     private Texture2D scopeA, scopeB;
@@ -26,7 +19,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     public Vector3 Center => c;
 
-    // Mede a sala a partir do centro (antes de qualquer peca ser colocada).
     public void Measure(Vector3 approxCenter, Vector2 approxSize)
     {
         solidMask = ~LayerMask.GetMask("Ignore Raycast", "UI", "Player", "Enemy", "Temporal", "TransparentFX");
@@ -43,7 +35,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private float Ray(Vector3 o, Vector3 dir, float fallback, int sign)
     {
-        // Duas alturas: a parede de verdade bate nas duas.
         bool a = Physics.Raycast(o, dir, out RaycastHit h1, 8f, solidMask, QueryTriggerInteraction.Ignore);
         bool b = Physics.Raycast(o + Vector3.up * 0.8f, dir, out RaycastHit h2, 8f, solidMask, QueryTriggerInteraction.Ignore);
         if (!a && !b) return fallback;
@@ -59,7 +50,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         float w = xMax - xMin, d = zMax - zMin;
         Transform root = transform;
 
-        // Piso de ladrilho e lambri metalico.
         Plate("Piso", root, new Vector3(c.x, floorY + 0.004f, c.z), new Vector3(w - 0.04f, 0.006f, d - 0.04f), matFloor, new Vector2(w / 1.2f, d / 1.2f));
         float doorX = c.x;
         Wainscot(root, new Vector3(xMin, 0f, zMin), new Vector3(xMin, 0f, zMax), Vector3.right, -1f);
@@ -67,7 +57,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         Wainscot(root, new Vector3(xMin, 0f, zMax), new Vector3(xMax, 0f, zMax), Vector3.back, -1f);
         Wainscot(root, new Vector3(xMin, 0f, zMin), new Vector3(xMax, 0f, zMin), Vector3.forward, doorX);
 
-        // Faixa de seguranca (vermelho e branco) em volta da area de trabalho da garra.
         float sx = w * 0.42f, sz0 = zMin + d * 0.38f, sz1 = zMax - 0.5f;
         Stripe(root, new Vector3(c.x, floorY + 0.008f, sz0), new Vector3(sx * 2f, 0.004f, 0.12f), sx * 2f);
         Stripe(root, new Vector3(c.x, floorY + 0.008f, sz1), new Vector3(sx * 2f, 0.004f, 0.12f), sx * 2f);
@@ -82,11 +71,8 @@ public class AssemblyRoomDecor : MonoBehaviour
         BuildCables(root);
     }
 
-    // ---------- Areas ----------
-
     private void BuildWorkbench(Transform root)
     {
-        // Bancada de engenharia encostada na parede esquerda, terco da frente.
         float z = zMin + (zMax - zMin) * 0.42f;
         GameObject bench = Place(kit != null ? kit.bench : null, root, 0.92f * S, true, new Vector3(xMin, floorY, z), Vector3.right, solid: true);
         if (bench == null) return;
@@ -110,7 +96,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void BuildControlPanel(Transform root)
     {
-        // Painel de controle da garra na parede direita, entre a bandeja e o fundo.
         float z = zMin + (zMax - zMin) * 0.6f;
         Transform panel = new GameObject("PainelGarra").transform;
         panel.SetParent(root, false);
@@ -126,7 +111,7 @@ public class AssemblyRoomDecor : MonoBehaviour
         Box("Gabinete", panel, new Vector3(0f, 0.55f, 0f), new Vector3(1.2f, 1.1f, 0.6f), matPanel, true, new Vector2(1.2f, 1.1f));
         Transform desk = Box("Mesa", panel, new Vector3(0f, 1.16f, 0.12f), new Vector3(1.22f, 0.08f, 0.42f), matDark, false);
         desk.localRotation = Quaternion.Euler(-18f, 0f, 0f);
-        // Botoes (grade) e alavancas.
+
         for (int i = 0; i < 12; i++)
         {
             float bx = -0.45f + (i % 6) * 0.18f, bz = 0.02f + (i / 6) * 0.13f;
@@ -142,7 +127,7 @@ public class AssemblyRoomDecor : MonoBehaviour
             Transform needle = Box("Ponteiro", panel, new Vector3(-0.35f + i * 0.7f, 1.5f, -0.3f), new Vector3(0.012f, 0.09f, 0.005f), matBtnRed, false);
             needle.localRotation = Quaternion.Euler(0f, 0f, 30f - i * 50f);
         }
-        // Tela de osciloscopio.
+
         Box("Monitor", panel, new Vector3(0f, 1.62f, 0.05f), new Vector3(0.5f, 0.4f, 0.3f), matDark, false);
         Box("Tela", panel, new Vector3(0f, 1.62f, -0.105f), new Vector3(0.42f, 0.32f, 0.01f), matScreenB, false);
         Obstacle(panel.gameObject, new Vector3(0f, 0.8f, 0f), new Vector3(1.2f, 1.6f, 0.6f));
@@ -150,7 +135,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void BuildBackWall(Transform root)
     {
-        // Quadro de monitoramento: tres telas CRT embutidas numa chapa, com luzes de status.
         Transform board = new GameObject("QuadroMonitoramento").transform;
         board.SetParent(root, false);
         board.position = new Vector3(c.x, floorY + 2.1f, zMax - 0.06f);
@@ -167,7 +151,6 @@ public class AssemblyRoomDecor : MonoBehaviour
             buttons.Add(led.GetComponent<Renderer>());
         }
 
-        // Relogio acima da porta (parede da frente, olhando para dentro).
         if (kit != null && kit.clock != null)
         {
             GameObject clock = Instantiate(kit.clock, root);
@@ -185,8 +168,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void BuildStorage(Transform root)
     {
-        // Estante no canto do fundo esquerdo, com caixas; arquivo e lixeira perto da porta;
-        // cofre e aquecedor na parede direita do fundo; bobina de cabo no canto.
         Place(kit?.shelf, root, 1.9f * S, true, new Vector3(xMin, floorY, zMax - 0.8f), Vector3.right, solid: true);
         Place(kit?.drawer, root, 1.2f, true, new Vector3(xMax - 2.4f, floorY, zMax), Vector3.back, solid: true);
         Place(kit?.bin, root, 0.4f * S, true, new Vector3(xMin + 0.35f, floorY, zMin + 1.25f), Vector3.right, solid: false);
@@ -207,7 +188,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void BuildLights(Transform root)
     {
-        // Duas luminarias de teto com luz fria (tremulando de leve) e arandelas nas laterais.
         for (int i = 0; i < 2; i++)
         {
             float z = Mathf.Lerp(zMin, zMax, i == 0 ? 0.3f : 0.72f);
@@ -233,11 +213,10 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void BuildCables(Transform root)
     {
-        // Cabos grossos no chao: do painel e da bancada ate o pedestal (passam por cima do piso).
         Vector3 ped = new Vector3(c.x, floorY + 0.03f, zMin + (zMax - zMin) * 0.72f);
         Cable(root, new Vector3(xMax - 0.65f, floorY + 0.03f, zMin + (zMax - zMin) * 0.6f), ped + Vector3.right * 0.7f);
         Cable(root, new Vector3(xMin + 0.9f, floorY + 0.03f, zMin + (zMax - zMin) * 0.42f), ped - Vector3.right * 0.7f);
-        // Calha de cabos subindo do pedestal ao teto (alimenta a garra).
+
         Box("Calha", root, new Vector3(xMax - 0.08f, (floorY + ceilY) * 0.5f, zMax - 1.6f), new Vector3(0.12f, ceilY - floorY, 0.18f), matDark, false, null, true);
     }
 
@@ -248,9 +227,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         t.rotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
     }
 
-    // ---------- Animacao (telas e botoes) ----------
-
-    // Texturas das telas (osciloscopio) sao recriadas no jogo e ligadas aos materiais salvos.
     private void Start()
     {
         if (matScreenA == null || matScreenB == null) return;
@@ -299,7 +275,7 @@ public class AssemblyRoomDecor : MonoBehaviour
             scopePx[y * w + x] = line;
             if (y + 1 < h) scopePx[(y + 1) * w + x] = line;
         }
-        // Linha de varredura.
+
         int scan = Mathf.FloorToInt(Mathf.Repeat(t * 0.7f, 1f) * h);
         for (int x = 0; x < w; x++) scopePx[scan * w + x] = new Color32(60, 90, 80, 255);
         tex.SetPixels32(scopePx);
@@ -308,7 +284,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void AnimatedScreen(GameObject crt, Material screen, Vector3 facing)
     {
-        // Quad emissivo na frente da tela do CRT.
         Bounds b = Bounds(crt);
         float sz = Mathf.Min(b.size.y, Mathf.Max(b.size.x, b.size.z)) * 0.6f;
         Transform q = Box("TelaCRT", crt.transform.parent, Vector3.zero, new Vector3(sz * 1.2f, sz * 0.9f, 0.005f), screen, false, null, true);
@@ -316,8 +291,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         float depth = Vector3.Dot(b.extents, new Vector3(Mathf.Abs(facing.x), Mathf.Abs(facing.y), Mathf.Abs(facing.z)));
         q.position = b.center + facing * (depth + 0.006f) + Vector3.up * b.size.y * 0.06f;
     }
-
-    // ---------- Instancia, escala e checagem ----------
 
     private GameObject Place(GameObject prefab, Transform parent, float size, bool byHeight, Vector3 anchor, Vector3 front,
                              bool solid = false, bool onTop = false, bool wall = false, float yaw = 0f)
@@ -340,7 +313,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         }
         else
         {
-            // Encostado na parede (anchor na parede) ou num ponto do piso.
             float depth = Vector3.Dot(b.extents, new Vector3(Mathf.Abs(f.x), 0f, Mathf.Abs(f.z)));
             bool atWall = Mathf.Abs(anchor.x - xMin) < 0.05f || Mathf.Abs(anchor.x - xMax) < 0.05f || Mathf.Abs(anchor.z - zMin) < 0.05f || Mathf.Abs(anchor.z - zMax) < 0.05f;
             Vector3 p = atWall ? anchor + f * (depth + 0.06f) : anchor;
@@ -349,7 +321,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         go.transform.position += target - b.center;
         b = Bounds(go);
 
-        // Espaco livre (nao entra em parede, porta, outro movel ou peca do jogo).
         Vector3 half = b.extents - new Vector3(0.03f, 0.03f, 0.03f);
         if (onTop) half.y = Mathf.Max(0.01f, half.y - 0.01f);
         if (!onTop) { half.y = Mathf.Max(0.01f, half.y - 0.05f); }
@@ -409,7 +380,6 @@ public class AssemblyRoomDecor : MonoBehaviour
 
     private void Wainscot(Transform root, Vector3 a, Vector3 b, Vector3 inward, float doorX)
     {
-        // Chapas de 1,2 m de altura ao longo da parede; deixa o vao da porta livre.
         Vector3 dir = (b - a);
         float len = dir.magnitude;
         dir /= len;
@@ -471,8 +441,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         return go.transform;
     }
 
-    // ---------- Materiais e texturas ----------
-
     private Material Lit(Color color, float smooth, float metal, Texture2D tex = null, Texture2D normal = null, Color? emission = null, Texture emitTex = null)
     {
         Material m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -507,7 +475,6 @@ public class AssemblyRoomDecor : MonoBehaviour
         matBtnOff = Lit(new Color(0.12f, 0.13f, 0.15f), 0.6f, 0f);
         matBtnRed = Lit(new Color(0.6f, 0.06f, 0.05f), 0.6f, 0f, null, null, new Color(1.3f, 0.1f, 0.08f));
 
-        // Faixa vermelha e branca em diagonal (pixelada).
         var stripe = new Texture2D(16, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
         for (int y = 0; y < 16; y++)
             for (int x = 0; x < 16; x++)

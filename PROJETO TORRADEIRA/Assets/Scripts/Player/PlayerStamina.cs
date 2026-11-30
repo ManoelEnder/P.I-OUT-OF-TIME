@@ -1,23 +1,19 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Folego do jogador: correr gasta, andar/parar recupera (parado recupera mais rapido).
-// Esgotou: so volta a correr depois de recuperar parte do folego, e ofega.
-// Barra discreta no HUD (pixel, preto e branco), escondida quando cheia.
 public class PlayerStamina : MonoBehaviour
 {
     [SerializeField] private float max = 100f;
-    [SerializeField] private float drainPerSecond = 16f;      // ~6 s de corrida
+    [SerializeField] private float drainPerSecond = 16f;
     [SerializeField] private float regenWalking = 9f;
     [SerializeField] private float regenStill = 18f;
-    [SerializeField] private float regenDelay = 0.8f;          // espera depois de parar de correr
+    [SerializeField] private float regenDelay = 0.8f;
     [SerializeField, Range(0f, 1f)] private float recoverToRun = 0.3f;
 
     public static PlayerStamina Instance { get; private set; }
     public float Normalized => current / max;
     public bool Exhausted { get; private set; }
 
-    // Lido pelo PlayerMovement: pode correr agora?
     public static bool CanSprint => Instance == null || (!Instance.Exhausted && Instance.current > 0f);
 
     private float current;
@@ -85,8 +81,6 @@ public class PlayerStamina : MonoBehaviour
         UpdateBar(dt);
     }
 
-    // ---------- Barra ----------
-
     public void BuildBar()
     {
         if (barRoot != null)
@@ -121,7 +115,6 @@ public class PlayerStamina : MonoBehaviour
         fr.offsetMin = new Vector2(2f, 2f);
         fr.offsetMax = new Vector2(-2f, -2f);
 
-        // Marcas a cada 10% (aparencia de aparelho).
         for (int i = 1; i < 10; i++)
         {
             Image tick = NewImage("Tick", inner.rectTransform, new Color(0.06f, 0.06f, 0.06f, 0.9f));
@@ -139,9 +132,8 @@ public class PlayerStamina : MonoBehaviour
         float n = Normalized;
         fill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.001f, n), 1f);
 
-        // Some quando cheia; esgotada pisca.
         float targetAlpha = n >= 0.999f && !Exhausted ? 0f : 1f;
-        // Nao fica por cima do album, do menu de pausa nem do visor da camera.
+
         if (OverlayOpen())
         {
             targetAlpha = 0f;
@@ -182,7 +174,6 @@ public class PlayerStamina : MonoBehaviour
         r.offsetMax = new Vector2(-inset, -inset);
     }
 
-    // Ofegar: tres respiracoes de ruido filtrado, cada vez mais fracas.
     private static AudioClip BuildPant()
     {
         const int rate = 44100;

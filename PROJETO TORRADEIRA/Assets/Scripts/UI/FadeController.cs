@@ -19,15 +19,13 @@ public class FadeController : MonoBehaviour
 
     void Start()
     {
-        
         if (painelPreto != null)
             painelPreto.SetActive(true);
 
         if (textoHistoria != null)
         {
-          
             textoCompleto = textoHistoria.text;
-           
+
             textoHistoria.text = "";
         }
 
@@ -36,23 +34,18 @@ public class FadeController : MonoBehaviour
 
     IEnumerator IniciarCena()
     {
-       
         yield return new WaitForSeconds(esperaAntesDoFade);
 
-        
         if (textoHistoria != null)
         {
             textoHistoria.gameObject.SetActive(true);
             yield return StartCoroutine(DigitarTexto());
         }
 
-        
         yield return new WaitForSeconds(tempoTexto);
 
-       
         EsconderPainel();
 
-      
         if (textoHistoria != null)
             textoHistoria.gameObject.SetActive(false);
     }

@@ -5,9 +5,6 @@ using UnityEngine.UI;
 
 public enum HideKind { Closet, UnderTable }
 
-// Esconderijo (armario ou embaixo da mesa). Clique para entrar/sair.
-// O Enemy perde o jogador se nao o viu entrando; se viu, vem conferir e pode abrir (chance pela dificuldade).
-// Os esconderijos sao criados sozinhos na cena Principal a partir dos moveis (nome + tamanho).
 public class HidingSpot : MonoBehaviour, IInteractable, IInteractionAnchor
 {
     public HideKind kind;
@@ -49,7 +46,6 @@ public class HidingSpot : MonoBehaviour, IInteractable, IInteractionAnchor
         return face;
     }
 
-    // O Enemy abriu: o jogador e pego.
     public void RevealedByEnemy()
     {
         if (PlayerHiding.Spot != this) return;
@@ -58,7 +54,6 @@ public class HidingSpot : MonoBehaviour, IInteractable, IInteractionAnchor
         if (d != null) d.TriggerDefeat();
     }
 
-    // ---------- Criacao automatica ----------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
@@ -104,8 +99,6 @@ public class HidingSpot : MonoBehaviour, IInteractable, IInteractionAnchor
     }
 }
 
-// Estado do jogador escondido: camera vai para dentro do esconderijo, movimento trava,
-// o som fica abafado, respiracao baixa, e a visao fica entre frestas.
 public class PlayerHiding : MonoBehaviour
 {
     public static bool IsHidden => current != null && current.hidden;
@@ -148,7 +141,6 @@ public class PlayerHiding : MonoBehaviour
         moving = true;
         enteredAt = Time.time;
 
-        // Se o Enemy esta te vendo (ou perseguindo perto) agora, ele viu voce entrar.
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
         TemporalEraserVision vision = enemy != null ? enemy.GetComponent<TemporalEraserVision>() : null;
         bool seen = false;
@@ -228,7 +220,6 @@ public class PlayerHiding : MonoBehaviour
         transform.SetPositionAndRotation(b, rb);
     }
 
-    // Frestas do armario (ripas) ou o tampo da mesa escurecendo em cima.
     private static GameObject BuildOverlay(HideKind kind)
     {
         GameObject go = new GameObject("HiddenView", typeof(RectTransform));
@@ -285,7 +276,6 @@ public class PlayerHiding : MonoBehaviour
         breath.Play();
     }
 
-    // Respiracao contida (ruido filtrado em ciclo lento), em loop.
     private static AudioClip BuildBreath()
     {
         const int rate = 44100;

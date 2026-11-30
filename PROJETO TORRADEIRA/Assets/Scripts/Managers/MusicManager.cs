@@ -34,7 +34,6 @@ public class MusicManager : MonoBehaviour
         audioSource.Play();
     }
 
-    // Canal de musica das opcoes (o volume geral fica no AudioListener).
     public void ApplyChannelVolume()
     {
         if (audioSource == null || fadeCoroutine != null) return;

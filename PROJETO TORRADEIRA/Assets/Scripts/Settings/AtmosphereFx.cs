@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Poeira no ar em volta do jogador (pontinhos que flutuam devagar e pegam a luz da lanterna),
-// so na qualidade Alta. Barato: um ParticleSystem pequeno que acompanha a camera.
 public class AtmosphereFx : MonoBehaviour
 {
     private ParticleSystem dust;

@@ -3,11 +3,6 @@ using UnityEngine.InputSystem;
 using TMPro;
 using System.Collections;
 
-// HUD de missoes discreto:
-// - o painel fixo some; as missoes ficam no album (aba MISSOES);
-// - TAB abre o album direto na pagina de missoes;
-// - quando uma missao avanca, aparece um aviso curto no canto, que some sozinho;
-// - dica "[TAB] MISSOES" pequena e meio apagada (some com o visor aberto).
 public class MissionUIController : MonoBehaviour
 {
     [Header("UI")]
@@ -34,7 +29,6 @@ public class MissionUIController : MonoBehaviour
         missions = FindFirstObjectByType<MissionSystem>();
         album = FindFirstObjectByType<AlbumController>();
 
-        // O texto continua sendo escrito no painel (a missao usa ele), so nao aparece.
         if (missionPanel != null)
         {
             CanvasGroup group = missionPanel.GetComponent<CanvasGroup>();
@@ -61,7 +55,6 @@ public class MissionUIController : MonoBehaviour
         if (hiddenByCamera || PauseMenu.IsPaused)
             return;
 
-        // TAB abre o album; a tecla de Missoes abre direto na pagina de missoes.
         if (GameInput.Pressed(GameInput.Missions) && album != null && !album.IsAlbumOpen)
             album.OpenMissions();
     }
@@ -77,8 +70,6 @@ public class MissionUIController : MonoBehaviour
         if (album != null && album.IsAlbumOpen)
             album.CloseAlbum();
     }
-
-    // ---------- Aviso de progresso ----------
 
     private void WatchProgress()
     {
@@ -185,8 +176,6 @@ public class MissionUIController : MonoBehaviour
         toastGroup.alpha = 0f;
         toastRoutine = null;
     }
-
-    // ---------- Visor ----------
 
     private void UpdateCameraVisibility()
     {

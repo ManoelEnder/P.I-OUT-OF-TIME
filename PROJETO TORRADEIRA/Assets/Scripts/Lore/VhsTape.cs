@@ -7,10 +7,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Fitas VHS colecionaveis com a historia do laboratorio (lore: "os viajantes apagados").
-// 6 fitas espalhadas pela cena Principal (posicoes fixas, sorteadas sempre igual a partir do NavMesh).
-// Ao pegar, a fita toca numa TV de tubo (texto digitado + chiado). As pegas ficam no save.
-// No album, a tecla V abre a lista de fitas para rever.
 public class VhsTape : MonoBehaviour, IInteractable
 {
     public struct Tape { public string title; public string[] lines; }
@@ -72,7 +68,6 @@ public class VhsTape : MonoBehaviour, IInteractable
         transform.localRotation = Quaternion.Euler(0f, spin, 0f);
     }
 
-    // ---------- Espalhar na cena ----------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
@@ -80,7 +75,6 @@ public class VhsTape : MonoBehaviour, IInteractable
         if (SceneManager.GetActiveScene().name == "Principal") Spawn();
     }
 
-    // Chamado pelo GameSave ao carregar.
     public static void Restore(IEnumerable<int> ids)
     {
         Collected.Clear();
@@ -96,7 +90,7 @@ public class VhsTape : MonoBehaviour, IInteractable
         NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
         if (tri.indices.Length == 0) return;
         Random.State saved = Random.state;
-        Random.InitState(1975);   // sempre os mesmos lugares (o save depende disso)
+        Random.InitState(1975);
         List<Vector3> used = new List<Vector3>();
         for (int i = 0, attempt = 0; i < Tapes.Length && attempt < 600; attempt++)
         {
@@ -128,7 +122,7 @@ public class VhsTape : MonoBehaviour, IInteractable
         label.transform.SetParent(root.transform, false);
         label.transform.localScale = new Vector3(0.12f, 0.027f, 0.05f);
         label.GetComponent<Renderer>().material.color = new Color(0.92f, 0.9f, 0.84f);
-        // Area de clique maior que a fita.
+
         BoxCollider hit = root.AddComponent<BoxCollider>();
         hit.size = new Vector3(0.4f, 0.3f, 0.4f);
         VhsTape tape = root.AddComponent<VhsTape>();
@@ -143,7 +137,6 @@ public class VhsTape : MonoBehaviour, IInteractable
     }
 }
 
-// TV de tubo que "toca" a fita: titulo, linhas digitadas, chiado e contador de fitas.
 public class VhsViewer : MonoBehaviour
 {
     public static bool IsOpen => instance != null;
@@ -165,7 +158,6 @@ public class VhsViewer : MonoBehaviour
         instance.StartCoroutine(instance.PlayTape(tapeIndex));
     }
 
-    // Lista das fitas ja encontradas (aberta pelo album com V).
     public static void OpenLibrary()
     {
         if (instance != null || VhsTape.CollectedCount == 0) return;

@@ -49,7 +49,6 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private void Update()
     {
-        // So anima enquanto a escala ainda nao chegou no alvo.
         if ((transform.localScale - targetScale).sqrMagnitude < 0.000001f)
             return;
 

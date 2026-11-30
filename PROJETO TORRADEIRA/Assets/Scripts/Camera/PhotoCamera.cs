@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -66,8 +65,6 @@ public class PhotoCamera : MonoBehaviour
 
     public bool IsCameraMode => cameraMode;
 
-    // 0 = sem zoom, 1 = zoom maximo (lido pela foto escondida, que so aparece no zoom).
-    // Medido a partir do FOV de quando o visor abre (zoomFOV): so o zoom do scroll conta.
     public float ZoomAmount => playerCam == null ? 0f : Mathf.Clamp01(Mathf.InverseLerp(zoomFOV, minZoomFOV, playerCam.fieldOfView));
     public bool HasCamera => hasCamera;
     public bool IsTransitioning => isTransitioning;
@@ -237,7 +234,6 @@ public class PhotoCamera : MonoBehaviour
 
     private void HandleZoom()
     {
-        // Scroll do mouse vem em "120 por clique"; o controle (setas) vem em -1..1 por quadro.
         float raw = GameInput.ZoomValue;
         float scroll = Mathf.Abs(raw) > 2f ? raw / 120f : raw * Time.deltaTime * 6f;
 
@@ -252,7 +248,6 @@ public class PhotoCamera : MonoBehaviour
                 maxZoomFOV
             );
 
-            // So faz som se a lente realmente mexeu (no limite fica quieta).
             if (!Mathf.Approximately(before, targetFOV))
                 PlayZoomSound(targetFOV < before);
         }
@@ -287,7 +282,6 @@ public class PhotoCamera : MonoBehaviour
         if (cameraHUDZoom != null)
             cameraHUDZoom.ApplyZoom(zoomAmount);
 
-        // A lente (diafragma) faz o papel das faixas pretas no zoom.
         if (cameraBlink != null)
             cameraBlink.SetZoom(zoomAmount);
         else if (blackBorders != null)
@@ -331,7 +325,6 @@ public class PhotoCamera : MonoBehaviour
         if (crosshair != null)
             crosshair.SetActive(false);
 
-        // As pecas so aparecem quando a lente terminar de abrir (ver PlayTransition).
         SyncPhotoCamera();
         StartTransition(true);
     }
@@ -344,12 +337,10 @@ public class PhotoCamera : MonoBehaviour
         StartTransition(false);
     }
 
-    // Som do visor ligando/desligando (tubo CRT da camera).
     private AudioSource visorAudio;
 
     private void PlayVisorSound(bool entering)
     {
-        // Gravacao real de camera: clique do botao + motor da lente.
         AudioClip clip = Resources.Load<AudioClip>(entering ? "Sfx/cam_on" : "Sfx/cam_off");
         if (clip == null) return;
         if (visorAudio == null)
@@ -363,7 +354,6 @@ public class PhotoCamera : MonoBehaviour
         StopZoomSound();
     }
 
-    // Zoom: motor da lente em loop enquanto o scroll mexe; mais agudo aproximando.
     private AudioSource zoomAudio;
     private float zoomSoundUntil;
 
@@ -554,7 +544,6 @@ public class PhotoCamera : MonoBehaviour
         AlbumController albumCheck = FindFirstObjectByType<AlbumController>();
         if (albumCheck != null && albumCheck.IsFull && cameraMode && !isTransitioning)
         {
-            // Sem texto no meio da tela: os quadradinhos do album piscam e o disparador da um clique seco.
             CameraHudFx.AlbumFull();
             yield break;
         }
@@ -622,7 +611,6 @@ public class PhotoCamera : MonoBehaviour
         canShoot = true;
     }
 
-    // Flash de perto, com o inimigo perto do centro do visor e sem parede no meio: nocaute.
     [Header("Flash contra o inimigo")]
     [SerializeField] private float stunRange = 7f;
     [SerializeField] private float stunSeconds = 4f;
@@ -743,7 +731,6 @@ public class PhotoCamera : MonoBehaviour
         if (!cameraMode)
             return;
 
-        // Fechamento proprio do superaquecimento (laminas travando, camera caindo).
         if (cameraBlink != null)
             cameraBlink.PrepareOverheat();
 
@@ -760,7 +747,6 @@ public class PhotoCamera : MonoBehaviour
 
     private void OnDisable()
     {
-        // Nunca deixa a tela sem camera se o componente for desligado com o visor aberto.
         if (playerCam != null)
             playerCam.enabled = true;
 
@@ -772,8 +758,6 @@ public class PhotoCamera : MonoBehaviour
         transitionCoroutine = null;
     }
 
-    // Com o visor aberto quem aparece na tela e a photoCam (por cima, sem os bracos e com o volume
-    // do visor). A camera do jogador desliga para a cena nao ser desenhada duas vezes por quadro.
     private void SetVisorCameras(bool visor)
     {
         if (photoCam == null || playerCam == null || photoCam == playerCam)

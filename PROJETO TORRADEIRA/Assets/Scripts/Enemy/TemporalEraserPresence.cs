@@ -1,10 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Tudo o que faz o TemporalEraser "existir" na cena, sem mexer na IA:
-// - velocidade da animacao de andar segue o NavMeshAgent (parado = congela no meio do passo);
-// - drone grave em loop + passos, mais fortes quando esta perseguindo;
-// - glitch "apagado do tempo": o modelo treme e some por instantes.
 [RequireComponent(typeof(NavMeshAgent))]
 public class TemporalEraserPresence : MonoBehaviour
 {
@@ -36,7 +32,6 @@ public class TemporalEraserPresence : MonoBehaviour
     private static readonly int SpeedId = Animator.StringToHash("Speed");
     private bool hasSpeedParameter;
 
-    // Mixagem: o inimigo estava alto demais. Tudo dele passa por este fator.
     private const float Loudness = 0.4f;
 
     private static AudioClip droneClip;
@@ -47,7 +42,6 @@ public class TemporalEraserPresence : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         controller = GetComponent<TemporalEraserController>();
 
-        // Aviso de proximidade (batida de coracao + bordas escuras).
         if (controller != null && FindFirstObjectByType<EnemyProximityWarning>() == null)
         {
             var warning = new GameObject("EnemyProximityWarning").AddComponent<EnemyProximityWarning>();
@@ -99,7 +93,6 @@ public class TemporalEraserPresence : MonoBehaviour
         {
             if (hasSpeedParameter)
             {
-                // Idle/Walk/Run misturados pela velocidade real: o passo acompanha o chao.
                 animator.speed = 1f;
                 animator.SetFloat(SpeedId, speed, 0.12f, Time.deltaTime);
             }
@@ -122,7 +115,7 @@ public class TemporalEraserPresence : MonoBehaviour
 
     private void UpdateSteps(float speed, bool chasing)
     {
-        if (stepSource == null || speed < 0.6f)   // parado/indeciso nao faz passo
+        if (stepSource == null || speed < 0.6f)
             return;
 
         stepDistance += speed * Time.deltaTime;
@@ -135,7 +128,6 @@ public class TemporalEraserPresence : MonoBehaviour
         stepSource.PlayOneShot(stepClip, (chasing ? 0.9f : 0.55f) * Loudness * 1.5f);
     }
 
-    // Som 3D que some com a distancia (antes dava para ouvir alto pelo mapa todo).
     private static void Make3D(AudioSource s)
     {
         s.spatialBlend = 1f;
@@ -154,7 +146,6 @@ public class TemporalEraserPresence : MonoBehaviour
         {
             model.localPosition = modelRest + Random.insideUnitSphere * jitter;
 
-            // Some e volta em quadros alternados; com flashes desligados so treme.
             if (FlashSettings.Enabled)
                 SetVisible(Random.value > 0.45f);
 
@@ -175,7 +166,6 @@ public class TemporalEraserPresence : MonoBehaviour
         }
     }
 
-    // Glitch forte (nocaute pelo flash).
     public void Shock(float seconds)
     {
         glitchEnd = Time.time + seconds;
@@ -207,7 +197,6 @@ public class TemporalEraserPresence : MonoBehaviour
         SetVisible(true);
     }
 
-    // Drone: duas senoides graves desafinadas (batimento) + ruido filtrado que "chia".
     private static AudioClip BuildDrone()
     {
         const int rate = 44100;
@@ -220,7 +209,7 @@ public class TemporalEraserPresence : MonoBehaviour
         for (int i = 0; i < length; i++)
         {
             float t = i / (float)rate;
-            // Frequencias inteiras de ciclos em 4 s para o loop nao estalar.
+
             float s = Mathf.Sin(2f * Mathf.PI * 55f * t) * 0.35f
                     + Mathf.Sin(2f * Mathf.PI * 55.5f * t) * 0.3f
                     + Mathf.Sin(2f * Mathf.PI * 110.25f * t) * 0.12f;
@@ -236,7 +225,6 @@ public class TemporalEraserPresence : MonoBehaviour
         return clip;
     }
 
-    // Passo: baque grave curto com um pouco de ruido.
     private static AudioClip BuildStep()
     {
         const int rate = 44100;

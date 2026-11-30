@@ -3,9 +3,6 @@ using UnityEngine;
 
 public enum PhotoCheck { Ok, OutOfFrame, TooFar, TooClose, WrongAngle, NeedZoom, NotCentered, Blocked }
 
-// Ponto de foto (o "PhotoSpot" do jogo), configuravel por dados: distancia min/max, cone de angulo,
-// zoom exigido e o quanto o alvo precisa estar centralizado. Evaluate() diz se a foto vale e, se nao,
-// o motivo (usado pela guia do visor e pelo aviso de foto recusada).
 public class PhotoLocation : MonoBehaviour
 {
     public static readonly List<PhotoLocation> All = new List<PhotoLocation>();
@@ -31,7 +28,6 @@ public class PhotoLocation : MonoBehaviour
     [SerializeField] private float bobHeight = 0.15f;
     [SerializeField] private float bobSpeed = 2f;
 
-    // Configurado em codigo (PhotoSpots): exige zoom do visor e ignora vidro/o proprio objeto na visao.
     [SerializeField, HideInInspector] private bool requireZoom;
     [SerializeField, HideInInspector] private Transform losOwner;
 
@@ -111,7 +107,6 @@ public class PhotoLocation : MonoBehaviour
         bobHeight = 0.08f;
         if (newMarker != null)
         {
-            // O marcador antigo da cena da lugar ao brilho.
             if (marker != null && marker != newMarker)
                 marker.SetActive(false);
             marker = newMarker;

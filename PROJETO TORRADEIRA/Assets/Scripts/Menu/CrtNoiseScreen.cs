@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Estatica de TV em baixa resolucao para as telas do menu. Atualiza poucas vezes por segundo.
 [RequireComponent(typeof(Renderer))]
 public class CrtNoiseScreen : MonoBehaviour
 {
@@ -54,7 +53,6 @@ public class CrtNoiseScreen : MonoBehaviour
 
         for (int y = 0; y < height; y++)
         {
-            // Faixa mais clara que desce pela tela, como em uma TV sem sinal.
             float bar = Mathf.Abs(y - rollingBar) < 4 ? 1.25f : 1f;
             float scanline = y % 2 == 0 ? 1f : 0.7f;
 

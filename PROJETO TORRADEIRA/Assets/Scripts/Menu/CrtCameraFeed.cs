@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Imagem de "camera de seguranca" em baixa resolucao numa tela do menu.
-// A camera fica desligada e renderiza manualmente poucas vezes por segundo para pesar pouco.
 [RequireComponent(typeof(Renderer))]
 public class CrtCameraFeed : MonoBehaviour
 {
@@ -48,7 +46,6 @@ public class CrtCameraFeed : MonoBehaviour
         feedCamera.Render();
     }
 
-    // Tira uma "foto": renderiza agora e congela a imagem por holdSeconds.
     public void Snapshot(float holdSeconds)
     {
         if (!enabled || feedCamera == null)

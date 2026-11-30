@@ -77,7 +77,6 @@ public class CameraOverheat : MonoBehaviour
 
     public bool IsCameraLost => cameraLost;
 
-    // Camera caida no mapa (o radar mostra em azul).
     public Transform LostCamera => lostCameraInstance != null ? lostCameraInstance.transform : null;
 
     private void Awake()
@@ -210,7 +209,6 @@ public class CameraOverheat : MonoBehaviour
         {
             heatAudio.volume = 0f;
 
-            // Estouro da ruptura (som do projeto) por cima do estalo sintetizado.
             AudioClip rupture = Resources.Load<AudioClip>("Sfx/overheat_crack");
             if (rupture != null)
                 heatAudio.PlayOneShot(rupture, 0.7f);
@@ -218,13 +216,11 @@ public class CameraOverheat : MonoBehaviour
                 heatAudio.PlayOneShot(ruptureClip, volumeRuptura);
         }
 
-        // Em vez do aviso escrito, o cientista fala pelo radio (cada vez mais bravo).
         ScientistRadio.CameraLost();
 
         ResetGlitch();
     }
 
-    // O ponto de teleporte marca o chao; sem isso a camera nascia com o centro no piso (meio enterrada).
     private static void RestOnFloor(GameObject instance)
     {
         Collider body = instance.GetComponentInChildren<Collider>();
@@ -256,7 +252,6 @@ public class CameraOverheat : MonoBehaviour
         instance.transform.position += Vector3.up * (floor - bounds.min.y);
     }
 
-    // A camera perdida nunca cai dentro da sala de montagem (pedestal, garra e moveis la dentro).
     private bool Usable(Transform point)
     {
         if (point == null) return false;
@@ -278,7 +273,7 @@ public class CameraOverheat : MonoBehaviour
         bool found = false;
         foreach (Transform point in teleportPoints)
             if (point != null && Usable(point)) { found = true; break; }
-        // So pontos dentro da sala: usa mesmo assim (melhor do que nao reaparecer).
+
         anyOutsideRoom = found;
 
         int validCount = 0;
@@ -367,7 +362,6 @@ public class CameraOverheat : MonoBehaviour
         heatAudio.pitch = Mathf.Lerp(pitchZumbidoFrio, pitchZumbidoQuente, Mathf.SmoothStep(0f, 1f, heat));
     }
 
-    // Zumbido grave e morno de transformador: loop de 1 s com frequencias inteiras (sem estalo na emenda).
     private static AudioClip CreateChargeLoop()
     {
         int rate = UnityEngine.AudioSettings.outputSampleRate > 0 ? UnityEngine.AudioSettings.outputSampleRate : 44100;
@@ -389,7 +383,6 @@ public class CameraOverheat : MonoBehaviour
         return clip;
     }
 
-    // Estalo eletrico curto para a ruptura.
     private static AudioClip CreateRuptureClip()
     {
         int rate = UnityEngine.AudioSettings.outputSampleRate > 0 ? UnityEngine.AudioSettings.outputSampleRate : 44100;
@@ -426,7 +419,6 @@ public class CameraOverheat : MonoBehaviour
             radioMessageUI.ShowMessage(message, null);
     }
 
-    // Alarme de superaquecimento: bipes quando passa do aviso e de novo perto do limite.
     private int heatAlarmLevel;
     private AudioSource alarmAudio;
 
@@ -449,7 +441,7 @@ public class CameraOverheat : MonoBehaviour
                 alarmAudio.PlayOneShot(beep, level == 2 ? 0.6f : 0.45f);
             }
         }
-        // Volta a armar quando esfria (com folga, para nao repetir sem parar).
+
         if (level < heatAlarmLevel && heat < warningThreshold - 0.1f) heatAlarmLevel = 0;
         else heatAlarmLevel = Mathf.Max(heatAlarmLevel, level);
     }
@@ -461,7 +453,6 @@ public class CameraOverheat : MonoBehaviour
 
         if (heatWarning != null)
         {
-            // Aviso fora do centro da tela, piscando devagar (sem estrobo).
             bool warn = heat >= warningThreshold && !cameraLost;
             bool visible = warn && Mathf.Repeat(Time.unscaledTime * 0.8f, 1f) < 0.75f;
 
@@ -472,13 +463,11 @@ public class CameraOverheat : MonoBehaviour
         if (heatBar == null)
             return;
 
-        // A barra so precisa ser redesenhada quando o valor muda visivelmente.
         if (Mathf.Abs(heat - displayedHeat) < 0.002f)
             return;
 
         displayedHeat = heat;
 
-        // Barra em segmentos inteiros, como um medidor analogico.
         int segments = Mathf.Max(1, segmentosBarra);
         heatBar.fillAmount = Mathf.Ceil(heat * segments - 0.001f) / segments;
 
@@ -489,15 +478,12 @@ public class CameraOverheat : MonoBehaviour
         );
     }
 
-    // Efeito calmo: as bordas esquentam em vermelho e "respiram" devagar, a imagem ondula
-    // de leve como ar quente e as cores se separam pouco. Nada pisca nem treme rapido.
     private void UpdateGlitch()
     {
         float heat = HeatPercent;
         float strength = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, heat));
         bool visible = photoCamera != null && photoCamera.IsCameraMode && !cameraLost;
 
-        // Respiracao lenta, mais marcada perto do limite.
         float breathe = 0.5f + 0.5f * Mathf.Sin(Time.time * calorRespiracao * Mathf.PI * 2f);
         float hot = Mathf.InverseLerp(0.6f, 1f, heat);
 
@@ -533,7 +519,6 @@ public class CameraOverheat : MonoBehaviour
         heatGlowRaw.color = color;
     }
 
-    // Brilho vermelho nas bordas da tela, desenhado embaixo do HUD.
     private void CreateHeatGlow()
     {
         if (heatBar == null || heatBar.canvas == null)

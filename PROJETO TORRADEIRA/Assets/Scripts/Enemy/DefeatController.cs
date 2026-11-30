@@ -6,8 +6,6 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Derrota: jumpscare (o Apagador avanca no rosto com grito alto e estatica) e depois a tela
-// "GRAVACAO INTERROMPIDA". Tentar de novo recarrega a fase inteira (estado limpo).
 public class DefeatController : MonoBehaviour
 {
     [Header("UI")]
@@ -32,7 +30,6 @@ public class DefeatController : MonoBehaviour
     private bool isDefeated;
     private DefeatScreenView view;
 
-    // Outros scripts (movimento, camera) param enquanto a derrota acontece.
     public static bool IsDefeated { get; private set; }
 
     private void Start()
@@ -65,7 +62,7 @@ public class DefeatController : MonoBehaviour
 
         isDefeated = true;
         IsDefeated = true;
-        ScientistRadio.StopAll(); // nao deixa fala da vida anterior por cima
+        ScientistRadio.StopAll();
         PlayerHiding.ForceExit();
         StartCoroutine(Jumpscare());
     }
@@ -75,15 +72,14 @@ public class DefeatController : MonoBehaviour
         Camera cam = Camera.main;
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
 
-        // Fecha o visor e esconde o HUD na hora.
         PhotoCamera photo = FindFirstObjectByType<PhotoCamera>();
         if (photo != null)
             photo.TryExitCameraMode();
 
-        yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * (GameSettings.MildJumpscare ? 0.12f : 0.35f)); // grito estava alto demais
+        yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * (GameSettings.MildJumpscare ? 0.12f : 0.35f));
 
         ShowDefeatPanel();
-        // O preto do circulo some por cima da tela de derrota (que tambem e escura): sem piscar o jogo.
+
         yield return JumpscareSequence.FadeOutOverlay();
     }
 
@@ -100,8 +96,6 @@ public class DefeatController : MonoBehaviour
         Cursor.visible = true;
     }
 
-    // O painel nunca herda a inclinacao do susto: canvas em overlay, sem rotacao/escala nos pais,
-    // e a camera do jogador volta sem "rolagem" (o jumpscare gira a camera para encarar o inimigo).
     private void StraightenPanel()
     {
         Camera cam = Camera.main;
@@ -125,7 +119,6 @@ public class DefeatController : MonoBehaviour
         root.transform.rotation = Quaternion.identity;
     }
 
-    // Recarrega a fase: inimigo, pecas, bateria e missoes voltam ao comeco sem estado preso.
     public void Retry()
     {
         Time.timeScale = 1f;
@@ -133,8 +126,6 @@ public class DefeatController : MonoBehaviour
         IsDefeated = false;
         onRetry?.Invoke();
 
-        // Progresso fica salvo: o jogador so renasce (atordoado, longe do inimigo).
-        // Se nao achar lugar seguro (ex.: sem NavMesh), recarrega a fase como antes.
         if (PlayerRespawn.TryRespawn())
         {
             if (defeatPanel != null) defeatPanel.SetActive(false);
@@ -162,7 +153,6 @@ public class DefeatController : MonoBehaviour
     }
 }
 
-// Tela de derrota montada em cima do DefeatPanel da cena (reaproveita os botoes RetryButton e MenuButton).
 public class DefeatScreenView : MonoBehaviour
 {
     private static readonly Color Ink = Color.white;
@@ -193,7 +183,6 @@ public class DefeatScreenView : MonoBehaviour
         Button retry = FindButton("RetryButton");
         Button menu = FindButton("MenuButton");
 
-        // Esconde o layout antigo (menos os botoes, que mudam de lugar).
         foreach (Transform child in root)
             child.gameObject.SetActive(false);
 
@@ -207,7 +196,6 @@ public class DefeatScreenView : MonoBehaviour
         if (group == null)
             group = gameObject.AddComponent<CanvasGroup>();
 
-        // Estatica de fita ao fundo.
         noiseTex = new Texture2D(160, 90, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         noise = NewRaw(root, "Static");
         noise.texture = noiseTex;
@@ -219,7 +207,6 @@ public class DefeatScreenView : MonoBehaviour
         content.anchorMin = content.anchorMax = new Vector2(0.5f, 0.5f);
         content.sizeDelta = new Vector2(900f, 520f);
 
-        // REC parado e titulo.
         TextMeshProUGUI rec = NewText(content, "Rec", font, "REC  00:00:00  //  FITA 01", 20f, Accent, new Vector2(12f, 200f));
         rec.alignment = TextAlignmentOptions.Center;
         Image dot = NewImage(content, "RecDot", Accent);
@@ -268,7 +255,6 @@ public class DefeatScreenView : MonoBehaviour
         rect.localScale = Vector3.one;
         button.gameObject.SetActive(true);
 
-        // Fundo invisivel (so area de clique), texto proprio e barra vermelha no hover.
         Image image = button.GetComponent<Image>();
         if (image != null)
         {
@@ -293,7 +279,7 @@ public class DefeatScreenView : MonoBehaviour
 
         button.transition = Selectable.Transition.None;
         button.onClick.RemoveAllListeners();
-        // O botao da cena ja chama Retry/GoToMenu pelo evento salvo; so os criados aqui precisam do listener.
+
         if (button.onClick.GetPersistentEventCount() == 0)
             button.onClick.AddListener(action);
     }
@@ -318,7 +304,6 @@ public class DefeatScreenView : MonoBehaviour
         if (content != null)
             content.anchoredPosition = new Vector2(0f, Mathf.Lerp(-24f, 0f, 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 0.6f), 3f)));
 
-        // Titulo treme de leve, como fita gasta.
         if (title != null)
             title.rectTransform.anchoredPosition = new Vector2(Random.value < 0.06f ? Random.Range(-6f, 6f) : 0f, 120f);
 

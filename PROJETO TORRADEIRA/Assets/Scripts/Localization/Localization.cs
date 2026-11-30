@@ -4,9 +4,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-// Sistema de idiomas. O texto original do jogo e o portugues (Brasil); cada frase em
-// Translations.cs tem a versao em ingles e espanhol. A troca vale na hora (TextAutoLocalizer
-// re-traduz tudo que esta na tela) e fica salva em PlayerPrefs.
 public enum Language { PortugueseBrazil = 0, English = 1, Spanish = 2 }
 
 public static class Localization
@@ -14,7 +11,6 @@ public static class Localization
     private const string Key = "Language";
     public static event Action Changed;
 
-    // Nome de cada idioma na propria lingua (como aparece nas configuracoes).
     public static string NativeName(Language l) => l switch
     {
         Language.English => "English",
@@ -44,7 +40,6 @@ public static class Localization
         _ => Language.PortugueseBrazil,
     };
 
-    // ---------- Traducao ----------
     private static Dictionary<string, string[]> table;
     private static Regex phrases;
 
@@ -58,8 +53,7 @@ public static class Localization
             string up = e[0].ToUpperInvariant();
             if (up != e[0]) Add(up, e[1].ToUpperInvariant(), e[2].ToUpperInvariant());
         }
-        // Frases dentro de textos maiores (ex.: "[ LIGADO ]", "DICA:  " + dica, "Coletar peças [2/5]").
-        // Fronteira = nao ter letra/numero colado (o "_" de "PAUSADO_" nao atrapalha).
+
         string alt = string.Join("|", table.Keys.Where(k => k.Length >= 3 && System.Array.IndexOf(Translations.ExactOnly, k) < 0)
             .OrderByDescending(k => k.Length).Select(Regex.Escape));
         phrases = new Regex(@"(?<![\p{L}\p{N}])(?:" + alt + @")(?![\p{L}\p{N}])", RegexOptions.CultureInvariant);
@@ -71,8 +65,6 @@ public static class Localization
         table[pt] = new[] { pt, en, es };
     }
 
-    // Traduz um texto em portugues para o idioma atual (frase inteira ou pedacos conhecidos).
-    // Pseudo-localizacao (ferramenta de auditoria): texto que passa pela traducao ganha [!! !!].
     public static bool PseudoMode
     {
         get => PlayerPrefs.GetInt("Loc_Pseudo", 0) == 1;

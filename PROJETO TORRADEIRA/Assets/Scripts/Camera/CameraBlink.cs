@@ -2,12 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 
-// Transicao do visor, em pixel art:
-// ABRIR: a camera (vista por tras, nas maos) sobe da parte de baixo ate o rosto e o visor
-//        preto cobre a tela; entao o diafragma abre e fica nos cantos como borda da lente.
-// FECHAR: o diafragma fecha devagar ate as laminas se encontrarem no centro (preto);
-//         depois a camera desce e o mundo volta (PlayReveal).
-// O zoom fecha um pouco as laminas (no lugar das faixas pretas).
 public class CameraBlink : MonoBehaviour
 {
     [Header("Bordas (legado, ficam escondidas)")]
@@ -45,7 +39,6 @@ public class CameraBlink : MonoBehaviour
     private static readonly int AspectId = Shader.PropertyToID("_Aspect");
     private static readonly int BladesId = Shader.PropertyToID("_Blades");
 
-    // Desenho da camera (pixels) e o retangulo do visor dentro dele.
     private const int CamW = 96, CamH = 64;
     private static readonly RectInt Eyepiece = new RectInt(40, 30, 16, 12);
 
@@ -56,7 +49,6 @@ public class CameraBlink : MonoBehaviour
 
     private bool lensResting;
 
-    // Fechamento por superaquecimento: laminas travando, vermelho, camera caindo das maos.
     private bool overheatClose;
 
     public void PrepareOverheat()
@@ -94,8 +86,6 @@ public class CameraBlink : MonoBehaviour
         return animationCoroutine;
     }
 
-    // ---------- Abrir ----------
-
     private IEnumerator AnimateOpen()
     {
         SetScreenFade(0f);
@@ -103,10 +93,8 @@ public class CameraBlink : MonoBehaviour
         SetHUDAlpha(0f);
         SetHUDScale(1.04f);
 
-        // 1) Camera sobe ate o rosto: o visor preto cobre a tela.
         yield return RaiseCamera(true, raiseTime);
 
-        // 2) Diafragma abre a partir do preto.
         SetIrisActive(true);
         SetHeldVisible(false);
 
@@ -135,11 +123,8 @@ public class CameraBlink : MonoBehaviour
         animationCoroutine = null;
     }
 
-    // ---------- Fechar ----------
-
     private IEnumerator AnimateClose()
     {
-        // Superaquecimento tem animacao propria (vidro rachando), sem o diafragma.
         if (overheatClose)
         {
             yield return OverheatBreak();
@@ -159,13 +144,12 @@ public class CameraBlink : MonoBehaviour
         for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
         {
             float t = Mathf.Clamp01(time / duration);
-            // Comeca devagar, acelera e desacelera quando as laminas se encontram.
+
             float k = EaseInOutCubic(t);
             float rotation = Mathf.Lerp(fromRotation, -bladeTurn, k);
 
             if (overheat)
             {
-                // Mecanismo travando: fecha aos trancos (6 batidas) tremendo, piscando vermelho.
                 k = Mathf.Floor(t * 6f + 0.5f) / 6f;
                 rotation += Mathf.Sin(time * 70f) * 0.06f;
                 if (iris != null)
@@ -180,7 +164,6 @@ public class CameraBlink : MonoBehaviour
             yield return null;
         }
 
-        // Laminas encostadas: segura o preto um instante.
         SetIris(ClosedRadius(), -bladeTurn);
         SetHUDAlpha(0f);
         SetHUDScale(1f);
@@ -189,13 +172,11 @@ public class CameraBlink : MonoBehaviour
         if (iris != null)
             iris.color = Color.white;
 
-        // Fica preto: quem chamou troca a camera e depois usa PlayReveal (camera desce).
         SetScreenFade(1f);
         SetIrisActive(false);
         animationCoroutine = null;
     }
 
-    // Depois de fechar: a camera desce do rosto e o mundo aparece.
     private IEnumerator AnimateReveal()
     {
         SetIrisActive(false);
@@ -211,7 +192,6 @@ public class CameraBlink : MonoBehaviour
         }
         else
         {
-            // Sem a arte da camera: fade simples.
             float duration = Mathf.Max(0.001f, fadeInDuration);
             for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
             {
@@ -239,8 +219,6 @@ public class CameraBlink : MonoBehaviour
         SetScreenFade(0f);
     }
 
-    // ---------- Zoom ----------
-
     public void SetZoom(float value)
     {
         zoom = Mathf.Clamp01(value);
@@ -262,15 +240,11 @@ public class CameraBlink : MonoBehaviour
         return FullyOpenRadius() * Mathf.Lerp(restAperture, zoomAperture, zoom);
     }
 
-    // Um pouco abaixo de zero: as laminas se sobrepoem e nao sobra buraco no centro.
     private static float ClosedRadius()
     {
         return -0.03f;
     }
 
-    // ---------- Camera nas maos (pixel art) ----------
-
-    // up = true: de baixo ate cobrir a tela com o visor. up = false: o contrario.
     private IEnumerator RaiseCamera(bool up, float duration)
     {
         if (!EnsureHeld())
@@ -280,12 +254,10 @@ public class CameraBlink : MonoBehaviour
         Vector2 size = host != null ? host.rect.size : new Vector2(1920f, 1080f);
         RectTransform rect = held.rectTransform;
 
-        // Tamanho "na mao": 60% da largura da tela.
         float baseWidth = size.x * 0.6f;
         rect.sizeDelta = new Vector2(baseWidth, baseWidth * CamH / CamW);
-        float unit = baseWidth / CamW; // unidades por pixel do desenho
+        float unit = baseWidth / CamW;
 
-        // Visor (em unidades, relativo ao centro do desenho).
         Vector2 eyeCenter = new Vector2((Eyepiece.x + Eyepiece.width * 0.5f - CamW * 0.5f) * unit, (Eyepiece.y + Eyepiece.height * 0.5f - CamH * 0.5f) * unit);
         Vector2 eyeSize = new Vector2(Eyepiece.width, Eyepiece.height) * unit;
         float coverScale = Mathf.Max(size.x / eyeSize.x, size.y / eyeSize.y) * 1.08f;
@@ -301,16 +273,14 @@ public class CameraBlink : MonoBehaviour
             float t = Mathf.Clamp01(time / duration);
             float s = up ? t : 1f - t;
 
-            // 0..0.55: sobe ate as maos; 0.55..1: encosta no rosto (cresce ate o visor cobrir tudo).
             float lift = EaseOutCubic(Mathf.Clamp01(s / 0.55f));
             float close = EaseInCubic(Mathf.Clamp01((s - 0.55f) / 0.45f));
             float scale = Mathf.Lerp(1f, coverScale, close);
 
             Vector2 pos = Vector2.Lerp(below, inHands, lift);
-            // Ao crescer, o visor vai para o centro da tela.
+
             pos = Vector2.Lerp(pos, -eyeCenter * scale, close);
 
-            // Balanco leve enquanto sobe.
             float wobble = Mathf.Sin(s * Mathf.PI) * 3f;
             rect.anchoredPosition = pos;
             rect.localScale = Vector3.one * scale;
@@ -325,14 +295,8 @@ public class CameraBlink : MonoBehaviour
             SetHeldVisible(false);
     }
 
-    // Superaquecimento: a camera sai do rosto e escorrega das maos, girando para fora da tela.
-    // ---------- Superaquecimento: quebra, queima a mao e cai ----------
-    // 1) No visor: o vidro RACHA com um estalo, a imagem treme e "cozinha" (laranja -> escuro).
-    // 2) Nas maos: a camera esta quente demais -> as maos tremem, ela fica em brasa,
-    //    solta fumaca e faiscas, e a borda da tela esquenta.
-    // 3) O jogador LARGA: ela cai com peso, girando, e se ouve ela batendo no chao.
     private AudioSource sfx;
-    private static Texture2D crackTex, edgeTex, dotTex;
+    private static Texture2D crackTex, edgeTex;
 
     private void PlaySfx(string path, float volume)
     {
@@ -370,14 +334,13 @@ public class CameraBlink : MonoBehaviour
             float k = t / duration;
             if (t >= next)
             {
-                // Tranco forte no impacto que vai diminuindo (em degraus de pixel).
                 next = t + 0.03f;
                 float s = (1f - k) * 18f * calm;
                 Vector2 j = new Vector2(Mathf.Round(Random.Range(-s, s) / 3f) * 3f, Mathf.Round(Random.Range(-s, s) / 3f) * 3f);
                 crack.rectTransform.anchoredPosition = j;
                 warm.rectTransform.anchoredPosition = j;
             }
-            // Imagem cozinhando: esquenta em laranja e vai escurecendo.
+
             warm.color = new Color(Mathf.Lerp(1f, 0.3f, k), Mathf.Lerp(0.5f, 0.06f, k), Mathf.Lerp(0.2f, 0.02f, k), Mathf.Lerp(0.2f, 0.97f, k * k));
             SetHUDAlpha(1f - k * 2f);
             yield return null;
@@ -389,18 +352,6 @@ public class CameraBlink : MonoBehaviour
         Destroy(warm.gameObject);
     }
 
-    private class Particle
-    {
-        public RectTransform rect;
-        public RawImage img;
-        public Vector2 vel;
-        public float life, age;
-        public bool spark;
-    }
-
-    // Mais "camera na mao" do que desenho animado: sem giro, sem pulinho, sem faiscas.
-    // A mao da um solavanco de dor, segura um instante tremendo de leve e solta;
-    // a camera escorrega para baixo com peso, inclinando pouco, borrada pela velocidade.
     private IEnumerator DropCamera()
     {
         yield return RaiseCamera(false, 0.16f);
@@ -416,7 +367,6 @@ public class CameraBlink : MonoBehaviour
         if (heat != null) heat.rectTransform.SetSiblingIndex(held.rectTransform.GetSiblingIndex());
         PlaySfx("Sfx/overheat_sizzle", 0.7f);
 
-        // 1) Solavanco de dor (mao recua para baixo e volta) e tremor pequeno segurando.
         const float hold = 0.45f;
         float next = 0f;
         Vector2 jitter = Vector2.zero;
@@ -437,7 +387,6 @@ public class CameraBlink : MonoBehaviour
             yield return null;
         }
 
-        // 2) Solta: escorrega para baixo com peso, inclinando um pouco para o lado.
         float side = Random.value < 0.5f ? -1f : 1f;
         Vector2 pos = rect.anchoredPosition;
         Vector2 vel = new Vector2(side * height * 0.06f, -height * 0.25f);
@@ -451,7 +400,7 @@ public class CameraBlink : MonoBehaviour
             pos += vel * dt;
             rect.anchoredPosition = pos;
             rect.localRotation = Quaternion.Euler(0f, 0f, side * Mathf.Lerp(0f, 14f, Mathf.Clamp01(fall / 0.3f)));
-            // Borrado de movimento: estica um pouco na vertical conforme ganha velocidade.
+
             float stretch = Mathf.Clamp(-vel.y / height * 0.12f, 0f, 0.25f);
             rect.localScale = new Vector3(1f - stretch * 0.3f, 1f + stretch, 1f);
             if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f);
@@ -462,7 +411,6 @@ public class CameraBlink : MonoBehaviour
         rect.localRotation = Quaternion.identity;
         rect.localScale = Vector3.one;
 
-        // 3) Bate no chao (fora da tela) e o calor da mao some devagar.
         bool hit = false;
         for (float t = 0f; t < 1.2f; t += Time.unscaledDeltaTime)
         {
@@ -471,64 +419,6 @@ public class CameraBlink : MonoBehaviour
             yield return null;
         }
         if (heat != null) Destroy(heat.gameObject);
-    }
-
-    private Particle Spawn(RectTransform host, RectTransform cam, bool spark)
-    {
-        GameObject go = new GameObject(spark ? "Faisca" : "Fumaca", typeof(RectTransform), typeof(RawImage));
-        go.layer = cam.gameObject.layer;
-        go.transform.SetParent(host != null ? host : cam.parent, false);
-        RawImage img = go.GetComponent<RawImage>();
-        img.texture = DotTexture();
-        img.raycastTarget = false;
-        RectTransform r = img.rectTransform;
-        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
-        float w = cam.sizeDelta.x * cam.localScale.x;
-        // Sai da parte de cima da camera (onde ficam os circuitos).
-        r.anchoredPosition = cam.anchoredPosition + new Vector2(Random.Range(-w * 0.35f, w * 0.35f), cam.sizeDelta.y * 0.25f);
-        Particle p = new Particle { rect = r, img = img, spark = spark, age = 0f };
-        if (spark)
-        {
-            float size = Mathf.Round(Random.Range(4f, 8f));
-            r.sizeDelta = new Vector2(size, size);
-            img.color = new Color(1f, Random.Range(0.55f, 0.85f), 0.2f, 1f);
-            p.vel = new Vector2(Random.Range(-320f, 320f), Random.Range(180f, 420f));
-            p.life = Random.Range(0.25f, 0.5f);
-        }
-        else
-        {
-            float size = Mathf.Round(Random.Range(14f, 26f));
-            r.sizeDelta = new Vector2(size, size);
-            float g = Random.Range(0.25f, 0.45f);
-            img.color = new Color(g, g, g, 0.55f);
-            p.vel = new Vector2(Random.Range(-35f, 35f), Random.Range(110f, 190f));
-            p.life = Random.Range(0.7f, 1.1f);
-        }
-        r.SetAsLastSibling();
-        return p;
-    }
-
-    private static void StepFx(System.Collections.Generic.List<Particle> fx, float dt, float height)
-    {
-        for (int i = fx.Count - 1; i >= 0; i--)
-        {
-            Particle p = fx[i];
-            p.age += dt;
-            if (p.rect == null || p.age >= p.life)
-            {
-                if (p.rect != null) Destroy(p.rect.gameObject);
-                fx.RemoveAt(i);
-                continue;
-            }
-            float k = p.age / p.life;
-            if (p.spark) p.vel.y -= height * 1.6f * dt;     // faisca cai
-            else p.vel *= 1f - dt * 0.8f;                   // fumaca desacelera
-            p.rect.anchoredPosition += p.vel * dt;
-            Color c = p.img.color;
-            c.a = p.spark ? 1f - k : 0.55f * (1f - k);
-            p.img.color = c;
-            if (!p.spark) p.rect.sizeDelta += Vector2.one * 30f * dt; // fumaca abre
-        }
     }
 
     private RawImage Overlay(RectTransform host, string name, Texture tex, Color color)
@@ -548,7 +438,6 @@ public class CameraBlink : MonoBehaviour
         return img;
     }
 
-    // Rachaduras do vidro do visor: linhas tortas saindo de um ponto de impacto (pixel art).
     private static Texture2D CrackTexture()
     {
         if (crackTex != null) return crackTex;
@@ -583,7 +472,6 @@ public class CameraBlink : MonoBehaviour
             }
         }
 
-        // Ponto de impacto: miolo estilhacado.
         for (int i = 0; i < 40; i++)
             Plot(cx + r.Next(-4, 5), cy + r.Next(-3, 4), 220);
         int arms = 9;
@@ -592,7 +480,7 @@ public class CameraBlink : MonoBehaviour
             float ang = i * Mathf.PI * 2f / arms + (float)(r.NextDouble() - 0.5) * 0.5f;
             Crack(cx, cy, ang, r.Next(50, 130), 0);
         }
-        // Aneis quebrados em volta do impacto.
+
         for (int ring = 0; ring < 2; ring++)
         {
             float rad = 14f + ring * 16f;
@@ -610,7 +498,6 @@ public class CameraBlink : MonoBehaviour
         return crackTex;
     }
 
-    // Borda da tela esquentando (calor na mao).
     private static Texture2D EdgeTexture()
     {
         if (edgeTex != null) return edgeTex;
@@ -620,21 +507,12 @@ public class CameraBlink : MonoBehaviour
             for (int x = 0; x < s; x++)
             {
                 float u = Mathf.Abs(x / (s - 1f) - 0.5f) * 2f, v = Mathf.Abs(y / (s - 1f) - 0.5f) * 2f;
-                // Mais forte embaixo (onde estao as maos).
+
                 float d = Mathf.Max(Mathf.Pow(u, 6f), Mathf.Pow(v, 5f)) + (y < s / 3 ? (1f - y / (s / 3f)) * 0.6f : 0f);
                 edgeTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(d)));
             }
         edgeTex.Apply(false, true);
         return edgeTex;
-    }
-
-    private static Texture2D DotTexture()
-    {
-        if (dotTex != null) return dotTex;
-        dotTex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-        dotTex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
-        dotTex.Apply();
-        return dotTex;
     }
 
     private bool EnsureHeld()
@@ -675,7 +553,6 @@ public class CameraBlink : MonoBehaviour
             held.rectTransform.SetAsLastSibling();
     }
 
-    // Camera de 1975 vista por tras (lado do fotografo), segurada pelas duas maos.
     private static Sprite BuildCameraSprite()
     {
         var tex = new Texture2D(CamW, CamH, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "CameraInHands" };
@@ -697,19 +574,16 @@ public class CameraBlink : MonoBehaviour
         for (int i = 0; i < px.Length; i++)
             px[i] = clear;
 
-        // Corpo com couro texturizado.
         Fill(px, 6, 8, 89, 46, outline);
         for (int y = 9; y < 46; y++)
             for (int x = 7; x < 89; x++)
                 Put(px, x, y, ((x * 3 + y * 5) % 7 == 0) ? leatherDot : leather);
 
-        // Tampa superior cromada com brilho.
         Fill(px, 10, 46, 85, 55, outline);
         Fill(px, 11, 47, 84, 54, chrome);
         Fill(px, 11, 53, 84, 53, chromeLight);
         Fill(px, 11, 47, 84, 47, chromeDark);
 
-        // Botao de rebobinar (esq.), disparador e alavanca (dir.).
         Fill(px, 16, 55, 26, 59, outline);
         Fill(px, 17, 56, 25, 58, chromeDark);
         Fill(px, 18, 58, 24, 58, chromeLight);
@@ -717,25 +591,21 @@ public class CameraBlink : MonoBehaviour
         Fill(px, 69, 56, 73, 57, chromeLight);
         Fill(px, 77, 55, 86, 56, chromeDark);
 
-        // Visor: ocular de borracha com vidro preto.
         Fill(px, Eyepiece.x - 3, Eyepiece.y - 3, Eyepiece.x + Eyepiece.width + 2, Eyepiece.y + Eyepiece.height + 2, outline);
         Fill(px, Eyepiece.x - 2, Eyepiece.y - 2, Eyepiece.x + Eyepiece.width + 1, Eyepiece.y + Eyepiece.height + 1, rubber);
         Fill(px, Eyepiece.x, Eyepiece.y, Eyepiece.x + Eyepiece.width - 1, Eyepiece.y + Eyepiece.height - 1, glass);
 
-        // Contador de fotos e tampa traseira.
         Fill(px, 70, 36, 78, 41, outline);
         Fill(px, 71, 37, 77, 40, chromeDark);
         Fill(px, 72, 38, 73, 39, chromeLight);
         Fill(px, 12, 12, 83, 12, chromeDark);
 
-        // Mao esquerda segurando a lateral.
         Fill(px, 0, 4, 12, 40, outline);
         Fill(px, 1, 5, 11, 39, skin);
         for (int y = 14; y <= 34; y += 6)
             Fill(px, 7, y, 11, y, skinDark);
         Fill(px, 0, 0, 10, 6, sleeve);
 
-        // Mao direita com o indicador no disparador.
         Fill(px, 84, 4, 95, 40, outline);
         Fill(px, 85, 5, 94, 39, skin);
         for (int y = 14; y <= 34; y += 6)
@@ -763,8 +633,6 @@ public class CameraBlink : MonoBehaviour
             for (int x = x0; x <= x1; x++)
                 Put(px, x, y, c);
     }
-
-    // ---------- Diafragma ----------
 
     private void CreateIris()
     {
@@ -845,8 +713,6 @@ public class CameraBlink : MonoBehaviour
         if (active)
             iris.rectTransform.SetAsLastSibling();
     }
-
-    // ---------- Utilitarios ----------
 
     private static IEnumerator WaitUnscaled(float seconds)
     {

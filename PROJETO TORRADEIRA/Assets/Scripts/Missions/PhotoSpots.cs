@@ -2,21 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Lugares para fotografar (missao "Fotografar lugares marcados"):
-// - todo lugar ganha um leve brilho esverdeado (some depois da foto) e aparece no radar em verde;
-// - lugares extras em pontos marcantes da fase (elevador, geladeira, micro-ondas, sofa da recepcao);
-// - easter egg (nao e missao): atras das janelas do "Ponto aq", no fundo da sala, uma imagem que so
-//   aparece no visor da camera com zoom. Pixelada e levemente borrada.
 public static class PhotoSpots
 {
-    // Posicao das janelas onde fica a figura (objeto "Ponto aq" da cena, se existir).
     private static readonly Vector3 WindowPoint = new Vector3(-23.935f, 14.0591f, -155.9081f);
 
     private static Texture2D markerTex;
     public const string RootName = "LugaresDeFoto";
     private static Transform root;
 
-    // Refaz tudo (editor): apaga o grupo e os brilhos antigos e monta de novo.
     public static void Rebuild()
     {
         GameObject old = GameObject.Find(RootName);
@@ -32,7 +25,6 @@ public static class PhotoSpots
 
     public static void Setup()
     {
-        // Ja montado na cena (editor): nada a fazer.
         if (GameObject.Find(RootName) != null)
             return;
         root = new GameObject(RootName).transform;
@@ -46,8 +38,6 @@ public static class PhotoSpots
         AddAtObject("recepcao", "Sofá da recepção", "3Seat2");
         AddEasterEgg();
     }
-
-    // ---------- Lugares em objetos da cena ----------
 
     private static void AddAtObject(string id, string name, string objectName)
     {
@@ -63,31 +53,27 @@ public static class PhotoSpots
         loc.Configure(id, name, loc.transform.GetChild(0).gameObject, 18f, false, target.transform);
     }
 
-    // ---------- Foto escondida atras das janelas ----------
-
     private static void AddEasterEgg()
     {
         GameObject anchor = GameObject.Find("Ponto aq");
         Vector3 window = anchor != null ? anchor.transform.position : WindowPoint;
 
-        // Lado da sala (onde o jogador anda) e lado do fundo: testa as 4 direcoes horizontais.
         Vector3 spawn = GameObject.Find("PlayerSpawn") != null ? GameObject.Find("PlayerSpawn").transform.position : window;
         Vector3 back = Vector3.zero;
         float bestDepth = -1f;
         foreach (Vector3 dir in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
         {
-            // Lado do jogador: tem chao andavel e caminho a partir do inicio.
             Vector3 probe = new Vector3(window.x, window.y - 2f, window.z) + dir * 1.4f;
             bool playerSide = NavMesh.SamplePosition(probe, out NavMeshHit nh, 0.8f, NavMesh.AllAreas) &&
                               NavMesh.SamplePosition(spawn, out NavMeshHit sh, 3f, NavMesh.AllAreas) &&
                               Reachable(sh.position, nh.position);
             if (playerSide) continue;
-            // O lado com vidro e o fundo; atras do vidro a sala nao tem colisao (usa 4 m).
+
             bool glass = HitsGlass(window, dir);
             float depth = Depth(window, dir);
             if (glass && depth < 0.8f) depth = 4f;
             if (!glass && depth < 0.8f) continue;
-            if (glass) depth += 100f;   // prioridade para o lado da janela
+            if (glass) depth += 100f;
             if (depth > bestDepth)
             {
                 bestDepth = depth;
@@ -98,7 +84,6 @@ public static class PhotoSpots
             return;
         if (bestDepth > 100f) bestDepth -= 100f;
 
-        // No fundo da sala, de pe no chao, de frente para as janelas.
         float dist = Mathf.Clamp(bestDepth - 0.06f, 0.8f, 8f);
         Vector3 spot = window + back * dist;
         float floor = Physics.Raycast(spot + Vector3.up * 0.5f, Vector3.down, out RaycastHit fh, 4f, ~0, QueryTriggerInteraction.Ignore) ? fh.point.y : window.y - 2.06f;
@@ -114,7 +99,7 @@ public static class PhotoSpots
         fig.name = "EasterEgg";
         SceneBake.Kill(fig.GetComponent<Collider>());
         fig.transform.position = new Vector3(spot.x, floor + 0.55f + height * 0.5f, spot.z);
-        fig.transform.rotation = Quaternion.LookRotation(back);   // a frente do quad aponta para as janelas
+        fig.transform.rotation = Quaternion.LookRotation(back);
         fig.transform.localScale = new Vector3(width, height, 1f);
         Material m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
         m.SetTexture("_BaseMap", photo);
@@ -145,7 +130,6 @@ public static class PhotoSpots
         return NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
     }
 
-    // Distancia ate a parede do fundo, ignorando vidro e o que estiver colado na janela.
     private static float Depth(Vector3 from, Vector3 dir)
     {
         RaycastHit[] hits = Physics.RaycastAll(from - Vector3.up * 0.6f, dir, 15f, ~0, QueryTriggerInteraction.Ignore);
@@ -160,7 +144,6 @@ public static class PhotoSpots
         return 0f;
     }
 
-    // Imagem pixelada (reduzida), fundo claro removido e leve borrao.
     private static Texture2D LoadFigure()
     {
         TextAsset bytes = Resources.Load<TextAsset>("FotoEscondida");
@@ -176,7 +159,6 @@ public static class PhotoSpots
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                // Media de uma area da imagem original (reduz sem serrilhar).
                 Color sum = Color.clear;
                 int n = 0;
                 int x0 = x * src.width / w, x1 = Mathf.Max(x0 + 1, (x + 1) * src.width / w);
@@ -191,7 +173,6 @@ public static class PhotoSpots
             }
         SceneBake.Kill(src);
 
-        // Imagem inteira (opaca).
         var alpha = new float[w * h];
         for (int i = 0; i < small.Length; i++)
         {
@@ -200,7 +181,6 @@ public static class PhotoSpots
             alpha[i] = 1f;
         }
 
-        // Leve borrao (media 3x3 so da cor) e tons em degraus (aspecto de fita/PSX).
         var outPx = new Color[w * h];
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
@@ -229,8 +209,6 @@ public static class PhotoSpots
         return tex;
     }
 
-    // ---------- Marcador ----------
-
     private static void AttachMarker(PhotoLocation loc, Vector3 worldPos, float size, Transform owner)
     {
         if (markerTex == null)
@@ -244,7 +222,7 @@ public static class PhotoSpots
         Material m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
         m.SetTexture("_BaseMap", markerTex);
         m.SetColor("_BaseColor", new Color(0.55f, 1f, 0.65f, 0.85f));
-        // Transparente aditivo (brilho suave).
+
         m.SetFloat("_Surface", 1f);
         m.SetOverrideTag("RenderType", "Transparent");
         m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -267,12 +245,10 @@ public static class PhotoSpots
         light.shadows = LightShadows.None;
         quad.AddComponent<PhotoMarkerPulse>();
 
-        // Lugar da cena sem marcador: Configure so troca o marcador e mantem o resto.
         if (owner == null && loc.gameObject.name.StartsWith("FotoLugar_") == false)
             loc.Configure(loc.Id, loc.DisplayName, quad, 25f, false, loc.transform);
     }
 
-    // Brilho radial suave (centro claro, borda transparente).
     private static Texture2D BuildGlowTexture()
     {
         const int n = 32;

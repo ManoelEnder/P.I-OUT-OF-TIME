@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Interacao = botao esquerdo do mouse (com o visor da camera fechado; aberto, o clique tira foto).
 public static class InteractInput
 {
     public static bool Pressed =>
@@ -9,15 +8,11 @@ public static class InteractInput
         !RadioMessageUI.CameraOpen && !PauseMenu.IsPaused && Time.timeScale > 0f;
 }
 
-// Objeto que escolhe onde o icone aparece (ex.: maçaneta da porta).
 public interface IInteractionAnchor
 {
     Vector3 IconPosition(Vector3 viewer);
 }
 
-// Iconezinho de mouse (clique esquerdo) em pixel art, flutuando no proprio objeto.
-// Fica no mundo 3D (nao no HUD), entao passa pela paleta retro, pontilhado e pos-processamento
-// do jogo. O botao esquerdo pisca em vermelho como um "clique".
 public class InteractionIcon : MonoBehaviour
 {
     private static InteractionIcon instance;
@@ -67,7 +62,7 @@ public class InteractionIcon : MonoBehaviour
             Texture2D tex = Resources.Load<Texture2D>("Icons/mouse_left_" + i);
             if (tex != null) tex.filterMode = FilterMode.Point;
             Material m = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
-            m.renderQueue = 3500; // por cima de outros transparentes
+            m.renderQueue = 3500;
             instance.frames[i] = m;
         }
         instance.quad.sharedMaterial = instance.frames[0];
@@ -81,7 +76,6 @@ public class InteractionIcon : MonoBehaviour
         quad.enabled = show;
         if (!show) return;
 
-        // Posicao: ancora propria (maçaneta) ou topo do objeto; puxado um pouco para o jogador.
         if (cachedFor != target)
         {
             cachedFor = target;
@@ -94,18 +88,16 @@ public class InteractionIcon : MonoBehaviour
         Vector3 toCam = (cam.transform.position - pos).normalized;
         pos += toCam * 0.12f;
 
-        // Entra com um "pulo" curto e depois flutua de leve.
         float age = Time.time - shownAt;
         float pop = age < 0.18f ? Mathf.Lerp(0.4f, 1.15f, age / 0.18f) : Mathf.Lerp(1.15f, 1f, Mathf.Clamp01((age - 0.18f) / 0.1f));
-        pos += Vector3.up * Mathf.Round(Mathf.Sin(Time.time * 3f) * 2f) * 0.006f; // flutua em "degraus" (pixel)
+        pos += Vector3.up * Mathf.Round(Mathf.Sin(Time.time * 3f) * 2f) * 0.006f;
 
         transform.position = pos;
         transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position, cam.transform.up);
-        // Tamanho constante na tela (perto ou longe).
+
         float dist = Vector3.Distance(cam.transform.position, pos);
         transform.localScale = Vector3.one * Size * Mathf.Clamp(dist / 1.6f, 0.6f, 1.6f) * pop;
 
-        // Clique: botao esquerdo pisca vermelho.
         quad.sharedMaterial = frames[Mathf.Repeat(Time.time * 1.6f, 1f) < 0.3f ? 1 : 0];
     }
 
@@ -119,7 +111,7 @@ public class InteractionIcon : MonoBehaviour
         Bounds b = rs[0].bounds;
         foreach (Renderer r in rs)
             if (r.enabled && !(r is ParticleSystemRenderer)) b.Encapsulate(r.bounds);
-        // Objeto grande (mesa de montagem etc.): usa o ponto mirado.
+
         if (b.size.magnitude > 2.5f) return fallback + Vector3.up * 0.1f;
         return new Vector3(b.center.x, b.max.y + 0.12f, b.center.z);
     }

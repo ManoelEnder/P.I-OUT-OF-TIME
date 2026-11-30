@@ -1,15 +1,9 @@
-// Tabela de traducoes: { portugues (original), ingles, espanhol }.
-// O portugues e a chave: e exatamente o texto que esta nas cenas/scripts. Versoes em
-// MAIUSCULAS sao criadas sozinhas. Para traduzir algo novo, basta adicionar uma linha aqui.
 public static class Translations
 {
-    // So trocam quando o texto inteiro e exatamente isso (ex.: botao "PLAY" do menu;
-    // o "PLAY" do OSD de fita continua PLAY).
     public static readonly string[] ExactOnly = { "PLAY", "CREDITS", "QUIT", "Menu" };
 
     public static readonly string[][] Entries =
     {
-        // ---------- Opcoes, legendas e reacoes ----------
         new[] { "OPÇÕES", "OPTIONS", "OPCIONES" },
         new[] { "ÁUDIO", "AUDIO", "AUDIO" },
         new[] { "VÍDEO E EFEITOS", "VIDEO & EFFECTS", "VÍDEO Y EFECTOS" },
@@ -123,7 +117,7 @@ public static class Translations
         new[] { "Você... urinou na máquina do tempo?! Isso é equipamento de pesquisa!", "You... peed on the time machine?! That's research equipment!", "¡¿Tú... orinaste en la máquina del tiempo?! ¡Es equipo de investigación!" },
         new[] { "De novo na máquina?! Se der curto, quem vai explicar pra Kodak sou eu!", "On the machine again?! If it shorts out, I'm the one explaining it to Kodak!", "¡¿Otra vez en la máquina?! ¡Si hace cortocircuito, el que se lo explica a Kodak soy yo!" },
         new[] { "Ótimo. Agora o protótipo vai cheirar a 1975 E a banheiro.", "Great. Now the prototype will smell like 1975 AND a bathroom.", "Genial. Ahora el prototipo va a oler a 1975 Y a baño." },
-        // ---------- Falas do cientista (Resources/Barks) ----------
+
         new[] { "Você sabia que a câmera tem botão? Fica embaixo do dedo. Só comentando.", "Did you know the camera has a button? It's under your finger. Just saying.", "¿Sabías que la cámara tiene un botón? Está bajo tu dedo. Solo comento." },
         new[] { "Dica importante: não morra. De nada.", "Important tip: don't die. You're welcome.", "Consejo importante: no te mueras. De nada." },
         new[] { "Lembra de respirar. Pelo nariz. Não muito alto.", "Remember to breathe. Through your nose. Not too loud.", "Recuerda respirar. Por la nariz. No muy fuerte." },
@@ -167,7 +161,7 @@ public static class Translations
         new[] { "Às vezes o sinal mostra mais de uma pessoa aí. Deve ser defeito. Deve ser.", "Sometimes the signal shows more than one person there. Must be a glitch. Must be.", "A veces la señal muestra a más de una persona ahí. Debe ser un fallo. Debe ser." },
         new[] { "Ninguém volta igual de 1975. Você vai voltar. Provavelmente.", "Nobody comes back the same from 1975. You'll come back. Probably.", "Nadie vuelve igual de 1975. Tú vas a volver. Probablemente." },
         new[] { "Aquela coisa não é um monstro. É… gente. Que eu perdi. Esquece que eu disse isso.", "That thing isn't a monster. It's… people. People I lost. Forget I said that.", "Esa cosa no es un monstruo. Es… gente. Que perdí. Olvida que dije eso." },
-        // ---------- Fitas VHS (lore) ----------
+
         new[] { "FITAS {0}/{1}", "TAPES {0}/{1}", "CINTAS {0}/{1}" },
         new[] { "[ENTER] continuar", "[ENTER] continue", "[ENTER] continuar" },
         new[] { "FITAS ENCONTRADAS", "TAPES FOUND", "CINTAS ENCONTRADAS" },
@@ -213,8 +207,8 @@ public static class Translations
         new[] { "BAIXA", "LOW", "BAJA" },
         new[] { "MÉDIA", "MEDIUM", "MEDIA" },
         new[] { "ALTA", "HIGH", "ALTA" },
-        // ---------- Menus e configuracoes ----------
-        new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
+
+        new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },
         new[] { "Continuar", "Resume", "Continuar" },
         new[] { "Configurações", "Settings", "Configuración" },
         new[] { "Controles", "Controls", "Controles" },
@@ -233,7 +227,6 @@ public static class Translations
         new[] { "PRESSIONE QUALQUER TECLA", "PRESS ANY KEY", "PULSA CUALQUIER TECLA" },
         new[] { "Pressione qualquer botão", "Press any button", "Pulsa cualquier botón" },
 
-        // ---------- Lista de controles ----------
         new[] { "Mover", "Move", "Moverse" },
         new[] { "Correr", "Run", "Correr" },
         new[] { "ESPAÇO", "SPACE", "ESPACIO" },
@@ -253,7 +246,6 @@ public static class Translations
         new[] { "LANTERNA", "FLASHLIGHT", "LINTERNA" },
         new[] { "Ver missões", "View missions", "Ver misiones" },
 
-        // ---------- HUD / camera ----------
         new[] { "MODO TEMPORAL", "TEMPORAL MODE", "MODO TEMPORAL" },
         new[] { "SUPERAQUECENDO", "OVERHEATING", "SOBRECALENTANDO" },
         new[] { "CALOR", "HEAT", "CALOR" },
@@ -273,7 +265,6 @@ public static class Translations
         new[] { "GRAVANDO", "RECORDING", "GRABANDO" },
         new[] { "FOTO 100x100 SALVA", "100x100 PHOTO SAVED", "FOTO 100x100 GUARDADA" },
 
-        // ---------- Album e missoes ----------
         new[] { "Deseja apagar a foto?", "Delete this photo?", "¿Borrar la foto?" },
         new[] { "SIM", "YES", "SÍ" },
         new[] { "NÃO", "NO", "NO" },
@@ -310,7 +301,6 @@ public static class Translations
         new[] { "Sofá da recepção", "Reception sofa", "Sofá de la recepción" },
         new[] { "Praça", "Square", "Plaza" },
 
-        // ---------- NPC ----------
         new[] { "Aperte E para falar", "Press E to talk", "Pulsa E para hablar" },
         new[] { "Aperte E para conversar", "Press E to talk", "Pulsa E para conversar" },
         new[] { "Vá até o NPC para conversar e aperte E para interagir", "Go to the NPC and press E to interact", "Ve hasta el NPC y pulsa E para interactuar" },
@@ -321,7 +311,6 @@ public static class Translations
         new[] { "Parabéns! Você conseguiu reconstruir a câmera! O futuro foi restaurado!", "Congratulations! You rebuilt the camera! The future has been restored!", "¡Felicidades! ¡Reconstruiste la cámara! ¡El futuro fue restaurado!" },
         new[] { "Você ainda não terminou. Vá até a mesa!", "You're not done yet. Go to the table!", "Todavía no terminaste. ¡Ve a la mesa!" },
 
-        // ---------- Derrota / save ----------
         new[] { "VOCÊ FOI APAGADO DO TEMPO", "YOU WERE ERASED FROM TIME", "FUISTE BORRADO DEL TIEMPO" },
         new[] { "TENTAR DE NOVO", "TRY AGAIN", "INTENTAR DE NUEVO" },
         new[] { "A FITA FOI CORTADA.", "THE TAPE WAS CUT.", "LA CINTA FUE CORTADA." },
@@ -334,7 +323,6 @@ public static class Translations
         new[] { "NENHUM SAVE ENCONTRADO!", "NO SAVE FOUND!", "¡NO HAY PARTIDA GUARDADA!" },
         new[] { "JOGO CARREGADO!", "GAME LOADED!", "¡PARTIDA CARGADA!" },
 
-        // ---------- Carregamento / fita ----------
         new[] { "CARREGANDO FITA", "LOADING TAPE", "CARGANDO CINTA" },
         new[] { "CARREGANDO", "LOADING", "CARGANDO" },
         new[] { "PRONTO", "READY", "LISTO" },
@@ -344,7 +332,6 @@ public static class Translations
         new[] { "FITA", "TAPE", "CINTA" },
         new[] { "NAO EXPOR A FITA A LUZ", "DO NOT EXPOSE TAPE TO LIGHT", "NO EXPONER LA CINTA A LA LUZ" },
 
-        // ---------- Dicas ----------
         new[] { "Alguns objetos só podem ser encontrados através da câmera.", "Some objects can only be found through the camera.", "Algunos objetos solo se pueden encontrar a través de la cámara." },
         new[] { "A bateria da câmera diminui enquanto ela estiver aberta. Use-a com sabedoria.", "The camera battery drains while it's open. Use it wisely.", "La batería de la cámara se gasta mientras está abierta. Úsala con cuidado." },
         new[] { "Você pode ver suas fotos no álbum.", "You can see your photos in the album.", "Puedes ver tus fotos en el álbum." },
@@ -356,7 +343,6 @@ public static class Translations
         new[] { "Feche portas atrás de você: ele perde tempo para abri-las.", "Close doors behind you: he loses time opening them.", "Cierra las puertas detrás de ti: pierde tiempo abriéndolas." },
         new[] { "Se ele te viu, não pare de correr. Ele vai até o último lugar onde te viu.", "If he saw you, don't stop running. He goes to the last place he saw you.", "Si te vio, no dejes de correr. Irá al último lugar donde te vio." },
 
-        // ---------- Cientista (radio) ----------
         new[] { "CIENTISTA", "SCIENTIST", "CIENTÍFICO" },
         new[] { "Consegui colocar você de volta no passado. Tome cuidado.", "I managed to put you back in the past. Be careful.", "Logré devolverte al pasado. Ten cuidado." },
         new[] { "Peguei seu sinal! Você está de volta em 1975. Fique longe daquela coisa.", "Got your signal! You're back in 1975. Stay away from that thing.", "¡Tengo tu señal! Estás de vuelta en 1975. Aléjate de esa cosa." },
@@ -389,7 +375,6 @@ public static class Translations
         new[] { "De novo?! A criatura está com nojo de você! Isso vai virar um artigo científico.", "Again?! The creature is disgusted by you! This is going to be a scientific paper.", "¡¿Otra vez?! ¡La criatura te tiene asco! Esto va a ser un artículo científico." },
         new[] { "Ok. Agora ele ficou FURIOSO. Eu avisaria antes... CORRE!!!", "Okay. Now he's FURIOUS. I'd have warned you... RUN!!!", "Vale. Ahora está FURIOSO. Te habría avisado... ¡¡¡CORRE!!!" },
 
-        // ---------- Aviso de fotossensibilidade ----------
         new[] { "AVISO DE FOTOSSENSIBILIDADE", "PHOTOSENSITIVITY WARNING", "AVISO DE FOTOSENSIBILIDAD" },
         new[] { "Este jogo contém luzes piscando e flashes de câmera que podem", "This game contains flashing lights and camera flashes that may", "Este juego contiene luces parpadeantes y destellos de cámara que pueden" },
         new[] { "provocar crises em pessoas com epilepsia fotossensível.", "trigger seizures in people with photosensitive epilepsy.", "provocar crisis en personas con epilepsia fotosensible." },
@@ -398,7 +383,6 @@ public static class Translations
         new[] { "Você pode mudar isso depois em CONFIGURAÇÕES.", "You can change this later in SETTINGS.", "Puedes cambiar esto después en CONFIGURACIÓN." },
         new[] { "ENTER para continuar", "ENTER to continue", "ENTER para continuar" },
 
-        // ---------- Vitoria e creditos ----------
         new[] { "POR ENQUANTO É ISSO! OBRIGADO POR JOGAR!", "THAT'S ALL FOR NOW! THANKS FOR PLAYING!", "¡ESO ES TODO POR AHORA! ¡GRACIAS POR JUGAR!" },
         new[] { "O PROTÓTIPO FOI RECONSTRUÍDO", "THE PROTOTYPE WAS REBUILT", "EL PROTOTIPO FUE RECONSTRUIDO" },
         new[] { "OBRIGADO POR JOGAR", "THANKS FOR PLAYING", "GRACIAS POR JUGAR" },
@@ -427,7 +411,6 @@ public static class Translations
         new[] { "PROTOTIPO", "PROTOTYPE", "PROTOTIPO" },
         new[] { "(fonte)", "(font)", "(fuente)" },
 
-        // ---------- Menu principal (ja em ingles no original) ----------
         new[] { "PLAY", "PLAY", "JUGAR" },
         new[] { "CREDITS", "CREDITS", "CRÉDITOS" },
         new[] { "QUIT", "QUIT", "SALIR" },

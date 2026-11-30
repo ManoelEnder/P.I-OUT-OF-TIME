@@ -2,9 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
-// Legendas das cutscenes em video, desenhadas pelo jogo (no idioma escolhido) e sincronizadas
-// com o tempo do video. Os videos foram renderizados SEM legenda queimada (Cutscene-Remotion,
-// prop "captions": false). Os tempos da abertura ja descontam o tutorial cortado (51 s a 100 s).
 public class CutsceneSubtitles : MonoBehaviour
 {
     private struct Cue

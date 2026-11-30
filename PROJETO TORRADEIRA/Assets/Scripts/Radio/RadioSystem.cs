@@ -24,7 +24,6 @@ public class RadioSystem : MonoBehaviour
 
     void Start()
     {
-        // Radio removido: as dicas foram para o menu de pausa e para as telas de carregamento.
         enabled = false;
         if (false)
         {
@@ -42,7 +41,6 @@ public class RadioSystem : MonoBehaviour
 
         while (true)
         {
-            // Com o visor da camera aberto o radio espera.
             while (RadioMessageUI.CameraOpen)
                 yield return null;
 
@@ -91,7 +89,6 @@ public class RadioSystem : MonoBehaviour
         StartCoroutine(PlayWhenCameraClosed(transmissions[index]));
     }
 
-    // Transmissoes pedidas com o visor aberto tocam quando ele fechar.
     IEnumerator PlayWhenCameraClosed(RadioTransmission transmission)
     {
         while (RadioMessageUI.CameraOpen)

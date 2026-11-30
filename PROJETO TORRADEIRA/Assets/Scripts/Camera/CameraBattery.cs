@@ -63,7 +63,6 @@ public class CameraBattery : MonoBehaviour
     {
         int limit = Mathf.Min(rechargeLimit, maxBattery);
 
-        // Bateria zerada nao recarrega sozinha: so com pilha do mapa (a camera fica travada).
         if (rechargeInterval <= 0f || currentBattery <= 0 || currentBattery >= limit)
         {
             rechargeTimer = 0f;
@@ -79,7 +78,6 @@ public class CameraBattery : MonoBehaviour
         Add(1);
     }
 
-    // Pisca as barras restantes quando a carga esta baixa e o visor aberto.
     public void UpdateLowWarning(bool visorOpen)
     {
         if (batteryBars == null || (!visorOpen || !IsLow) && !lowWarningActive)
@@ -129,7 +127,6 @@ public class CameraBattery : MonoBehaviour
 
         Color color = IsLow ? corBaixa : corNormal;
 
-        // O HUD pode ter menos barras que cargas: cada barra representa uma fracao da bateria.
         int litBars = Mathf.CeilToInt(
             (float)currentBattery / Mathf.Max(1, maxBattery) * batteryBars.Length
         );

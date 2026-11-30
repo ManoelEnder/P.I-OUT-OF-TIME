@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// Texto de gravacao em fita: conta os 23 segundos que o prototipo de 1975
-// levava para gravar uma foto, mostra "FOTO SALVA" e recomeca.
 [RequireComponent(typeof(TMP_Text))]
 public class TapeRecordingText : MonoBehaviour
 {

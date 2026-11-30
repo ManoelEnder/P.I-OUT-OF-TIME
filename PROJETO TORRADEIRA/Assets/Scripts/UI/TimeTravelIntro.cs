@@ -78,7 +78,6 @@ public class TimeTravelIntro : MonoBehaviour
 
     private LoadingScreenArt art;
 
-    // Continuar jogo salvo: entra direto no laboratorio, sem a viagem no tempo.
     private void SkipIntro()
     {
         if (canvasGroup != null) canvasGroup.alpha = 0f;
@@ -94,12 +93,6 @@ public class TimeTravelIntro : MonoBehaviour
         enabled = false;
     }
 
-    // ---------- Efeito "bug" digital no ano ----------
-    // Sem nada elastico: tudo em degraus duros (como sinal digital corrompido).
-    // - cada letra e fatiada/deslocada na horizontal e pula na vertical;
-    // - fantasmas vermelho e ciano deslocados (separacao RGB);
-    // - digitos trocados por lixo por um quadro;
-    // - o efeito "trava" uns quadros e pula (stutter).
     private float bugAmount;
     private float nextBugStep;
     private TextMeshProUGUI ghostR, ghostC;
@@ -134,13 +127,12 @@ public class TimeTravelIntro : MonoBehaviour
     private void ApplyBug(bool force)
     {
         if (!force && Time.unscaledTime < nextBugStep) return;
-        // Passo irregular: as vezes congela mais tempo (lag).
+
         nextBugStep = Time.unscaledTime + (Random.value < 0.15f * bugAmount ? Random.Range(0.1f, 0.22f) : Random.Range(0.03f, 0.06f));
 
         string clean = yearText.text;
         float a = bugAmount * GameSettings.GlitchScale;
 
-        // Ghosts RGB.
         foreach (TextMeshProUGUI g in new[] { ghostR, ghostC })
         {
             if (g == null) continue;
@@ -152,11 +144,10 @@ public class TimeTravelIntro : MonoBehaviour
             g.rectTransform.localScale = Vector3.one;
         }
 
-        // Fatias por letra (vertices do TMP).
         yearText.ForceMeshUpdate();
         if (a <= 0.01f) return;
         TMP_TextInfo info = yearText.textInfo;
-        float sliceY = Random.Range(-0.4f, 0.6f);      // altura do "corte" dentro da letra
+        float sliceY = Random.Range(-0.4f, 0.6f);
         for (int i = 0; i < info.characterCount; i++)
         {
             TMP_CharacterInfo ch = info.characterInfo[i];
@@ -178,7 +169,6 @@ public class TimeTravelIntro : MonoBehaviour
         }
         yearText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
 
-        // Lixo no lugar de um digito, so por um passo (texto real volta no proximo SetYear/passo).
         if (Random.value < 0.25f * a && clean.Length > 0)
         {
             char[] c = clean.ToCharArray();
@@ -187,9 +177,6 @@ public class TimeTravelIntro : MonoBehaviour
         }
     }
 
-    // ---------- FOV + volume da viagem ----------
-    // Durante a intro a visao fica estreita (tunel) e corrompida; no fim ela "estoura"
-    // para alem do normal com um whoosh e assenta oscilando ate o FOV do jogo.
     private Camera introCam;
     private float baseFov = 60f;
     private const float NarrowFactor = 0.55f;
@@ -239,7 +226,7 @@ public class TimeTravelIntro : MonoBehaviour
             float fov, lens, ca, grain, sat;
             if (t < burst)
             {
-                float k = 1f - Mathf.Pow(2f, -10f * t / burst);           // ease-out expo
+                float k = 1f - Mathf.Pow(2f, -10f * t / burst);
                 fov = Mathf.Lerp(narrow, baseFov * 1.18f, k);
                 lens = Mathf.Lerp(-0.45f, 0.35f, k);
                 ca = Mathf.Lerp(0.7f, 1f, k);
@@ -249,7 +236,7 @@ public class TimeTravelIntro : MonoBehaviour
             else
             {
                 float u = (t - burst) / settle;
-                float wobble = Mathf.Exp(-5f * u) * Mathf.Cos(9f * u);  // mola amortecida
+                float wobble = Mathf.Exp(-5f * u) * Mathf.Cos(9f * u);
                 fov = baseFov * (1f + 0.18f * wobble);
                 lens = 0.35f * wobble;
                 ca = 1f - u;
@@ -268,7 +255,7 @@ public class TimeTravelIntro : MonoBehaviour
     }
 
     private static AudioClip whoosh;
-    // Ar "puxado" subindo: ruido filtrado com varredura de frequencia.
+
     private static AudioClip Whoosh()
     {
         if (whoosh != null) return whoosh;
@@ -359,8 +346,6 @@ public class TimeTravelIntro : MonoBehaviour
         );
     }
 
-    // ---------- Lore no caminho + pular ----------
-    // Enquanto os anos voltam, aparecem registros das viagens anteriores (lore: viajantes apagados).
     private static readonly (int year, string text)[] Waypoints =
     {
         (2026, "LABORATÓRIO, 2026 — A MÁQUINA LIGA"),
@@ -421,7 +406,7 @@ public class TimeTravelIntro : MonoBehaviour
     private IEnumerator PlayIntro()
     {
         BuildLoreText();
-        countdownDuration = Mathf.Max(countdownDuration, 4.8f);   // tempo para ler os registros
+        countdownDuration = Mathf.Max(countdownDuration, 4.8f);
         yield return StartCoroutine(
             FastCountdown()
         );
@@ -509,7 +494,6 @@ public class TimeTravelIntro : MonoBehaviour
                 lastYear = year;
             }
 
-            // Corrupcao digital cresce conforme a viagem acelera.
             bugAmount = Mathf.Lerp(0.15f, 0.7f, progress);
 
             if (
@@ -609,7 +593,6 @@ public class TimeTravelIntro : MonoBehaviour
         Color mainColor =
             yearOriginalColor;
 
-        // Sem flashes: o ano troca de numero, mas nao pisca.
         mainColor.a =
             FlashSettings.Enabled
                 ? Random.Range(flickerAmount, 1f)

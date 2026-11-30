@@ -2,9 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Aviso de sem bateria: so o icone de pilha vermelha riscada, perto do centro da tela. Aparece quando
-// a bateria zera e toda vez que o jogador tenta abrir a camera (ou ligar a lanterna) sem carga,
-// com um bipe de recusa. Com flashes desligados, nao pisca.
 public class BatteryWarning : MonoBehaviour
 {
     private static BatteryWarning instance;
@@ -55,7 +52,6 @@ public class BatteryWarning : MonoBehaviour
         group.alpha = 0f;
     }
 
-    // Cria o aviso escondido dentro do HUD (editor).
     public static BatteryWarning CreateIn(GameObject hud)
     {
         foreach (BatteryWarning old in hud.GetComponentsInChildren<BatteryWarning>(true))
@@ -71,7 +67,6 @@ public class BatteryWarning : MonoBehaviour
 
     private void Build(GameObject hud)
     {
-        // So o icone: pilha vermelha com um risco diagonal atravessando (sem texto, sem fundo).
         RectTransform root = (RectTransform)transform;
         root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
         root.anchoredPosition = new Vector2(0f, -110f);
@@ -84,13 +79,13 @@ public class BatteryWarning : MonoBehaviour
         Color red = new Color(0.86f, 0.18f, 0.16f, 1f);
         Color dark = new Color(0.05f, 0.02f, 0.02f, 0.9f);
         icon = root;
-        // Sombra (contorno escuro) e pilha vermelha por cima.
+
         Frame(root, new Vector2(-2f, -2f), new Vector2(92f, 52f), 9f, dark);
         Frame(root, new Vector2(-4f, 0f), new Vector2(88f, 48f), 6f, red);
         Image pole = NewImage("Polo", root, red);
         pole.rectTransform.anchoredPosition = new Vector2(44f, 0f);
         pole.rectTransform.sizeDelta = new Vector2(9f, 20f);
-        // Risco diagonal (pixelado: degraus pequenos).
+
         for (int k = 0; k < 13; k++)
         {
             Vector2 p = new Vector2(-50f + k * 8.4f, 28f - k * 4.7f);
@@ -105,14 +100,13 @@ public class BatteryWarning : MonoBehaviour
             st.rectTransform.anchoredPosition = p;
             st.rectTransform.sizeDelta = new Vector2(9f, 7f);
         }
-
     }
 
     private void Trigger(bool attempted)
     {
         if (source == null) Start();
         shownAt = Time.unscaledTime;
-        // Tentou abrir sem bateria: botao "morto". Acabou usando: eletronica desligando.
+
         AudioClip clip = Resources.Load<AudioClip>(attempted ? "Sfx/battery_denied" : "Sfx/battery_dead");
         source.PlayOneShot(clip != null ? clip : denied, 0.7f);
         transform.SetAsLastSibling();
@@ -126,7 +120,7 @@ public class BatteryWarning : MonoBehaviour
             group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime * 4f);
             return;
         }
-        // Pequeno tranco ao aparecer e pisca (sem piscar com flashes desligados).
+
         float shake = t < 0.25f ? Mathf.Sin(t * 80f) * 6f * (1f - t / 0.25f) : 0f;
         ((RectTransform)transform).anchoredPosition = new Vector2(shake, -110f);
         bool blinkOn = !FlashSettings.Enabled || Mathf.Repeat(t * 3f, 1f) < 0.65f;

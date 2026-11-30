@@ -25,12 +25,10 @@ public class MissionSystem : MonoBehaviour
 
     private bool changingScene;
 
-    // Missao final: com tudo pronto, entregar as pecas no ponto de montagem (DeliveryPoint).
     public bool ReadyToDeliver { get; private set; }
     public bool Delivered { get; private set; }
     public event System.Action OnReadyToDeliver;
 
-    // Quantas pecas o jogador levou para a sala de montagem.
     public static int DeliveredPieces = 4;
 
     private void Start()
@@ -105,7 +103,6 @@ public class MissionSystem : MonoBehaviour
         CheckMissions();
     }
 
-    // A missao nao pode exigir mais pecas ou lugares do que existem na cena.
     private void ValidateRequirements()
     {
         int availablePieces = FindObjectsByType<TemporalObjectPickup>(
@@ -146,7 +143,6 @@ public class MissionSystem : MonoBehaviour
             locationsRequired = locationIds.Count;
         }
 
-        // Todos os lugares marcados contam (os extras sao criados pelo PhotoSpots ao carregar a fase).
         if (locationIds.Count > locationsRequired)
             locationsRequired = locationIds.Count;
     }
@@ -209,17 +205,16 @@ public class MissionSystem : MonoBehaviour
         }
     }
 
-    // Chamado pelo ponto de montagem: encerra a fase e toca a cutscene final.
     public void Deliver()
     {
         if (!ReadyToDeliver || Delivered || changingScene)
             return;
 
         Delivered = true;
-        GameSave.Delete(); // jogo terminado: o "Continuar" some do menu
+        GameSave.Delete();
         DeliveredPieces = Mathf.Max(1, pieces);
         UpdateMissionText();
-        // A garra mecanica da sala de montagem monta o prototipo e depois chama LoadFinalScene.
+
         if (AssemblyStation.Instance != null)
             AssemblyStation.Instance.Begin(DeliveredPieces, this);
         else
@@ -262,7 +257,6 @@ public class MissionSystem : MonoBehaviour
         LoadingScreen.Load(finalSceneName);
     }
 
-    // ---------- Save (GameSave) ----------
     public IEnumerable<string> PhotographedLocationIds => photographedLocations;
 
     public void RestoreProgress(int savedPhotos, int savedPieces, IEnumerable<string> locations)
@@ -299,11 +293,9 @@ public class MissionSystem : MonoBehaviour
         return pieces >= 1;
     }
 
-    // Lidos pela pagina de missoes do album.
     public int PhotosRequired => photosRequired;
     public int PiecesRequired => piecesRequired;
     public int LocationsRequired => locationsRequired;
 
-    // Texto atual das missoes (o aviso discreto do HUD compara com o anterior).
     public string CurrentText => missionText != null ? missionText.text : string.Empty;
 }

@@ -3,32 +3,29 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// O cientista fala pelo radio quando o jogador renasce. Quanto mais mortes, mais bravo:
-// a fala fica mais curta e grossa, o texto vai do branco ao vermelho e treme,
-// e a "voz" (bipes filtrados de radio) fica mais grave e rapida.
 public class ScientistRadio : MonoBehaviour
 {
     private static readonly string[][] Lines =
     {
-        new[] // 1a morte: calmo
+        new[]
         {
             "Consegui colocar você de volta no passado. Tome cuidado.",
             "Peguei seu sinal! Você está de volta em 1975. Fique longe daquela coisa.",
             "Te puxei de volta bem a tempo. Respira... e continua a missão.",
         },
-        new[] // 2-3: preocupado
+        new[]
         {
             "De novo? A máquina não aguenta muitas viagens assim. Presta atenção!",
             "Te coloquei de volta no passado. Mais uma vez. Evite aquela criatura!",
             "Isso gasta muita energia, sabia? Tome mais cuidado dessa vez.",
         },
-        new[] // 4-5: irritado
+        new[]
         {
             "Você quer quebrar a máquina?! Eu mal consegui te trazer de volta!",
             "Quantas vezes eu vou ter que fazer isso?! FIQUE LONGE DELE!",
             "O protótipo está superaquecendo por sua causa. FOCO!",
         },
-        new[] // 6+: furioso
+        new[]
         {
             "CHEGA! Já é a {0}ª vez! Voltou. De novo. NÃO MORRA!",
             "Eu devia ter mandado o Pamplona! {0} viagens! VOLTA LÁ E SOBREVIVE!",
@@ -41,7 +38,6 @@ public class ScientistRadio : MonoBehaviour
     private string custom;
     private int customTier = -1;
 
-    // Fala especifica (ex.: reacao a urina). tier 0..3 define o humor.
     public static void SayLine(string line, int tier, float delay)
     {
         StopAll();
@@ -51,7 +47,6 @@ public class ScientistRadio : MonoBehaviour
         r.delay = delay;
     }
 
-    // ---------- Camera perdida / recuperada ----------
     public static int CameraLosses { get; private set; }
     public static void ResetCameraLosses() => CameraLosses = 0;
 
@@ -89,7 +84,6 @@ public class ScientistRadio : MonoBehaviour
         SayLine(Localization.T(RecoveredLines[tier]), tier, 0.3f);
     }
 
-    // So um radio por vez: uma fala nova corta a anterior (antes podiam sobrepor).
     public static void StopAll()
     {
         foreach (ScientistRadio old in FindObjectsByType<ScientistRadio>(FindObjectsSortMode.None))
@@ -104,11 +98,9 @@ public class ScientistRadio : MonoBehaviour
         r.delay = delay;
     }
 
-    // Menu de pausa aberto: o radio congela (tempo escalado para) e some/silencia.
     private bool paused;
     private SubtitleSystem.Line subLine;
 
-    // Quantos radios estao falando agora (as falas automaticas esperam o radio ficar livre).
     private static int talking;
     public static bool IsTalking => talking > 0;
 
@@ -145,14 +137,13 @@ public class ScientistRadio : MonoBehaviour
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
         AudioSource src = gameObject.AddComponent<AudioSource>();
         src.spatialBlend = 0f;
-        src.bypassListenerEffects = true; // nao e abafado pelo atordoamento
+        src.bypassListenerEffects = true;
         AudioSource staticSrc = gameObject.AddComponent<AudioSource>();
         staticSrc.spatialBlend = 0f;
         staticSrc.bypassListenerEffects = true;
         staticSrc.loop = true;
         staticSrc.clip = art != null ? art.radioStatic : null;
 
-        // Legenda pelo sistema unico (respeita legenda ligada, tamanho e fundo).
         Color anger = Color.Lerp(new Color(0.93f, 0.95f, 0.9f), new Color(0.95f, 0.18f, 0.15f), tier / 3f);
         subLine = SubtitleSystem.Begin(Speaker.Scientist, anger);
         TextMeshProUGUI text = subLine.Text;
@@ -163,7 +154,6 @@ public class ScientistRadio : MonoBehaviour
         float t0 = Time.time;
         while (Time.time - t0 < delay) yield return null;
 
-        // Liga o radio: estalo + chiado.
         src.PlayOneShot(Click(), 0.6f);
         if (staticSrc.clip != null)
         {
@@ -175,8 +165,6 @@ public class ScientistRadio : MonoBehaviour
         group.alpha = 1f;
         if (staticSrc.isPlaying) staticSrc.volume = (0.12f + tier * 0.03f) * voice;
 
-        // Fala: maquina de escrever com "voz" de radio. Texto inteiro de uma vez e letras reveladas
-        // com maxVisibleCharacters (as palavras nao pulam de linha e a fonte nao pisca).
         float charTime = Mathf.Lerp(0.045f, 0.03f, tier / 3f);
         float pitch = Mathf.Lerp(1.15f, 0.8f, tier / 3f);
         AudioClip blip = Voice();
@@ -207,7 +195,6 @@ public class ScientistRadio : MonoBehaviour
 
         for (float t = 0f; t < 2.6f; t += Time.deltaTime) yield return null;
 
-        // Desliga: estalo, chiado some.
         src.PlayOneShot(Click(), 0.5f);
         for (float t = 0f; t < 0.4f; t += Time.deltaTime)
         {
@@ -232,7 +219,7 @@ public class ScientistRadio : MonoBehaviour
         t.alignment = TextAlignmentOptions.TopLeft;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.raycastTarget = false;
-        // Sem fundo: contorno escuro para ler em cima do jogo.
+
         t.outlineWidth = 0.12f;
         t.outlineColor = new Color32(0, 0, 0, 230);
         RectTransform r = t.rectTransform;
@@ -244,7 +231,6 @@ public class ScientistRadio : MonoBehaviour
 
     private static AudioClip click, voice;
 
-    // Estalo do botao do radio + bip curto de "cambio".
     private static AudioClip Click()
     {
         if (click != null) return click;
@@ -264,7 +250,6 @@ public class ScientistRadio : MonoBehaviour
         return click;
     }
 
-    // Silaba de voz "de radio": onda com formantes, filtrada em faixa estreita.
     private static AudioClip Voice()
     {
         if (voice != null) return voice;
@@ -278,8 +263,8 @@ public class ScientistRadio : MonoBehaviour
             float env = Mathf.Sin(Mathf.PI * i / n);
             float s = Mathf.Sin(2f * Mathf.PI * 160f * x) + 0.6f * Mathf.Sin(2f * Mathf.PI * 720f * x) + 0.35f * Mathf.Sin(2f * Mathf.PI * 1250f * x);
             s = Mathf.Clamp(s * 1.6f, -1f, 1f);
-            lp += (s - lp) * 0.35f;      // corta agudos
-            hp += (lp - hp) * 0.08f;      // corta graves
+            lp += (s - lp) * 0.35f;
+            hp += (lp - hp) * 0.08f;
             d[i] = (lp - hp) * env * 0.7f;
         }
         voice = AudioClip.Create("RadioVoz", n, 1, rate, false);

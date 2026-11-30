@@ -3,9 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Diario de campo: o album ganha abas no topo (ALBUM | MISSOES). TAB desliza entre as paginas,
-// como um inventario por paginas. A pagina de missoes mostra cada objetivo com marcador e barra.
-// Montado em tempo de execucao dentro do painel do album (nao precisa mexer na cena).
 public class FieldJournal : MonoBehaviour
 {
     private const float SlideSeconds = 0.32f;
@@ -52,8 +49,6 @@ public class FieldJournal : MonoBehaviour
         missions = FindFirstObjectByType<MissionSystem>();
     }
 
-    // ---------- Abrir / fechar / trocar ----------
-
     public void OnOpened(int startPage)
     {
         Build();
@@ -67,7 +62,6 @@ public class FieldJournal : MonoBehaviour
 
     public void TogglePage()
     {
-        // Ignora o mesmo TAB que acabou de abrir o diario.
         if (!built || Time.frameCount == openedFrame)
             return;
 
@@ -106,7 +100,6 @@ public class FieldJournal : MonoBehaviour
         slide = null;
     }
 
-    // 0 = album na tela, 1 = missoes na tela.
     private void ApplySlide(float k)
     {
         if (albumPage != null)
@@ -128,8 +121,6 @@ public class FieldJournal : MonoBehaviour
             missionsTab.color = Color.Lerp(Dim, Ink, k);
     }
 
-    // ---------- Montagem ----------
-
     private void Build()
     {
         if (built || panel == null)
@@ -142,7 +133,6 @@ public class FieldJournal : MonoBehaviour
                 albumGroup = albumPage.gameObject.AddComponent<CanvasGroup>();
         }
 
-        // Abas no topo.
         RectTransform header = NewRect("JournalTabs", panel);
         header.anchorMin = header.anchorMax = new Vector2(0.5f, 1f);
         header.pivot = new Vector2(0.5f, 1f);
@@ -163,7 +153,6 @@ public class FieldJournal : MonoBehaviour
         tabMarker.pivot = new Vector2(0.5f, 0.5f);
         tabMarker.sizeDelta = new Vector2(150f, 3f);
 
-        // Pagina de missoes.
         missionsPage = NewRect("MissionsPage", panel);
         missionsPage.anchorMin = missionsPage.anchorMax = new Vector2(0.5f, 0.5f);
         missionsPage.pivot = new Vector2(0.5f, 0.5f);
@@ -213,7 +202,6 @@ public class FieldJournal : MonoBehaviour
         Place(row.Title.rectTransform, new Vector2(30f, 16f), new Vector2(740f, 40f));
         Place(row.Count.rectTransform, new Vector2(330f, 16f), new Vector2(180f, 40f));
 
-        // Barra segmentada de progresso.
         const int segments = 10;
         row.Segments = new Image[segments];
         for (int s = 0; s < segments; s++)
@@ -230,9 +218,6 @@ public class FieldJournal : MonoBehaviour
         return row;
     }
 
-    // ---------- Dados ----------
-
-    // Contador de fotos do album (atualiza tambem depois de apagar uma foto).
     private void LateUpdate()
     {
         if (built && panel != null && panel.gameObject.activeInHierarchy)
@@ -259,7 +244,6 @@ public class FieldJournal : MonoBehaviour
 
     private void RefreshMissions()
     {
-
         if (!built || rows == null)
             return;
 
@@ -292,8 +276,6 @@ public class FieldJournal : MonoBehaviour
         for (int i = 0; i < row.Segments.Length; i++)
             row.Segments[i].color = i < Mathf.RoundToInt(filled) ? (complete ? Done : Ink) : new Color(0.25f, 0.25f, 0.25f, 1f);
     }
-
-    // ---------- Utilitarios de UI ----------
 
     private static RectTransform NewRect(string name, Transform parent)
     {
