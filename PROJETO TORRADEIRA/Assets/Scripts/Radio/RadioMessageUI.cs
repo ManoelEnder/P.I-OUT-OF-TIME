@@ -37,7 +37,7 @@ public class RadioMessageUI : MonoBehaviour
     {
         get
         {
-            PhotoCamera p = FindFirstObjectByType<PhotoCamera>();
+            PhotoCamera p = PhotoCamera.Current;
             return p != null && p.IsCameraMode;
         }
     }

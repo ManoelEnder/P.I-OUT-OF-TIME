@@ -82,10 +82,15 @@ public class InteractionIcon : MonoBehaviour
         if (!show) return;
 
         // Posicao: ancora propria (maçaneta) ou topo do objeto; puxado um pouco para o jogador.
+        if (cachedFor != target)
+        {
+            cachedFor = target;
+            cachedAnchor = target.GetComponentInParent<IInteractionAnchor>();
+            cachedRenderers = target.GetComponentsInChildren<Renderer>();
+        }
         Vector3 pos;
-        IInteractionAnchor anchor = target.GetComponentInParent<IInteractionAnchor>();
-        if (anchor != null) pos = anchor.IconPosition(cam.transform.position);
-        else pos = TopOf(target, hasPoint ? offsetPoint : target.position);
+        if (cachedAnchor != null) pos = cachedAnchor.IconPosition(cam.transform.position);
+        else pos = TopOf(cachedRenderers, hasPoint ? offsetPoint : target.position);
         Vector3 toCam = (cam.transform.position - pos).normalized;
         pos += toCam * 0.12f;
 
@@ -104,10 +109,13 @@ public class InteractionIcon : MonoBehaviour
         quad.sharedMaterial = frames[Mathf.Repeat(Time.time * 1.6f, 1f) < 0.3f ? 1 : 0];
     }
 
-    private static Vector3 TopOf(Transform t, Vector3 fallback)
+    private Transform cachedFor;
+    private IInteractionAnchor cachedAnchor;
+    private Renderer[] cachedRenderers;
+
+    private static Vector3 TopOf(Renderer[] rs, Vector3 fallback)
     {
-        Renderer[] rs = t.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return fallback + Vector3.up * 0.15f;
+        if (rs == null || rs.Length == 0) return fallback + Vector3.up * 0.15f;
         Bounds b = rs[0].bounds;
         foreach (Renderer r in rs)
             if (r.enabled && !(r is ParticleSystemRenderer)) b.Encapsulate(r.bounds);

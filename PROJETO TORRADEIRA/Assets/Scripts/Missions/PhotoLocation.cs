@@ -188,7 +188,7 @@ public class PhotoLocation : MonoBehaviour
     private void Log(string message)
     {
         if (debugLog)
-            Debug.Log("[PhotoLocation " + locationId + "] " + message, this);
+            if (Debug.isDebugBuild) Debug.Log("[PhotoLocation " + locationId + "] " + message, this);
     }
 
     private void OnDrawGizmos()

@@ -91,9 +91,13 @@ public class GameSave : MonoBehaviour
         ready = true;
     }
 
+    private float nextCheck;
+
     private void Update()
     {
-        if (!ready || !CanSave()) return;
+        if (!ready || Time.unscaledTime < nextCheck) return;
+        nextCheck = Time.unscaledTime + 1f;
+        if (!CanSave()) return;
         string sig = Signature();
         if (sig != lastSignature || Time.unscaledTime >= nextPeriodic)
             Save(sig != lastSignature);
@@ -161,10 +165,23 @@ public class GameSave : MonoBehaviour
             if (a != null)
                 foreach (AlbumPhoto ph in a.Photos)
                     if (ph != null && ph.Texture != null && ph.Texture.isReadable)
-                        d.album.Add(Convert.ToBase64String(ph.Texture.EncodeToPNG()));
+                        d.album.Add(Png(ph.Texture));
             d.deaths = PlayerRespawn.Deaths;
 
-            File.WriteAllText(FilePath, JsonUtility.ToJson(d));
+            string json = JsonUtility.ToJson(d);
+            string path = FilePath;
+            // Escrever no disco fora da thread principal (sem engasgo ao salvar).
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    string tmp = path + ".tmp";
+                    File.WriteAllText(tmp, json);
+                    if (File.Exists(path)) File.Delete(path);
+                    File.Move(tmp, path);
+                }
+                catch (Exception e) { Debug.LogWarning("GameSave: " + e.Message); }
+            });
             lastSignature = Signature();
             nextPeriodic = Time.unscaledTime + 45f;
             if (showIndicator) SaveIndicator.Show();
@@ -225,6 +242,19 @@ public class GameSave : MonoBehaviour
         // O inimigo comeca longe e com um tempinho antes de cacar.
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
         if (enemy != null) enemy.ResetToStart(6f);
+    }
+
+    // PNG de cada foto so e gerado uma vez (antes era a cada save).
+    private static readonly Dictionary<Texture2D, string> pngCache = new Dictionary<Texture2D, string>();
+
+    private static string Png(Texture2D tex)
+    {
+        if (!pngCache.TryGetValue(tex, out string b64))
+        {
+            b64 = Convert.ToBase64String(tex.EncodeToPNG());
+            pngCache[tex] = b64;
+        }
+        return b64;
     }
 
     // Identificador estavel: nome + posicao inicial (as pecas e baterias nao se movem).

@@ -51,13 +51,18 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
     public bool IsOpen => isOpen;
 
+    private float? floorY;
+
     public Vector3 IconPosition(Vector3 viewer)
     {
         Vector3 leafNow = transform.rotation * leafLocal;          // dobradica -> centro da folha
         Vector3 handle = transform.position + leafNow * 1.75f;     // perto da borda livre
-        float floor = transform.position.y;
-        Renderer[] rs = GetComponentsInChildren<Renderer>();
-        if (rs.Length > 0) floor = rs[0].bounds.min.y;
+        if (floorY == null)
+        {
+            Renderer[] rs = GetComponentsInChildren<Renderer>();
+            floorY = rs.Length > 0 ? rs[0].bounds.min.y : transform.position.y;
+        }
+        float floor = floorY.Value;
         handle.y = floor + 1.0f;
         // Lado da porta onde o jogador esta.
         Vector3 normal = Vector3.Cross(leafNow.normalized, Vector3.up);

@@ -78,6 +78,19 @@ public static class Localization
         Build();
         int i = (int)Current;
         if (table.TryGetValue(pt, out string[] row)) return row[i];
+        if (memo[i].TryGetValue(pt, out string cached)) return cached;
+        string result = Translate(pt, i);
+        if (memo[i].Count > 512) memo[i].Clear();
+        memo[i][pt] = result;
+        return result;
+    }
+
+    private static readonly Dictionary<string, string>[] memo =
+        { new Dictionary<string, string>(), new Dictionary<string, string>(), new Dictionary<string, string>() };
+
+    private static string Translate(string pt, int i)
+    {
+        string[] row;
         string trimmed = pt.Trim();
         if (trimmed != pt && table.TryGetValue(trimmed, out row)) return pt.Replace(trimmed, row[i]);
         return phrases.Replace(pt, m => table[m.Value][i]);

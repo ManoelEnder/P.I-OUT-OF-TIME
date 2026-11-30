@@ -77,8 +77,11 @@ public class PhotoCamera : MonoBehaviour
         canShoot &&
         !isTransitioning;
 
+    public static PhotoCamera Current { get; private set; }
+
     private void Awake()
     {
+        Current = this;
         if (battery == null)
             battery = GetComponent<CameraBattery>();
 
