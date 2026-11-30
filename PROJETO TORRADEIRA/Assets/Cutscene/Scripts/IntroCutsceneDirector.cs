@@ -200,7 +200,7 @@ public class IntroCutsceneDirector : MonoBehaviour
         Cursor.lockState = savedLock;
         Cursor.visible = savedVisible;
         UnityEngine.Time.timeScale = 1f;
-        SceneManager.LoadScene(nextScene);
+        LoadingScreen.Load(nextScene);
     }
 
     public int ShotIndexAt(float t)

@@ -215,7 +215,7 @@ public class ThanksScreen : MonoBehaviour
             fade.color = new Color(0f, 0f, 0f, t / 0.8f);
             yield return null;
         }
-        SceneManager.LoadScene(menuScene);
+        LoadingScreen.Load(menuScene);
     }
 
     private void OnDestroy()

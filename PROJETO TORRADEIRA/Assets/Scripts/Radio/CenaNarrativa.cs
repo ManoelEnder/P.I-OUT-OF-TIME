@@ -342,6 +342,6 @@ public class CenaNarrativa : MonoBehaviour
         if (painelNarrativa != null)
             painelNarrativa.SetActive(false);
 
-        SceneManager.LoadScene(cenaDoJogo);
+        LoadingScreen.Load(cenaDoJogo);
     }
 }

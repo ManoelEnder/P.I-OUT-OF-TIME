@@ -73,7 +73,7 @@ public class StartScreenCrt : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.4f);
         yield return Fade(0f, 1f, fadeOutDuration);
 
-        SceneManager.LoadScene(menuSceneName);
+        LoadingScreen.Load(menuSceneName);
     }
 
     private IEnumerator Fade(float from, float to, float duration)

@@ -68,6 +68,6 @@ public class ItemColetavel : MonoBehaviour
         }
 
         yield return new WaitForSeconds(1f);
-        SceneManager.LoadScene(nomeDaCena);
+        LoadingScreen.Load(nomeDaCena);
     }
 }

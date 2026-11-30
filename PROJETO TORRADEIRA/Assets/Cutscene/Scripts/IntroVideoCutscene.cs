@@ -36,7 +36,7 @@ public class IntroVideoCutscene : MonoBehaviour
         if (player == null || screen == null)
         {
             Debug.LogError("IntroVideoCutscene: configure VideoPlayer e RawImage.", this);
-            SceneManager.LoadScene(nextScene);
+            LoadingScreen.Load(nextScene);
             return;
         }
 

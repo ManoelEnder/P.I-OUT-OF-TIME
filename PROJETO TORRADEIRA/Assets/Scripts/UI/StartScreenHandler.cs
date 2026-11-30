@@ -32,7 +32,7 @@ public class StartScreenHandler : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(menuSceneName))
         {
-            SceneManager.LoadScene(menuSceneName);
+            LoadingScreen.Load(menuSceneName);
         }
     }
 }
