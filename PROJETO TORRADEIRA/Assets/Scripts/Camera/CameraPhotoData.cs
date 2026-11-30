@@ -365,9 +365,13 @@ public class CameraPhotoData : MonoBehaviour
         if (albumHint == null)
             return;
 
-        albumHint.text = lastStoredInAlbum
-            ? "+1 NO ÁLBUM  [F]"
-            : "ÁLBUM CHEIO (4/4)  [F] APAGAR";
+        // So um "+1" discreto; album cheio aparece nos quadradinhos do visor, sem texto.
+        if (!lastStoredInAlbum)
+        {
+            albumHint.gameObject.SetActive(false);
+            return;
+        }
+        albumHint.text = "+1";
         albumHint.rectTransform.anchoredPosition = position;
         albumHint.alpha = 1f;
         albumHint.gameObject.SetActive(true);

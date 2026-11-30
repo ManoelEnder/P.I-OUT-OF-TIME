@@ -556,7 +556,8 @@ public class PhotoCamera : MonoBehaviour
         AlbumController albumCheck = FindFirstObjectByType<AlbumController>();
         if (albumCheck != null && albumCheck.IsFull && cameraMode && !isTransitioning)
         {
-            CameraHudFx.Message("ÁLBUM CHEIO (4/4)  //  [F] abrir álbum e [X] apagar uma foto");
+            // Sem texto no meio da tela: os quadradinhos do album piscam e o disparador da um clique seco.
+            CameraHudFx.AlbumFull();
             yield break;
         }
 
@@ -588,6 +589,8 @@ public class PhotoCamera : MonoBehaviour
                 playerCam
             );
         }
+
+        HiddenFigure.CheckPhoto(playerCam);
 
         Texture2D photo = photoCapture.Capture();
 

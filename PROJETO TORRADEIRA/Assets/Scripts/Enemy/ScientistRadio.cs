@@ -31,7 +31,7 @@ public class ScientistRadio : MonoBehaviour
         new[] // 6+: furioso
         {
             "CHEGA! Já é a {0}ª vez! Voltou. De novo. NÃO MORRA!",
-            "Eu devia ter mandado o estagiário! {0} viagens! VOLTA LÁ E SOBREVIVE!",
+            "Eu devia ter mandado o Pamplona! {0} viagens! VOLTA LÁ E SOBREVIVE!",
             "Sabe quanto custa uma viagem no tempo?! {0} vezes! PARA DE MORRER!",
         },
     };

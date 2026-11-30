@@ -62,6 +62,116 @@ public class CameraHudFx : MonoBehaviour
         noiseTex = new Texture2D(192, 108, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         noise.texture = noiseTex;
         message.alpha = 0f;
+        Restyle();
+    }
+
+    // ---------- OSD limpo ----------
+    // Sai o texto "MODO TEMPORAL // LAB 1975", a faixa clara correndo e o "ZOOM 1.0x".
+    // Entram indicadores pequenos de camcorder: quadradinhos do album (fotos guardadas) e
+    // uma regua de zoom. Album cheio = os quadradinhos ficam vermelhos e piscam ao tentar fotografar.
+    private Image[] albumSlots;
+    private Image[] zoomTicks;
+    private float albumPulseAt = -10f;
+    private AlbumController album;
+    private AudioSource osdAudio;
+
+    public static void AlbumFull()
+    {
+        if (instance == null) return;
+        instance.albumPulseAt = Time.unscaledTime;
+        AudioClip clip = Resources.Load<AudioClip>("Sfx/battery_denied");
+        if (clip == null) return;
+        if (instance.osdAudio == null)
+        {
+            instance.osdAudio = instance.gameObject.AddComponent<AudioSource>();
+            instance.osdAudio.playOnAwake = false;
+            instance.osdAudio.spatialBlend = 0f;
+        }
+        instance.osdAudio.PlayOneShot(clip, 0.5f);
+    }
+
+    private void Restyle()
+    {
+        if (band != null) band.gameObject.SetActive(false);
+        if (modeText != null) modeText.transform.parent.gameObject.SetActive(false);
+        if (zoomText != null) zoomText.gameObject.SetActive(false);
+        album = FindFirstObjectByType<AlbumController>();
+
+        Color ink = new Color(0.93f, 0.93f, 0.9f, 0.9f);
+        // Album: quadradinhos no canto superior direito.
+        int slots = album != null ? Mathf.Max(1, album.Max) : 4;
+        RectTransform box = Rect("Album", hud, new Vector2(1f, 1f), new Vector2(-40f, -38f), new Vector2(slots * 26f, 20f));
+        albumSlots = new Image[slots];
+        for (int i = 0; i < slots; i++)
+        {
+            Image frame = Img("Quadro", box, ink);
+            Place(frame.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(slots - 1 - i) * 26f, 0f), new Vector2(20f, 16f));
+            Image inner = Img("Foto", frame.rectTransform, ink);
+            Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 12f));
+            albumSlots[i] = inner;
+        }
+        // Zoom: regua de 10 tracos no canto inferior direito.
+        RectTransform zr = Rect("ReguaZoom", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 9f, 18f));
+        zoomTicks = new Image[10];
+        for (int i = 0; i < 10; i++)
+        {
+            Image tick = Img("Traco", zr, ink);
+            Place(tick.rectTransform, new Vector2(0f, 0f), new Vector2(i * 9f + 2f, 0f), new Vector2(4f, 6f + i * 1.2f));
+            tick.rectTransform.pivot = new Vector2(0f, 0f);
+            zoomTicks[i] = tick;
+        }
+    }
+
+    private void UpdateOsd()
+    {
+        if (albumSlots != null && album != null)
+        {
+            bool full = album.IsFull;
+            float since = Time.unscaledTime - albumPulseAt;
+            bool pulse = since < 0.9f && (!FlashSettings.Enabled || Mathf.Repeat(since * 5f, 1f) < 0.55f);
+            for (int i = 0; i < albumSlots.Length; i++)
+            {
+                bool filled = i < album.Count;
+                Color c = filled ? new Color(0.93f, 0.93f, 0.9f, 0.9f) : new Color(0f, 0f, 0f, 0.6f);
+                if (full) c = pulse ? new Color(1f, 0.25f, 0.2f, 1f) : new Color(0.85f, 0.16f, 0.14f, 0.9f);
+                albumSlots[i].color = c;
+            }
+        }
+        if (zoomTicks != null && photo != null)
+        {
+            int lit = Mathf.RoundToInt(photo.ZoomAmount * (zoomTicks.Length - 1)) + 1;
+            for (int i = 0; i < zoomTicks.Length; i++)
+                zoomTicks[i].color = i < lit ? new Color(0.93f, 0.93f, 0.9f, 0.9f) : new Color(0.93f, 0.93f, 0.9f, 0.25f);
+        }
+    }
+
+    private RectTransform Rect(string name, RectTransform parent, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        RectTransform r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        r.gameObject.layer = parent.gameObject.layer;
+        r.SetParent(parent, false);
+        r.anchorMin = r.anchorMax = r.pivot = anchor;
+        r.anchoredPosition = pos;
+        r.sizeDelta = size;
+        return r;
+    }
+
+    private Image Img(string name, RectTransform parent, Color color)
+    {
+        Image i = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        i.gameObject.layer = parent.gameObject.layer;
+        i.transform.SetParent(parent, false);
+        i.color = color;
+        i.raycastTarget = false;
+        return i;
+    }
+
+    private static void Place(RectTransform r, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        r.anchorMin = r.anchorMax = anchor;
+        r.pivot = anchor;
+        r.anchoredPosition = pos;
+        r.sizeDelta = size;
     }
 
     public void Build()
@@ -185,12 +295,8 @@ public class CameraHudFx : MonoBehaviour
         bool blink = !FlashSettings.Enabled || Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f;
         recDot.enabled = blink;
         recText.text = "REC  " + (secs / 3600).ToString("00") + ":" + (secs / 60 % 60).ToString("00") + ":" + (secs % 60).ToString("00");
-        zoomText.text = "ZOOM " + Mathf.Lerp(1f, 3f, photo.ZoomAmount).ToString("0.0") + "x";
+        UpdateOsd();
 
-        // Faixa clara rolando de baixo para cima e granulado novo a cada poucos quadros.
-        RectTransform parent = (RectTransform)band.rectTransform.parent;
-        float h = parent.rect.height;
-        band.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Repeat(Time.time * 70f, h + 90f) - 45f);
         if (Time.frameCount % 3 == 0)
         {
             Color32[] px = noiseTex.GetPixels32();
