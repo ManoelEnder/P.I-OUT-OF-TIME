@@ -91,6 +91,14 @@ public static class Translations
         new[] { "E o futuro começou a voltar.", "And the future began to come back.", "Y el futuro empezó a volver." },
         new[] { "As fotos voltaram ao arquivo, as câmeras voltaram a ser digitais.", "The photos returned to the archive, cameras became digital again.", "Las fotos volvieron al archivo, las cámaras volvieron a ser digitales." },
         new[] { "Obrigado. A gravação termina aqui.", "Thank you. The recording ends here.", "Gracias. La grabación termina aquí." },
+        new[] { "ESCOLHA UMA FITA", "CHOOSE A TAPE", "ELIGE UNA CINTA" },
+        new[] { "— VAZIA —", "— EMPTY —", "— VACÍA —" },
+        new[] { "FOTOS {0}/{1}   PEÇAS {2}/{3}   {4}", "PHOTOS {0}/{1}   PARTS {2}/{3}   {4}", "FOTOS {0}/{1}   PIEZAS {2}/{3}   {4}" },
+        new[] { "NOVO JOGO (APAGA ESTA FITA)", "NEW GAME (ERASES THIS TAPE)", "NUEVA PARTIDA (BORRA ESTA CINTA)" },
+        new[] { "APAGAR FITA", "DELETE TAPE", "BORRAR CINTA" },
+        new[] { "Gravar um jogo novo por cima desta fita?", "Record a new game over this tape?", "¿Grabar una partida nueva encima de esta cinta?" },
+        new[] { "Apagar esta fita para sempre?", "Delete this tape forever?", "¿Borrar esta cinta para siempre?" },
+        new[] { "[↑↓] escolher   [ENTER] confirmar   [ESC] voltar", "[↑↓] select   [ENTER] confirm   [ESC] back", "[↑↓] elegir   [ENTER] confirmar   [ESC] volver" },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },

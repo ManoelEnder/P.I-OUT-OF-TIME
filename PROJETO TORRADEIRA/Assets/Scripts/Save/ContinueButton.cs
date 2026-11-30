@@ -18,7 +18,7 @@ public static class ContinueButton
 
     private static void TryInstall(Scene s)
     {
-        if (s.name != "Menu" || !GameSave.Exists) return;
+        if (s.name != "Menu") return;
 
         Button play = null;
         foreach (Button b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -27,6 +27,11 @@ public static class ContinueButton
             if (label != null && label.text.Trim().ToUpperInvariant() is "PLAY" or "JUGAR") { play = b; break; }
         }
         if (play == null || play.transform.parent.Find("Continuar") != null) return;
+
+        // JOGAR abre a escolha de slots (novo jogo / continuar / apagar).
+        play.onClick = new Button.ButtonClickedEvent();
+        play.onClick.AddListener(SaveSlotsPanel.Open);
+        if (!GameSave.Exists) return;
 
         Transform parent = play.transform.parent;
         GameObject copy = Object.Instantiate(play.gameObject, parent);

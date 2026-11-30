@@ -18,7 +18,9 @@ public class GameSave : MonoBehaviour
     [Serializable]
     private class Data
     {
-        public int version = 1;
+        public int version = 2;
+        public long savedAt;           // DateTime.Ticks (UTC) do ultimo save
+        public int piecesRequired, photosRequired;
         public float px, py, pz, ry;
         public int photos, pieces, battery = -1, photoCount, deaths;
         public List<string> locations = new List<string>();
@@ -28,10 +30,103 @@ public class GameSave : MonoBehaviour
     }
 
     private const string GameScene = "Principal";
-    private static string FilePath => Path.Combine(Application.persistentDataPath, "progresso.json");
+    // ---------- Slots ----------
+    // 3 slots: progresso_1.json ... progresso_3.json. O save antigo (progresso.json, um slot so)
+    // vira o slot 1 na primeira vez (migracao, versao 1 -> 2).
+    public const int SlotCount = 3;
+    public static int ActiveSlot { get; set; } = 1;
 
-    public static bool Exists => File.Exists(FilePath);
+    private static string SlotPath(int slot) => Path.Combine(Application.persistentDataPath, "progresso_" + slot + ".json");
+    private static string FilePath => SlotPath(ActiveSlot);
+    private static string LegacyPath => Path.Combine(Application.persistentDataPath, "progresso.json");
+
+    public static bool SlotExists(int slot) { Migrate(); return File.Exists(SlotPath(slot)); }
+
+    public static bool Exists
+    {
+        get
+        {
+            for (int i = 1; i <= SlotCount; i++)
+                if (SlotExists(i)) return true;
+            return false;
+        }
+    }
+
     public static bool Continuing { get; private set; }
+
+    public struct SlotInfo
+    {
+        public bool used;
+        public int photos, photosRequired, pieces, piecesRequired;
+        public DateTime savedAt;
+    }
+
+    public static SlotInfo Peek(int slot)
+    {
+        SlotInfo info = new SlotInfo();
+        if (!SlotExists(slot)) return info;
+        try
+        {
+            Data d = JsonUtility.FromJson<Data>(File.ReadAllText(SlotPath(slot)));
+            info.used = d != null;
+            if (d == null) return info;
+            info.photos = d.photos;
+            info.pieces = d.pieces;
+            info.photosRequired = d.photosRequired;
+            info.piecesRequired = d.piecesRequired;
+            info.savedAt = d.savedAt > 0 ? new DateTime(d.savedAt, DateTimeKind.Utc).ToLocalTime() : File.GetLastWriteTime(SlotPath(slot));
+        }
+        catch (Exception e) { Debug.LogWarning("GameSave: slot " + slot + " invalido: " + e.Message); }
+        return info;
+    }
+
+    public static int MostRecentSlot()
+    {
+        int best = -1;
+        DateTime when = DateTime.MinValue;
+        for (int i = 1; i <= SlotCount; i++)
+        {
+            SlotInfo s = Peek(i);
+            if (s.used && s.savedAt > when) { when = s.savedAt; best = i; }
+        }
+        return best;
+    }
+
+    private static bool migrated;
+
+    private static void Migrate()
+    {
+        if (migrated) return;
+        migrated = true;
+        try
+        {
+            if (File.Exists(LegacyPath) && !File.Exists(SlotPath(1)))
+                File.Move(LegacyPath, SlotPath(1));
+        }
+        catch (Exception e) { Debug.LogWarning("GameSave: migracao falhou: " + e.Message); }
+    }
+
+    public static void ContinueGame(int slot)
+    {
+        ActiveSlot = slot;
+        Continuing = true;
+        LoadingScreen.Load(GameScene);
+    }
+
+    // Novo jogo no slot (apaga o que tinha): abre a cutscene de abertura.
+    public static void NewGame(int slot)
+    {
+        ActiveSlot = slot;
+        Continuing = false;
+        Delete(slot);
+        LoadingScreen.Load("IntroCutsceneVideo");
+    }
+
+    public static void Delete(int slot)
+    {
+        try { if (File.Exists(SlotPath(slot))) File.Delete(SlotPath(slot)); }
+        catch (Exception e) { Debug.LogWarning("GameSave: " + e.Message); }
+    }
 
     private static GameSave instance;
     private float nextPeriodic;
@@ -39,10 +134,11 @@ public class GameSave : MonoBehaviour
     private bool ready;
 
     // ---------- API ----------
+    // Continuar = slot salvo mais recentemente.
     public static void ContinueGame()
     {
-        Continuing = true;
-        LoadingScreen.Load(GameScene);
+        int slot = MostRecentSlot();
+        if (slot > 0) ContinueGame(slot);
     }
 
     public static void Delete()
@@ -151,6 +247,8 @@ public class GameSave : MonoBehaviour
                 d.photos = m.GetPhotoCount();
                 d.pieces = m.GetPieceCount();
                 d.locations.AddRange(m.PhotographedLocationIds);
+                d.piecesRequired = m.PiecesRequired;
+                d.photosRequired = m.PhotosRequired;
             }
             foreach (TemporalObjectPickup t in FindObjectsByType<TemporalObjectPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (t.IsCollected) d.collectedPieces.Add(Id(t.transform));
@@ -168,6 +266,7 @@ public class GameSave : MonoBehaviour
                         d.album.Add(Png(ph.Texture));
             d.deaths = PlayerRespawn.Deaths;
 
+            d.savedAt = DateTime.UtcNow.Ticks;
             string json = JsonUtility.ToJson(d);
             string path = FilePath;
             // Escrever no disco fora da thread principal (sem engasgo ao salvar).
