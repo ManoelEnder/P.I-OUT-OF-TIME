@@ -188,7 +188,10 @@ public class TemporalEraserController : MonoBehaviour
             vision = GetComponent<TemporalEraserVision>();
 
         ApplyThreatTuning();
+        GameSettings.Changed += ApplyThreatTuning;
     }
+
+    private void OnDestroy() => GameSettings.Changed -= ApplyThreatTuning;
 
     // Valores da cena eram faceis de despistar. Garante um minimo de agressividade
     // (sobrescreve o que estiver serializado so quando for mais "bonzinho").
@@ -196,16 +199,76 @@ public class TemporalEraserController : MonoBehaviour
     {
         // Equilibrio: perigoso, mas da para despistar quebrando a linha de visao e
         // se escondendo. Correndo (6) o jogador abre distancia; andando (3.5) nao.
-        chaseSpeed = Mathf.Clamp(chaseSpeed, 4.4f, 4.8f);
-        roamingSpeed = Mathf.Max(roamingSpeed, 2.2f);
-        searchSpeed = Mathf.Clamp(searchSpeed, 3f, 3.4f);
-        reactionTime = Mathf.Clamp(reactionTime, 0.2f, 0.3f);
-        loseSightGrace = Mathf.Clamp(loseSightGrace, 1f, 1.4f);
-        searchDuration = Mathf.Clamp(searchDuration, 7f, 9f);
+        // Valores vem da dificuldade (Resources/Difficulty). Ver docs/DIFICULDADE.md.
+        DifficultyProfile d = DifficultyProfile.Current;
+        chaseSpeed = d.chaseSpeed;
+        roamingSpeed = d.roamingSpeed;
+        searchSpeed = d.searchSpeed;
+        reactionTime = d.reactionTime;
+        loseSightGrace = d.loseSightGrace;
+        searchDuration = d.searchDuration;
         searchAttempts = Mathf.Clamp(searchAttempts, 2, 4);
-        hearSprint = Mathf.Clamp(hearSprint, 9f, 12f);
-        hearWalk = Mathf.Clamp(hearWalk, 2.5f, 3.5f);
-        activationDelay = Mathf.Min(activationDelay, 3f); // antes ficava 12 s parado no comeco
+        hearSprint = d.hearSprint;
+        hearWalk = d.hearWalk;
+        activationDelay = Mathf.Min(activationDelay, 3f);
+    }
+
+    // ---------- Debug, barulho e esconderijo ----------
+    public string StateName => inspectSpot != null ? "Inspect" : currentState.ToString();
+    public float SightProgress => reactionTime > 0f ? Mathf.Clamp01(sightTimer / reactionTime) : 0f;
+    public float HearWalkRange => hearWalk;
+    public float HearSprintRange => hearSprint;
+
+    private HidingSpot inspectSpot;
+    private float inspectWaitUntil = -1f;
+
+    // Barulho (objeto arremessado, porta batendo): vai investigar se estiver no raio.
+    public void HearNoise(Vector3 position, float radius)
+    {
+        if (!isActiveAndEnabled || IsFleeing || currentState == State.Chasing) return;
+        if (Vector3.Distance(transform.position, position) > radius) return;
+        lastKnownPlayerPosition = position;
+        lastSeenTime = Time.time;
+        StartSearching();
+    }
+
+    // O jogador entrou num esconderijo. Se ele viu, vai ate la conferir; senao perde o rastro.
+    public void OnPlayerHid(HidingSpot spot, bool seen)
+    {
+        if (seen)
+        {
+            inspectSpot = spot;
+            inspectWaitUntil = -1f;
+            lastKnownPlayerPosition = spot.EntryPoint;
+            StartSearching();
+            agent.SetDestination(ReachablePoint(spot.EntryPoint));
+        }
+        else if (currentState == State.Chasing)
+        {
+            StartSearching();
+        }
+    }
+
+    private bool UpdateInspect()
+    {
+        if (inspectSpot == null) return false;
+        if (!PlayerHiding.IsHidden || PlayerHiding.Spot != inspectSpot)
+        {
+            inspectSpot = null;
+            return false;
+        }
+        agent.speed = searchSpeed;
+        if (!HasReachedDestination()) return true;
+        if (inspectWaitUntil < 0f) inspectWaitUntil = Time.time + 1.4f;   // para e "escuta"
+        if (Time.time < inspectWaitUntil) { agent.isStopped = true; return true; }
+        agent.isStopped = false;
+        HidingSpot spot = inspectSpot;
+        inspectSpot = null;
+        if (Random.value < DifficultyProfile.Current.hideCheckChance)
+            spot.RevealedByEnemy();
+        else
+            ReturnToRoaming();
+        return true;
     }
 
     [Header("Caca")]
@@ -451,6 +514,9 @@ public class TemporalEraserController : MonoBehaviour
 
     private void UpdateSearching(bool sees)
     {
+        if (UpdateInspect())
+            return;
+
         searchTimer -= Time.deltaTime;
 
         if (Notice(sees, reactionTime * 0.4f))

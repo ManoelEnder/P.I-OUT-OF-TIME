@@ -15,6 +15,7 @@ public class CameraFlashlight : MonoBehaviour
 
     public static CameraFlashlight Instance { get; private set; }
     public bool IsOn { get; private set; }
+    private static bool warned;
 
     [SerializeField, HideInInspector] private Light spot;
     private CameraBattery battery;
@@ -95,6 +96,12 @@ public class CameraFlashlight : MonoBehaviour
 
         if (IsOn && !CameraOpen)
             Set(false, true);
+
+        if (GameInput.Pressed(GameInput.Flashlight) && CameraOpen && !IsOn && !warned)
+        {
+            warned = true;
+            SubtitleSystem.ShowTimed(Speaker.Player, Localization.T("Com a luz acesa ele vai me ver de longe..."), 2.6f);
+        }
 
         if (GameInput.Pressed(GameInput.Flashlight) && CameraOpen)
         {

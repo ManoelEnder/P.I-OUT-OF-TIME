@@ -29,14 +29,32 @@ public class TemporalEraserVision : MonoBehaviour
 
     private void Awake()
     {
-        // Valores da cena eram curtos demais (10 m, 90 graus): ele ficava "cego" com o
-        // jogador parado na frente dele.
-        detectionDistance = Mathf.Max(detectionDistance, 16f);
-        fieldOfView = Mathf.Max(fieldOfView, 120f);
-        peripheralDetectionDistance = Mathf.Max(peripheralDetectionDistance, 6f);
-        senseDistance = Mathf.Max(senseDistance, 2.2f);
+        ApplyDifficulty();
+        GameSettings.Changed += ApplyDifficulty;
         if (Camera.main != null) cameraRoot = Camera.main.transform; // so a camera (a hierarquia agora tem grupos)
     }
+
+    private void OnDestroy() => GameSettings.Changed -= ApplyDifficulty;
+
+    // Alcance e angulo vem da dificuldade escolhida.
+    public void ApplyDifficulty()
+    {
+        DifficultyProfile d = DifficultyProfile.Current;
+        detectionDistance = d.visionDistance;
+        fieldOfView = d.visionAngle;
+        peripheralDetectionDistance = d.peripheralDistance;
+        senseDistance = Mathf.Max(senseDistance, 2.2f);
+    }
+
+    // Lanterna ligada: ele te ve de mais longe (o dilema enxergar x ser visto).
+    public float EffectiveRange => detectionDistance * (FlashlightOn ? DifficultyProfile.Current.flashlightVisionMultiplier : 1f);
+    public float BaseRange => detectionDistance;
+    public float FieldOfView => fieldOfView;
+    public float PeripheralRange => peripheralDetectionDistance;
+    public float PeripheralFieldOfView => peripheralFieldOfView;
+    public float SenseRange => senseDistance;
+    public Vector3 EyePosition => eyePoint != null ? eyePoint.position : transform.position + Vector3.up * 1.7f;
+    private static bool FlashlightOn => CameraFlashlight.Instance != null && CameraFlashlight.Instance.IsOn;
     private readonly RaycastHit[] hits = new RaycastHit[8];
 
     public bool CanSeePlayer()
@@ -44,12 +62,16 @@ public class TemporalEraserVision : MonoBehaviour
         if (player == null || eyePoint == null)
             return false;
 
+        // Escondido (armario, embaixo da mesa): so e visto se ele abrir o esconderijo.
+        if (PlayerHiding.IsHidden)
+            return false;
+
         Vector3 eye = eyePoint.position;
         Vector3 toPlayer = player.position - eye;
         toPlayer.y = 0f;
         float flatDistance = toPlayer.magnitude;
 
-        if (flatDistance > detectionDistance)
+        if (flatDistance > EffectiveRange)
             return false;
 
         // Direcao do corpo (o EyePoint pode girar com a animacao/jumpscare).

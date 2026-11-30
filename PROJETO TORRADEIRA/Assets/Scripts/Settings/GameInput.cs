@@ -9,7 +9,7 @@ public static class GameInput
     private const string SaveKey = "Opt_Bindings";
     private static InputActionMap map;
 
-    public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album,
+    public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album, Throw,
                                Missions, Flashlight, Radar, Pause, Pee, Delete, Confirm, Cancel;
 
     // Acoes que aparecem na tela de troca de teclas (nome mostrado passa pela traducao).
@@ -17,7 +17,7 @@ public static class GameInput
     {
         ("Interagir", "Interact"), ("Abrir/fechar visor", "Camera"), ("Tirar foto", "Shoot"), ("Álbum", "Album"),
         ("Missões", "Missions"), ("Lanterna", "Flashlight"), ("Levantar radar", "Radar"), ("Correr", "Sprint"),
-        ("Pular", "Jump"),
+        ("Pular", "Jump"), ("Arremessar", "Throw"),
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -48,6 +48,7 @@ public static class GameInput
         Radar = Button("Radar", "<Keyboard>/q", "<Gamepad>/rightShoulder");
         Pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
         Pee = Button("Pee", "<Keyboard>/u", "<Gamepad>/rightStickPress");
+        Throw = Button("Throw", "<Keyboard>/g", "<Gamepad>/dpad/left");
         Delete = Button("Delete", "<Keyboard>/x", "<Gamepad>/buttonNorth");
         Delete.AddBinding("<Keyboard>/delete");
         Delete.AddBinding("<Keyboard>/backspace");
@@ -199,6 +200,7 @@ public static class GameInput
         Add(BindingText("Missions", false), "Missões");
         Add(BindingText("Radar", false), "Levantar radar");
         Add(BindingText("Flashlight", false), "Lanterna (com o visor)");
+        Add(BindingText("Throw", false), "Arremessar (distrai)");
         Add(BindingText("Pause", false), "Pausar");
         return sb.ToString().TrimEnd();
     }

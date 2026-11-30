@@ -113,6 +113,9 @@ public static class Translations
         new[] { "LOCAL REGISTRADO", "PLACE RECORDED", "LUGAR REGISTRADO" },
         new[] { "FOTO RECUSADA", "PHOTO REJECTED", "FOTO RECHAZADA" },
         new[] { "Isso daria uma boa foto.", "That would make a good photo.", "Eso sería una buena foto." },
+        new[] { "Arremessar", "Throw", "Lanzar" },
+        new[] { "Arremessar (distrai)", "Throw (distraction)", "Lanzar (distrae)" },
+        new[] { "Com a luz acesa ele vai me ver de longe...", "With the light on, he'll see me from far away...", "Con la luz encendida me va a ver desde lejos..." },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f05456a76b3e48b2a58177ad7ec9a4a7, type: 3}
+  m_Name: Hard
+  m_EditorClassIdentifier: 
+  chaseSpeed: 5.3
+  roamingSpeed: 2.6
+  searchSpeed: 3.8
+  visionDistance: 20
+  visionAngle: 140
+  peripheralDistance: 7.5
+  hearWalk: 4.0
+  hearSprint: 15
+  reactionTime: 0.15
+  loseSightGrace: 1.8
+  searchDuration: 12
+  hideCheckChance: 0.85
+  flashlightVisionMultiplier: 1.9

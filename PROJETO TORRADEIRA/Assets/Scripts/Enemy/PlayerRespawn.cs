@@ -29,6 +29,7 @@ public static class PlayerRespawn
         PlayerMovement player = Object.FindFirstObjectByType<PlayerMovement>();
         TemporalEraserController enemy = Object.FindFirstObjectByType<TemporalEraserController>();
         if (player == null) return false;
+        PlayerHiding.Clear();
 
         // Desfaz o que o jumpscare deixou travado.
         // O jumpscare desliga o Cinemachine para controlar a camera: liga de novo
