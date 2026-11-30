@@ -39,6 +39,12 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
         }
     }
 
+    public void SetBaseText(string text)
+    {
+        baseText = text;
+        ApplyLabel(hovered);
+    }
+
     private void OnDisable()
     {
         hovered = false;

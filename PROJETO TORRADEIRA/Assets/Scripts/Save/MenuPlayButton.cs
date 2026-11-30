@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public static class ContinueButton
+public static class MenuPlayButton
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -22,38 +22,9 @@ public static class ContinueButton
             TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
             if (label != null && label.text.Trim().ToUpperInvariant() is "PLAY" or "JUGAR") { play = b; break; }
         }
-        if (play == null || play.transform.parent.Find("Continue") != null) return;
+        if (play == null) return;
 
         play.onClick = new Button.ButtonClickedEvent();
         play.onClick.AddListener(SaveSlotsPanel.Open);
-        if (!GameSave.Exists) return;
-
-        Transform parent = play.transform.parent;
-        GameObject copy = Object.Instantiate(play.gameObject, parent);
-        copy.name = "Continue";
-        Button cont = copy.GetComponent<Button>();
-        cont.onClick = new Button.ButtonClickedEvent();
-        cont.onClick.AddListener(GameSave.ContinueGame);
-        foreach (TMP_Text t in copy.GetComponentsInChildren<TMP_Text>(true))
-            t.text = "CONTINUAR";
-
-        RectTransform first = (RectTransform)play.transform;
-        float top = first.anchoredPosition.y;
-        System.Collections.Generic.List<RectTransform> rows = new System.Collections.Generic.List<RectTransform> { (RectTransform)copy.transform };
-        foreach (Transform child in parent)
-        {
-            if (child == copy.transform || child.GetComponent<Button>() == null) continue;
-            rows.Add((RectTransform)child);
-        }
-        rows.Sort((a, b) => a == (RectTransform)copy.transform ? -1 : b == (RectTransform)copy.transform ? 1 : b.anchoredPosition.y.CompareTo(a.anchoredPosition.y));
-        float step = 82f;
-        for (int i = 0; i < rows.Count; i++)
-        {
-            rows[i].sizeDelta = new Vector2(rows[i].sizeDelta.x, Mathf.Min(rows[i].sizeDelta.y, 74f));
-            rows[i].anchoredPosition = new Vector2(rows[i].anchoredPosition.x, top - i * step);
-        }
-
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(copy);
     }
 }

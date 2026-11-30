@@ -1,14 +1,11 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public class MenuOptionsButton : MonoBehaviour
 {
-    private TextMeshProUGUI label;
-    private bool hover;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
@@ -19,49 +16,42 @@ public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
     private static void TryInstall(Scene s)
     {
         if (s.name != "Menu" || FindFirstObjectByType<MenuOptionsButton>() != null) return;
-        GameObject root = new GameObject("OptionsButton", typeof(RectTransform));
-        Canvas c = root.AddComponent<Canvas>();
-        c.renderMode = RenderMode.ScreenSpaceOverlay;
-        c.sortingOrder = 500;
-        CanvasScaler cs = root.AddComponent<CanvasScaler>();
-        cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        cs.referenceResolution = new Vector2(1920, 1080);
-        cs.matchWidthOrHeight = 0.5f;
-        root.AddComponent<GraphicRaycaster>();
-        if (EventSystem.current == null)
-            new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+        GameObject screen = GameObject.Find("MenuScreen");
+        if (screen == null) return;
+        Transform credits = screen.transform.Find("Credits");
+        Transform quit = screen.transform.Find("Leave");
+        if (credits == null || quit == null) return;
 
-        GameObject btn = new GameObject("Options", typeof(RectTransform), typeof(Image));
-        btn.transform.SetParent(root.transform, false);
-        RectTransform r = (RectTransform)btn.transform;
-        r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
-        r.anchoredPosition = new Vector2(-96f, -54f);
-        r.sizeDelta = new Vector2(360f, 56f);
-        btn.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);
+        GameObject go = Instantiate(credits.gameObject, credits.parent);
+        go.name = "Options";
+        go.transform.SetSiblingIndex(quit.GetSiblingIndex());
+        string text = Localization.T("OPTIONS");
+        foreach (TMP_Text t in go.GetComponentsInChildren<TMP_Text>(true)) t.text = text;
+        ButtonHoverEffect hover = go.GetComponent<ButtonHoverEffect>();
+        if (hover != null) hover.SetBaseText(text);
+        Button b = go.GetComponent<Button>();
+        b.onClick = new Button.ButtonClickedEvent();
+        MenuOptionsButton mob = go.AddComponent<MenuOptionsButton>();
+        b.onClick.AddListener(mob.OpenOptions);
 
-        MenuOptionsButton b = btn.AddComponent<MenuOptionsButton>();
-        LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
-        b.label = new GameObject("Texto", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-        b.label.transform.SetParent(btn.transform, false);
-        RectTransform lr = b.label.rectTransform;
-        lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.offsetMin = lr.offsetMax = Vector2.zero;
-        if (art != null && art.font != null) b.label.font = art.font;
-        b.label.fontSize = 30f;
-        b.label.alignment = TextAlignmentOptions.MidlineRight;
-        b.label.raycastTarget = false;
-        b.Refresh();
-    }
-
-    private void Refresh()
-    {
-        if (label == null) return;
-        string arrow = hover ? "<color=#D23A32>▶</color> " : "  ";
-        label.text = arrow + Localization.T("OPÇÕES") + "  <color=#8C8C88>[F2]</color>";
+        List<RectTransform> rows = new List<RectTransform>();
+        foreach (Transform child in screen.transform)
+            if (child.GetComponent<Button>() != null) rows.Add((RectTransform)child);
+        rows.Sort((x, y) => x.GetSiblingIndex().CompareTo(y.GetSiblingIndex()));
+        float top = float.MinValue;
+        foreach (RectTransform r in rows) top = Mathf.Max(top, r.anchoredPosition.y);
+        float step = 78f;
+        top = Mathf.Min(top, -88f);
+        for (int i = 0; i < rows.Count; i++)
+        {
+            rows[i].sizeDelta = new Vector2(rows[i].sizeDelta.x, Mathf.Min(rows[i].sizeDelta.y, 72f));
+            rows[i].anchoredPosition = new Vector2(rows[i].anchoredPosition.x, top - i * step);
+        }
     }
 
     private void Update()
     {
-        if (OptionsMenu.IsOpen) return;
+        if (OptionsMenu.IsOpen || SaveSlotsPanel.IsOpen) return;
         var k = UnityEngine.InputSystem.Keyboard.current;
         var g = UnityEngine.InputSystem.Gamepad.current;
         if ((k != null && k.f2Key.wasPressedThisFrame) || (g != null && g.selectButton.wasPressedThisFrame))
@@ -70,10 +60,7 @@ public class MenuOptionsButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private void OpenOptions()
     {
-        OptionsMenu.Open(Refresh);
+        if (OptionsMenu.IsOpen || SaveSlotsPanel.IsOpen) return;
+        OptionsMenu.Open(null);
     }
-
-    public void OnPointerEnter(PointerEventData e) { hover = true; Refresh(); }
-    public void OnPointerExit(PointerEventData e) { hover = false; Refresh(); }
-    public void OnPointerClick(PointerEventData e) => OpenOptions();
 }

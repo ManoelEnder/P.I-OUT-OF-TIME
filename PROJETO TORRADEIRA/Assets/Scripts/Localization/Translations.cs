@@ -1,6 +1,6 @@
 public static class Translations
 {
-    public static readonly string[] ExactOnly = { "PLAY", "CREDITS", "QUIT", "Menu" };
+    public static readonly string[] ExactOnly = { "PLAY", "CREDITS", "QUIT", "OPTIONS", "Menu" };
 
     public static readonly string[][] Entries =
     {
@@ -90,6 +90,10 @@ public static class Translations
         new[] { "FOTOS {0}/{1}   PEÇAS {2}/{3}   {4}", "PHOTOS {0}/{1}   PARTS {2}/{3}   {4}", "FOTOS {0}/{1}   PIEZAS {2}/{3}   {4}" },
         new[] { "NOVO JOGO (APAGA ESTA FITA)", "NEW GAME (ERASES THIS TAPE)", "NUEVA PARTIDA (BORRA ESTA CINTA)" },
         new[] { "APAGAR FITA", "DELETE TAPE", "BORRAR CINTA" },
+        new[] { "NOVO JOGO", "NEW GAME", "NUEVA PARTIDA" },
+        new[] { "VAZIA", "EMPTY", "VACÍA" },
+        new[] { "FOTOS {0}/{1}  PEÇAS {2}/{3}", "PHOTOS {0}/{1}  PARTS {2}/{3}", "FOTOS {0}/{1}  PIEZAS {2}/{3}" },
+        new[] { "VOLTAR", "BACK", "VOLVER" },
         new[] { "Gravar um jogo novo por cima desta fita?", "Record a new game over this tape?", "¿Grabar una partida nueva encima de esta cinta?" },
         new[] { "Apagar esta fita para sempre?", "Delete this tape forever?", "¿Borrar esta cinta para siempre?" },
         new[] { "[↑↓] escolher   [ENTER] confirmar   [ESC] voltar", "[↑↓] select   [ENTER] confirm   [ESC] back", "[↑↓] elegir   [ENTER] confirmar   [ESC] volver" },
@@ -414,5 +418,6 @@ public static class Translations
         new[] { "PLAY", "PLAY", "JUGAR" },
         new[] { "CREDITS", "CREDITS", "CRÉDITOS" },
         new[] { "QUIT", "QUIT", "SALIR" },
+        new[] { "OPTIONS", "OPTIONS", "OPCIONES" },
     };
 }
