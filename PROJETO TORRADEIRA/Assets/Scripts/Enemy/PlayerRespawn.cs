@@ -14,7 +14,11 @@ public static class PlayerRespawn
     private const float MinPathDistance = 30f;    // andando pelo NavMesh
 
     public static int Deaths { get; private set; }
-    public static void ResetDeaths() => Deaths = 0;
+    public static void ResetDeaths()
+    {
+        Deaths = 0;
+        ScientistRadio.ResetCameraLosses();
+    }
     public static void RestoreDeaths(int value) => Deaths = Mathf.Max(0, value);
 
     // So para a cena de teste do cientista.

@@ -139,6 +139,14 @@ public class CameraBlink : MonoBehaviour
 
     private IEnumerator AnimateClose()
     {
+        // Superaquecimento tem animacao propria (vidro rachando), sem o diafragma.
+        if (overheatClose)
+        {
+            yield return OverheatBreak();
+            animationCoroutine = null;
+            yield break;
+        }
+
         SetScreenFade(0f);
         SetIrisActive(true);
 
@@ -318,27 +326,315 @@ public class CameraBlink : MonoBehaviour
     }
 
     // Superaquecimento: a camera sai do rosto e escorrega das maos, girando para fora da tela.
+    // ---------- Superaquecimento: quebra, queima a mao e cai ----------
+    // 1) No visor: o vidro RACHA com um estalo, a imagem treme e "cozinha" (laranja -> escuro).
+    // 2) Nas maos: a camera esta quente demais -> as maos tremem, ela fica em brasa,
+    //    solta fumaca e faiscas, e a borda da tela esquenta.
+    // 3) O jogador LARGA: ela cai com peso, girando, e se ouve ela batendo no chao.
+    private AudioSource sfx;
+    private static Texture2D crackTex, edgeTex, dotTex;
+
+    private void PlaySfx(string path, float volume)
+    {
+        AudioClip clip = Resources.Load<AudioClip>(path);
+        if (clip == null) return;
+        if (sfx == null)
+        {
+            sfx = gameObject.AddComponent<AudioSource>();
+            sfx.playOnAwake = false;
+            sfx.spatialBlend = 0f;
+            sfx.ignoreListenerPause = true;
+        }
+        sfx.PlayOneShot(clip, volume);
+    }
+
+    private IEnumerator OverheatBreak()
+    {
+        SetIrisActive(false);
+        RectTransform host = HostRect();
+        if (host == null)
+        {
+            SetScreenFade(1f);
+            yield break;
+        }
+
+        PlaySfx("Sfx/overheat_crack", 0.9f);
+        float calm = FlashSettings.Enabled ? 1f : 0.5f;
+        RawImage warm = Overlay(host, "VisorQuente", null, new Color(1f, 0.5f, 0.2f, 0f));
+        RawImage crack = Overlay(host, "VisorRachado", CrackTexture(), Color.white);
+
+        const float duration = 0.7f;
+        float next = 0f;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float k = t / duration;
+            if (t >= next)
+            {
+                // Tranco forte no impacto que vai diminuindo (em degraus de pixel).
+                next = t + 0.03f;
+                float s = (1f - k) * 18f * calm;
+                Vector2 j = new Vector2(Mathf.Round(Random.Range(-s, s) / 3f) * 3f, Mathf.Round(Random.Range(-s, s) / 3f) * 3f);
+                crack.rectTransform.anchoredPosition = j;
+                warm.rectTransform.anchoredPosition = j;
+            }
+            // Imagem cozinhando: esquenta em laranja e vai escurecendo.
+            warm.color = new Color(Mathf.Lerp(1f, 0.3f, k), Mathf.Lerp(0.5f, 0.06f, k), Mathf.Lerp(0.2f, 0.02f, k), Mathf.Lerp(0.2f, 0.97f, k * k));
+            SetHUDAlpha(1f - k * 2f);
+            yield return null;
+        }
+
+        SetHUDAlpha(0f);
+        SetScreenFade(1f);
+        Destroy(crack.gameObject);
+        Destroy(warm.gameObject);
+    }
+
+    private class Particle
+    {
+        public RectTransform rect;
+        public RawImage img;
+        public Vector2 vel;
+        public float life, age;
+        public bool spark;
+    }
+
+    // Mais "camera na mao" do que desenho animado: sem giro, sem pulinho, sem faiscas.
+    // A mao da um solavanco de dor, segura um instante tremendo de leve e solta;
+    // a camera escorrega para baixo com peso, inclinando pouco, borrada pela velocidade.
     private IEnumerator DropCamera()
     {
-        yield return RaiseCamera(false, 0.22f);
+        yield return RaiseCamera(false, 0.16f);
 
         RectTransform rect = held.rectTransform;
         RectTransform host = HostRect();
         float height = host != null ? host.rect.height : 1080f;
         SetHeldVisible(true);
 
+        float calm = FlashSettings.Enabled ? 1f : 0.5f;
         Vector2 start = new Vector2(0f, -height * 0.18f);
-        for (float time = 0f; time < 0.55f; time += Time.unscaledDeltaTime)
+        RawImage heat = host != null ? Overlay(host, "CalorNaTela", EdgeTexture(), new Color(1f, 0.35f, 0.1f, 0f)) : null;
+        if (heat != null) heat.rectTransform.SetSiblingIndex(held.rectTransform.GetSiblingIndex());
+        PlaySfx("Sfx/overheat_sizzle", 0.7f);
+
+        // 1) Solavanco de dor (mao recua para baixo e volta) e tremor pequeno segurando.
+        const float hold = 0.45f;
+        float next = 0f;
+        Vector2 jitter = Vector2.zero;
+        for (float t = 0f; t < hold; t += Time.unscaledDeltaTime)
         {
-            float t = Mathf.Clamp01(time / 0.55f);
-            float fall = t * t;
-            rect.anchoredPosition = start + new Vector2(t * 160f, -fall * height * 0.9f);
-            rect.localRotation = Quaternion.Euler(0f, 0f, -fall * 55f);
-            rect.localScale = Vector3.one;
+            float k = t / hold;
+            float jolt = t < 0.12f ? Mathf.Sin(t / 0.12f * Mathf.PI) * height * 0.035f : 0f;
+            if (t >= next)
+            {
+                next = t + 0.04f;
+                float a = Mathf.Lerp(2f, 5f, k) * calm;
+                jitter = new Vector2(Random.Range(-a, a), Random.Range(-a, a) * 0.5f);
+            }
+            rect.anchoredPosition = start + jitter + Vector2.down * jolt;
+            rect.localRotation = Quaternion.Euler(0f, 0f, jitter.x * 0.25f);
+            held.color = Color.Lerp(Color.white, new Color(1f, 0.72f, 0.62f), k);
+            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f * k);
             yield return null;
         }
 
+        // 2) Solta: escorrega para baixo com peso, inclinando um pouco para o lado.
+        float side = Random.value < 0.5f ? -1f : 1f;
+        Vector2 pos = rect.anchoredPosition;
+        Vector2 vel = new Vector2(side * height * 0.06f, -height * 0.25f);
+        float gravity = height * 5.5f;
+        float fall = 0f;
+        while (pos.y > -height * 0.5f - rect.sizeDelta.y * 0.6f && fall < 1f)
+        {
+            float dt = Time.unscaledDeltaTime;
+            fall += dt;
+            vel.y -= gravity * dt;
+            pos += vel * dt;
+            rect.anchoredPosition = pos;
+            rect.localRotation = Quaternion.Euler(0f, 0f, side * Mathf.Lerp(0f, 14f, Mathf.Clamp01(fall / 0.3f)));
+            // Borrado de movimento: estica um pouco na vertical conforme ganha velocidade.
+            float stretch = Mathf.Clamp(-vel.y / height * 0.12f, 0f, 0.25f);
+            rect.localScale = new Vector3(1f - stretch * 0.3f, 1f + stretch, 1f);
+            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f);
+            yield return null;
+        }
         SetHeldVisible(false);
+        held.color = Color.white;
+        rect.localRotation = Quaternion.identity;
+        rect.localScale = Vector3.one;
+
+        // 3) Bate no chao (fora da tela) e o calor da mao some devagar.
+        bool hit = false;
+        for (float t = 0f; t < 1.2f; t += Time.unscaledDeltaTime)
+        {
+            if (!hit && t >= 0.08f) { hit = true; PlaySfx("Sfx/camera_drop", 0.85f); }
+            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f * (1f - t / 1.2f));
+            yield return null;
+        }
+        if (heat != null) Destroy(heat.gameObject);
+    }
+
+    private Particle Spawn(RectTransform host, RectTransform cam, bool spark)
+    {
+        GameObject go = new GameObject(spark ? "Faisca" : "Fumaca", typeof(RectTransform), typeof(RawImage));
+        go.layer = cam.gameObject.layer;
+        go.transform.SetParent(host != null ? host : cam.parent, false);
+        RawImage img = go.GetComponent<RawImage>();
+        img.texture = DotTexture();
+        img.raycastTarget = false;
+        RectTransform r = img.rectTransform;
+        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+        float w = cam.sizeDelta.x * cam.localScale.x;
+        // Sai da parte de cima da camera (onde ficam os circuitos).
+        r.anchoredPosition = cam.anchoredPosition + new Vector2(Random.Range(-w * 0.35f, w * 0.35f), cam.sizeDelta.y * 0.25f);
+        Particle p = new Particle { rect = r, img = img, spark = spark, age = 0f };
+        if (spark)
+        {
+            float size = Mathf.Round(Random.Range(4f, 8f));
+            r.sizeDelta = new Vector2(size, size);
+            img.color = new Color(1f, Random.Range(0.55f, 0.85f), 0.2f, 1f);
+            p.vel = new Vector2(Random.Range(-320f, 320f), Random.Range(180f, 420f));
+            p.life = Random.Range(0.25f, 0.5f);
+        }
+        else
+        {
+            float size = Mathf.Round(Random.Range(14f, 26f));
+            r.sizeDelta = new Vector2(size, size);
+            float g = Random.Range(0.25f, 0.45f);
+            img.color = new Color(g, g, g, 0.55f);
+            p.vel = new Vector2(Random.Range(-35f, 35f), Random.Range(110f, 190f));
+            p.life = Random.Range(0.7f, 1.1f);
+        }
+        r.SetAsLastSibling();
+        return p;
+    }
+
+    private static void StepFx(System.Collections.Generic.List<Particle> fx, float dt, float height)
+    {
+        for (int i = fx.Count - 1; i >= 0; i--)
+        {
+            Particle p = fx[i];
+            p.age += dt;
+            if (p.rect == null || p.age >= p.life)
+            {
+                if (p.rect != null) Destroy(p.rect.gameObject);
+                fx.RemoveAt(i);
+                continue;
+            }
+            float k = p.age / p.life;
+            if (p.spark) p.vel.y -= height * 1.6f * dt;     // faisca cai
+            else p.vel *= 1f - dt * 0.8f;                   // fumaca desacelera
+            p.rect.anchoredPosition += p.vel * dt;
+            Color c = p.img.color;
+            c.a = p.spark ? 1f - k : 0.55f * (1f - k);
+            p.img.color = c;
+            if (!p.spark) p.rect.sizeDelta += Vector2.one * 30f * dt; // fumaca abre
+        }
+    }
+
+    private RawImage Overlay(RectTransform host, string name, Texture tex, Color color)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+        go.layer = host.gameObject.layer;
+        go.transform.SetParent(host, false);
+        RawImage img = go.GetComponent<RawImage>();
+        img.texture = tex;
+        img.color = color;
+        img.raycastTarget = false;
+        RectTransform r = img.rectTransform;
+        r.anchorMin = Vector2.zero;
+        r.anchorMax = Vector2.one;
+        r.offsetMin = r.offsetMax = Vector2.zero;
+        r.SetAsLastSibling();
+        return img;
+    }
+
+    // Rachaduras do vidro do visor: linhas tortas saindo de um ponto de impacto (pixel art).
+    private static Texture2D CrackTexture()
+    {
+        if (crackTex != null) return crackTex;
+        const int w = 320, h = 180;
+        Color32[] px = new Color32[w * h];
+        var r = new System.Random(7);
+        int cx = w / 2 + r.Next(-40, 40), cy = h / 2 + r.Next(-20, 25);
+
+        void Plot(int x, int y, byte a)
+        {
+            if (x < 0 || y < 0 || x >= w || y >= h) return;
+            int i = y * w + x;
+            if (px[i].a < a) px[i] = new Color32(235, 240, 245, a);
+        }
+        void Shadow(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= w || y >= h) return;
+            int i = y * w + x;
+            if (px[i].a == 0) px[i] = new Color32(0, 0, 0, 140);
+        }
+        void Crack(float x, float y, float ang, int len, int depth)
+        {
+            for (int s = 0; s < len; s++)
+            {
+                ang += (float)(r.NextDouble() - 0.5) * 0.5f;
+                x += Mathf.Cos(ang) * 1.5f;
+                y += Mathf.Sin(ang) * 1.5f;
+                Plot((int)x, (int)y, 255);
+                Shadow((int)x + 1, (int)y - 1);
+                if (depth < 2 && r.NextDouble() < 0.025)
+                    Crack(x, y, ang + (r.NextDouble() < 0.5 ? -1f : 1f) * (0.5f + (float)r.NextDouble()), len / 3, depth + 1);
+            }
+        }
+
+        // Ponto de impacto: miolo estilhacado.
+        for (int i = 0; i < 40; i++)
+            Plot(cx + r.Next(-4, 5), cy + r.Next(-3, 4), 220);
+        int arms = 9;
+        for (int i = 0; i < arms; i++)
+        {
+            float ang = i * Mathf.PI * 2f / arms + (float)(r.NextDouble() - 0.5) * 0.5f;
+            Crack(cx, cy, ang, r.Next(50, 130), 0);
+        }
+        // Aneis quebrados em volta do impacto.
+        for (int ring = 0; ring < 2; ring++)
+        {
+            float rad = 14f + ring * 16f;
+            for (float a = 0f; a < Mathf.PI * 2f; a += 0.02f)
+            {
+                if (Mathf.Sin(a * 5f + ring * 2f) < 0.2f) continue;
+                float rr = rad + (float)(r.NextDouble() - 0.5) * 3f;
+                Plot(cx + (int)(Mathf.Cos(a) * rr), cy + (int)(Mathf.Sin(a) * rr * 0.8f), 200);
+            }
+        }
+
+        crackTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "VisorRachado" };
+        crackTex.SetPixels32(px);
+        crackTex.Apply(false, true);
+        return crackTex;
+    }
+
+    // Borda da tela esquentando (calor na mao).
+    private static Texture2D EdgeTexture()
+    {
+        if (edgeTex != null) return edgeTex;
+        const int s = 64;
+        edgeTex = new Texture2D(s, s, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                float u = Mathf.Abs(x / (s - 1f) - 0.5f) * 2f, v = Mathf.Abs(y / (s - 1f) - 0.5f) * 2f;
+                // Mais forte embaixo (onde estao as maos).
+                float d = Mathf.Max(Mathf.Pow(u, 6f), Mathf.Pow(v, 5f)) + (y < s / 3 ? (1f - y / (s / 3f)) * 0.6f : 0f);
+                edgeTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(d)));
+            }
+        edgeTex.Apply(false, true);
+        return edgeTex;
+    }
+
+    private static Texture2D DotTexture()
+    {
+        if (dotTex != null) return dotTex;
+        dotTex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        dotTex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
+        dotTex.Apply();
+        return dotTex;
     }
 
     private bool EnsureHeld()

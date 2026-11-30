@@ -112,7 +112,9 @@ public class BatteryWarning : MonoBehaviour
     {
         if (source == null) Start();
         shownAt = Time.unscaledTime;
-        source.PlayOneShot(denied, 0.7f);
+        // Tentou abrir sem bateria: botao "morto". Acabou usando: eletronica desligando.
+        AudioClip clip = Resources.Load<AudioClip>(attempted ? "Sfx/battery_denied" : "Sfx/battery_dead");
+        source.PlayOneShot(clip != null ? clip : denied, 0.7f);
         transform.SetAsLastSibling();
     }
 

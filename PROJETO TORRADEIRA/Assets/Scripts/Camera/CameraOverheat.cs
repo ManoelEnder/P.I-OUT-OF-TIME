@@ -210,11 +210,16 @@ public class CameraOverheat : MonoBehaviour
         {
             heatAudio.volume = 0f;
 
-            if (ruptureClip != null)
+            // Estouro da ruptura (som do projeto) por cima do estalo sintetizado.
+            AudioClip rupture = Resources.Load<AudioClip>("Sfx/overheat_crack");
+            if (rupture != null)
+                heatAudio.PlayOneShot(rupture, 0.7f);
+            else if (ruptureClip != null)
                 heatAudio.PlayOneShot(ruptureClip, volumeRuptura);
         }
 
-        ShowRadioMessage(mensagemPerdida);
+        // Em vez do aviso escrito, o cientista fala pelo radio (cada vez mais bravo).
+        ScientistRadio.CameraLost();
 
         ResetGlitch();
     }
@@ -314,7 +319,7 @@ public class CameraOverheat : MonoBehaviour
 
         photoCamera.OnCameraRecovered();
 
-        ShowRadioMessage(mensagemRecuperada);
+        ScientistRadio.CameraRecovered();
 
         if (lostCameraInstance != null)
             Destroy(lostCameraInstance);
@@ -421,9 +426,38 @@ public class CameraOverheat : MonoBehaviour
             radioMessageUI.ShowMessage(message, null);
     }
 
+    // Alarme de superaquecimento: bipes quando passa do aviso e de novo perto do limite.
+    private int heatAlarmLevel;
+    private AudioSource alarmAudio;
+
+    private void UpdateHeatAlarm(float heat)
+    {
+        int level = cameraLost ? 0 : heat >= 0.92f ? 2 : heat >= warningThreshold ? 1 : 0;
+        bool viewing = photoCamera != null && photoCamera.IsCameraMode;
+        if (level > heatAlarmLevel && viewing)
+        {
+            AudioClip beep = Resources.Load<AudioClip>("Sfx/heat_warning");
+            if (beep != null)
+            {
+                if (alarmAudio == null)
+                {
+                    alarmAudio = gameObject.AddComponent<AudioSource>();
+                    alarmAudio.playOnAwake = false;
+                    alarmAudio.spatialBlend = 0f;
+                }
+                alarmAudio.pitch = level == 2 ? 1.15f : 1f;
+                alarmAudio.PlayOneShot(beep, level == 2 ? 0.6f : 0.45f);
+            }
+        }
+        // Volta a armar quando esfria (com folga, para nao repetir sem parar).
+        if (level < heatAlarmLevel && heat < warningThreshold - 0.1f) heatAlarmLevel = 0;
+        else heatAlarmLevel = Mathf.Max(heatAlarmLevel, level);
+    }
+
     private void UpdateHeatUI()
     {
         float heat = HeatPercent;
+        UpdateHeatAlarm(heat);
 
         if (heatWarning != null)
         {

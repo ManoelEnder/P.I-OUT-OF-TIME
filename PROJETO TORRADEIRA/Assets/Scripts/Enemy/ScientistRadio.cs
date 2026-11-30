@@ -51,6 +51,44 @@ public class ScientistRadio : MonoBehaviour
         r.delay = delay;
     }
 
+    // ---------- Camera perdida / recuperada ----------
+    public static int CameraLosses { get; private set; }
+    public static void ResetCameraLosses() => CameraLosses = 0;
+
+    private static readonly string[][] LostLines =
+    {
+        new[] { "Perdi o sinal da câmera! A ruptura jogou ela para outro lugar do laboratório. Encontre-a!",
+                "A câmera superaqueceu e sumiu no tempo. Procure pelo laboratório, ela não foi longe." },
+        new[] { "De novo a câmera?! Eu falei para deixar ela esfriar! Vá procurar.",
+                "Outra ruptura! O visor não é para ficar aberto o tempo todo. Ache a câmera." },
+        new[] { "Você está FRITANDO o protótipo! Ache essa câmera e PARE de deixar o visor aberto!",
+                "Quantas vezes?! A câmera NÃO aguenta! Vai buscar AGORA!" },
+        new[] { "{0} vezes! A câmera NÃO é um forno! Vai buscar e NÃO superaqueça de novo!",
+                "Já é a {0}ª ruptura! Se queimar de vez, a missão acabou. ACHE A CÂMERA!" },
+    };
+
+    private static readonly string[] RecoveredLines =
+    {
+        "Isso, achou! Agora deixe ela esfriar antes de abrir o visor.",
+        "Pegou de volta. Dessa vez, deixe esfriar, por favor.",
+        "Finalmente. ESFRIA a câmera antes de usar de novo!",
+        "Achou. Não vou repetir: DEIXE. ELA. ESFRIAR.",
+    };
+
+    public static void CameraLost()
+    {
+        CameraLosses++;
+        int tier = Tier(CameraLosses);
+        string[] pool = LostLines[tier];
+        SayLine(string.Format(Localization.T(pool[Random.Range(0, pool.Length)]), CameraLosses), tier, 0.9f);
+    }
+
+    public static void CameraRecovered()
+    {
+        int tier = Tier(CameraLosses);
+        SayLine(Localization.T(RecoveredLines[tier]), tier, 0.3f);
+    }
+
     // So um radio por vez: uma fala nova corta a anterior (antes podiam sobrepor).
     public static void StopAll()
     {
