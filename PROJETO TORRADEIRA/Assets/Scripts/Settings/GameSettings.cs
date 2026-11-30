@@ -29,7 +29,7 @@ public static class GameSettings
 
     public static bool Subtitles { get => GetI("Subtitles", 1) == 1; set => SetI("Subtitles", value ? 1 : 0); }
     public static SubtitleSize SubtitleSize { get => (SubtitleSize)GetI("SubtitleSize", 1); set => SetI("SubtitleSize", (int)value); }
-    public static bool SubtitleBackground { get => GetI("SubtitleBg", 0) == 1; set => SetI("SubtitleBg", value ? 1 : 0); }
+    public static bool SubtitleBackground { get => GetI("SubtitleBg", 1) == 1; set => SetI("SubtitleBg", value ? 1 : 0); }
 
     public static float SubtitleScale => SubtitleSize switch
     {

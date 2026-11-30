@@ -14,6 +14,8 @@ public class SubtitleSystem : MonoBehaviour
         public CanvasGroup Group;
         public Image Background;
         public Vector2 BasePos;
+        public float MaxWidth;
+        public float NameHeight;
     }
 
     private static SubtitleSystem instance;
@@ -62,37 +64,55 @@ public class SubtitleSystem : MonoBehaviour
         Line line = new Line { Root = (RectTransform)rootGo.transform, Group = rootGo.GetComponent<CanvasGroup>() };
         line.Root.anchorMin = line.Root.anchorMax = new Vector2(0.5f, 0f);
         line.Root.pivot = new Vector2(0.5f, 0f);
-        line.Root.sizeDelta = new Vector2(1240f * Mathf.Min(scale, 1.25f), 170f * scale);
+        line.MaxWidth = 1300f * Mathf.Min(scale, 1.25f);
+        line.Root.sizeDelta = new Vector2(line.MaxWidth, 60f * scale);
 
-        line.BasePos = line.Root.anchoredPosition = new Vector2(0f, 1080f * 0.05f + 40f);
+        line.BasePos = line.Root.anchoredPosition = new Vector2(0f, 46f);
         line.Group.alpha = 0f;
 
         line.Background = new GameObject("Fundo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         line.Background.transform.SetParent(line.Root, false);
         RectTransform br = line.Background.rectTransform;
-        br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = new Vector2(-24f, -14f); br.offsetMax = new Vector2(24f, 10f);
-        line.Background.color = new Color(0f, 0f, 0f, 0.72f);
+        br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = new Vector2(-22f, -12f); br.offsetMax = new Vector2(22f, 10f);
+        line.Background.color = new Color(0f, 0f, 0f, 0.78f);
         line.Background.raycastTarget = false;
         line.Background.enabled = GameSettings.SubtitleBackground;
 
         if (speaker != Speaker.Narrator)
         {
-            line.Name = NewText(line.Root, art, SpeakerName(speaker), 24f * scale, SpeakerColor(speaker));
-            line.Name.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-            line.Name.rectTransform.sizeDelta = new Vector2(line.Root.sizeDelta.x, 30f * scale);
-            line.Name.rectTransform.anchorMin = line.Name.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            line.Name.rectTransform.pivot = new Vector2(0.5f, 1f);
+            line.NameHeight = 32f * scale;
+            line.Name = NewText(line.Root, art, SpeakerName(speaker), 26f * scale, SpeakerColor(speaker));
+            RectTransform nr = line.Name.rectTransform;
+            nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f);
+            nr.pivot = new Vector2(0.5f, 1f);
+            nr.offsetMin = new Vector2(0f, -line.NameHeight); nr.offsetMax = Vector2.zero;
         }
-        line.Text = NewText(line.Root, art, string.Empty, 34f * scale, textColor);
+        line.Text = NewText(line.Root, art, string.Empty, 40f * scale, textColor);
         line.Text.textWrappingMode = TextWrappingModes.Normal;
         RectTransform tr = line.Text.rectTransform;
         tr.anchorMin = new Vector2(0f, 0f); tr.anchorMax = new Vector2(1f, 1f);
-        tr.offsetMin = Vector2.zero; tr.offsetMax = new Vector2(0f, speaker == Speaker.Narrator ? 0f : -34f * scale);
-        line.Text.alignment = TextAlignmentOptions.Top;
+        tr.offsetMin = Vector2.zero; tr.offsetMax = new Vector2(0f, -line.NameHeight);
+        line.Text.alignment = TextAlignmentOptions.Bottom;
+        line.Text.lineSpacing = 8f;
 
         rootGo.SetActive(GameSettings.Subtitles);
         s.current = line;
         return line;
+    }
+
+    private void LateUpdate()
+    {
+        if (current != null && current.Root != null && current.Text != null) Fit(current);
+    }
+
+    private static void Fit(Line l)
+    {
+        Vector2 free = l.Text.GetPreferredValues(l.Text.text, Mathf.Infinity, Mathf.Infinity);
+        float nameW = l.Name != null ? l.Name.GetPreferredValues(l.Name.text, Mathf.Infinity, Mathf.Infinity).x : 0f;
+        float w = Mathf.Clamp(Mathf.Max(free.x, nameW) + 4f, 40f, l.MaxWidth);
+        float h = string.IsNullOrEmpty(l.Text.text) ? 0f : l.Text.GetPreferredValues(l.Text.text, w, Mathf.Infinity).y;
+        l.Root.sizeDelta = new Vector2(w, h + l.NameHeight);
+        if (l.Background != null) l.Background.gameObject.SetActive(h > 0f && GameSettings.SubtitleBackground);
     }
 
     public static void End(Line line)
@@ -112,6 +132,7 @@ public class SubtitleSystem : MonoBehaviour
         Line line = Begin(speaker, new Color(0.95f, 0.95f, 0.92f));
         line.Text.text = text;
         line.Group.alpha = 1f;
+        Fit(line);
         Get().StartCoroutine(Get().AutoEnd(line, seconds));
         return line;
     }
@@ -138,8 +159,8 @@ public class SubtitleSystem : MonoBehaviour
         t.color = color;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;
-        t.outlineWidth = 0.12f;
-        t.outlineColor = new Color32(0, 0, 0, 230);
+        t.outlineWidth = 0.18f;
+        t.outlineColor = new Color32(0, 0, 0, 255);
         t.raycastTarget = false;
         return t;
     }
