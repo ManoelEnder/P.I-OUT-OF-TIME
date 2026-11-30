@@ -88,6 +88,7 @@ public class DefeatController : MonoBehaviour
 
     private void ShowDefeatPanel()
     {
+        StraightenPanel();
         if (defeatPanel != null)
             defeatPanel.SetActive(true);
         if (view != null)
@@ -96,6 +97,31 @@ public class DefeatController : MonoBehaviour
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    // O painel nunca herda a inclinacao do susto: canvas em overlay, sem rotacao/escala nos pais,
+    // e a camera do jogador volta sem "rolagem" (o jumpscare gira a camera para encarar o inimigo).
+    private void StraightenPanel()
+    {
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            Vector3 e = cam.transform.eulerAngles;
+            cam.transform.rotation = Quaternion.Euler(e.x, e.y, 0f);
+        }
+        if (defeatPanel == null) return;
+        Canvas canvas = defeatPanel.GetComponentInParent<Canvas>(true);
+        if (canvas == null) return;
+        Canvas root = canvas.rootCanvas;
+        root.renderMode = RenderMode.ScreenSpaceOverlay;
+        root.worldCamera = null;
+        root.sortingOrder = Mathf.Max(root.sortingOrder, 30500);
+        for (Transform t = defeatPanel.transform; t != null && t != root.transform; t = t.parent)
+        {
+            t.localRotation = Quaternion.identity;
+            if (t is RectTransform rt) rt.localScale = Vector3.one;
+        }
+        root.transform.rotation = Quaternion.identity;
     }
 
     // Recarrega a fase: inimigo, pecas, bateria e missoes voltam ao comeco sem estado preso.
@@ -276,8 +302,8 @@ public class DefeatScreenView : MonoBehaviour
         shownAt = Time.unscaledTime;
         MissionSystem missions = FindFirstObjectByType<MissionSystem>();
         if (stats != null && missions != null)
-            stats.text = "PEÇAS " + missions.GetPieceCount() + "/" + missions.PiecesRequired +
-                         "     FOTOS " + missions.GetPhotoCount() + "/" + missions.PhotosRequired;
+            stats.text = string.Format(Localization.T("PEÇAS {0}/{1}     FOTOS {2}/{3}"),
+                missions.GetPieceCount(), missions.PiecesRequired, missions.GetPhotoCount(), missions.PhotosRequired);
         Update();
     }
 
