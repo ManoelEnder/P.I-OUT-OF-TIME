@@ -31,10 +31,8 @@ public static class PeeReaction
         if (machineBoundsFor != st)
         {
             machineBoundsFor = st;
-            Renderer[] rs = st.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return;
-            machineBounds = rs[0].bounds;
-            foreach (Renderer r in rs) machineBounds.Encapsulate(r.bounds);
+            machineBounds = st.MachineBounds;
+            machineBounds.Expand(0.2f);
         }
         int n = stream.GetParticles(buffer);
         int inside = 0;

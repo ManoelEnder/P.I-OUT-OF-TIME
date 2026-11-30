@@ -17,6 +17,18 @@ public class AssemblyStation : MonoBehaviour
 
     public static AssemblyStation Instance { get; private set; }
     public bool Running { get; private set; }
+
+    public Bounds MachineBounds
+    {
+        get
+        {
+            Bounds b = new Bounds(prototype != null ? prototype.position : transform.position, Vector3.one * 0.5f);
+            foreach (Component c in new Component[] { prototype, tray, claw })
+                if (c != null)
+                    foreach (Renderer r in c.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            return b;
+        }
+    }
     public bool Finished { get; private set; }
 
     [SerializeField, HideInInspector] private bool built;
