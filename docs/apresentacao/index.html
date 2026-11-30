@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OUT OF TIME — Projeto Integrador</title>
+<style>
+  :root {
+    --bg: #0b0c0b;
+    --panel: #141614;
+    --line: #2a2d2a;
+    --text: #e6e8e2;
+    --dim: #8c8c88;
+    --red: #d23a32;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 16px 80px; }
+  header { padding: 56px 0 32px; border-bottom: 1px solid var(--line); }
+  .osd { color: var(--dim); letter-spacing: .2em; font-size: 13px; }
+  .osd b { color: var(--red); }
+  h1 { font-size: clamp(40px, 9vw, 84px); margin: 12px 0 8px; letter-spacing: .06em; line-height: 1; }
+  h2 { font-size: 20px; letter-spacing: .18em; margin: 48px 0 16px; }
+  h2::before { content: "▶ "; color: var(--red); }
+  p.lead { color: var(--dim); max-width: 680px; margin: 0; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: .1em; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  .shot {
+    aspect-ratio: 16 / 9; border: 1px dashed var(--dim); background: #101210;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: var(--dim); font-size: 13px; padding: 12px;
+  }
+  .shot img { width: 100%; height: 100%; object-fit: cover; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--dim); font-weight: normal; letter-spacing: .1em; }
+  kbd { border: 1px solid var(--dim); padding: 0 6px; font: inherit; font-size: 13px; }
+  footer { margin-top: 64px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .rec { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: 6px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rec { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="osd"><span class="rec"></span><b>REC</b> &nbsp; LAB 1975 // FITA 01</div>
+    <h1>OUT OF TIME</h1>
+    <p class="lead">Terror em primeira pessoa no laboratório da Kodak, em 1975. Você é o oitavo viajante enviado ao passado para reconstruir o protótipo da primeira câmera digital, fotografando o laboratório enquanto algo feito de pessoas apagadas do tempo anda pelos corredores.</p>
+  </header>
+
+  <h2>O JOGO</h2>
+  <div class="grid">
+    <div class="shot" data-shot="01">PRINT 01 — corredor do laboratório com o visor da câmera aberto</div>
+    <div class="shot" data-shot="02">PRINT 02 — o Apagador Temporal no fim do corredor</div>
+    <div class="shot" data-shot="03">PRINT 03 — o álbum de fotos aberto</div>
+  </div>
+
+  <h2>MECÂNICAS</h2>
+  <div class="grid">
+    <div class="card"><h3>FOTOS</h3><p>O visor revela peças escondidas no tempo. Uma guia mostra se o enquadramento está certo e diz o que falta: distância, ângulo ou zoom.</p></div>
+    <div class="card"><h3>BATERIA E CALOR</h3><p>O visor gasta bateria e esquenta. Se superaquecer, o vidro racha e a câmera some numa ruptura.</p></div>
+    <div class="card"><h3>ESCONDERIJOS</h3><p>Armários e mesas. Se ele não te viu entrar, perde o rastro. Se viu, vem conferir.</p></div>
+    <div class="card"><h3>LANTERNA</h3><p>Ajuda a enxergar, mas deixa você visível de muito mais longe.</p></div>
+    <div class="card"><h3>BARULHO</h3><p>Arremesse peças de metal para atrair o inimigo para outro lado.</p></div>
+    <div class="card"><h3>O CIENTISTA</h3><p>Fala com você pelo rádio. Ajuda pouco, reclama muito e fica mais bravo a cada morte.</p></div>
+    <div class="card"><h3>FITAS VHS</h3><p>Seis fitas contam o que aconteceu com os viajantes anteriores, incluindo o Pamplona.</p></div>
+    <div class="card"><h3>SALA DE MONTAGEM</h3><p>Entregue as peças e veja a garra mecânica montar o protótipo.</p></div>
+  </div>
+
+  <h2>CONTROLES</h2>
+  <table>
+    <tr><th>TECLADO E MOUSE</th><th>CONTROLE</th><th>AÇÃO</th></tr>
+    <tr><td><kbd>WASD</kbd> / mouse</td><td>analógicos</td><td>andar / olhar</td></tr>
+    <tr><td><kbd>SHIFT</kbd></td><td>L3</td><td>correr</td></tr>
+    <tr><td><kbd>C</kbd></td><td>LB</td><td>abrir / fechar o visor</td></tr>
+    <tr><td>clique esquerdo</td><td>RT</td><td>tirar foto (com o visor)</td></tr>
+    <tr><td>clique esquerdo</td><td>X / Quadrado</td><td>interagir, entrar no esconderijo</td></tr>
+    <tr><td>scroll</td><td>setas ↑↓</td><td>zoom</td></tr>
+    <tr><td><kbd>TAB</kbd> / <kbd>M</kbd> / <kbd>V</kbd></td><td>Select</td><td>álbum / missões / fitas</td></tr>
+    <tr><td><kbd>L</kbd> · <kbd>Q</kbd> · <kbd>G</kbd></td><td>→ · RB · ←</td><td>lanterna · radar · arremessar</td></tr>
+    <tr><td><kbd>ESC</kbd></td><td>Start</td><td>pausa</td></tr>
+  </table>
+  <p class="lead" style="margin-top:12px">Todas as teclas podem ser trocadas em <b>Opções → Controles</b>. O jogo tem legendas em português, inglês e espanhol, modos para daltonismo, redução de efeitos e opção contra flashes.</p>
+
+  <h2>BASTIDORES</h2>
+  <div class="grid">
+    <div class="shot" data-shot="04">PRINT 04 — cutscene de abertura (1975)</div>
+    <div class="shot" data-shot="05">PRINT 05 — tela de opções</div>
+    <div class="shot" data-shot="06">GIF 06 — garra montando o protótipo</div>
+  </div>
+
+  <h2>EQUIPE</h2>
+  <div class="grid">
+    <div class="card"><h3>MANOEL SCHEIDT ENDER</h3><p>Programador e Game Designer</p></div>
+    <div class="card"><h3>JÚLLYA DIELLY MARTINS MONTEIRO</h3><p>Programadora e Game Designer</p></div>
+    <div class="card"><h3>GABRIEL PAMPLONA</h3><p>Sonoplasta e Programador</p></div>
+  </div>
+
+  <footer>
+    Projeto Integrador — Senac Santa Catarina. Inspirado na história real de Steven Sasson e do protótipo de câmera digital da Kodak (1975).
+    Feito com Unity 6, URP, Cinemachine, Blender e Remotion.
+  </footer>
+</main>
+<script>
+  // Coloque os prints em docs/apresentacao/img/01.png ... 06.gif: aparecem sozinhos no lugar do quadro tracejado.
+  document.querySelectorAll('.shot').forEach(function (box) {
+    var id = box.getAttribute('data-shot');
+    ['png', 'jpg', 'gif'].some(function (ext) {
+      var img = new Image();
+      img.onload = function () { box.textContent = ''; box.appendChild(img); box.style.borderStyle = 'solid'; };
+      img.alt = box.textContent;
+      img.src = 'img/' + id + '.' + ext;
+      return false;
+    });
+  });
+</script>
+</body>
+</html>
