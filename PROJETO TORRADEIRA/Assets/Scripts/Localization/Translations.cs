@@ -116,6 +116,13 @@ public static class Translations
         new[] { "Arremessar", "Throw", "Lanzar" },
         new[] { "Arremessar (distrai)", "Throw (distraction)", "Lanzar (distrae)" },
         new[] { "Com a luz acesa ele vai me ver de longe...", "With the light on, he'll see me from far away...", "Con la luz encendida me va a ver desde lejos..." },
+        new[] { "Isso! Coloque as peças na garra e deixe a máquina trabalhar.", "That's it! Put the parts in the claw and let the machine work.", "¡Eso! Pon las piezas en la garra y deja que la máquina trabaje." },
+        new[] { "MONTANDO PROTÓTIPO", "ASSEMBLING PROTOTYPE", "MONTANDO PROTOTIPO" },
+        new[] { "PULANDO...", "SKIPPING...", "SALTANDO..." },
+        new[] { "Segure [ESC] para pular", "Hold [ESC] to skip", "Mantén [ESC] para saltar" },
+        new[] { "Você... urinou na máquina do tempo?! Isso é equipamento de pesquisa!", "You... peed on the time machine?! That's research equipment!", "¡¿Tú... orinaste en la máquina del tiempo?! ¡Es equipo de investigación!" },
+        new[] { "De novo na máquina?! Se der curto, quem vai explicar pra Kodak sou eu!", "On the machine again?! If it shorts out, I'm the one explaining it to Kodak!", "¡¿Otra vez en la máquina?! ¡Si hace cortocircuito, el que se lo explica a Kodak soy yo!" },
+        new[] { "Ótimo. Agora o protótipo vai cheirar a 1975 E a banheiro.", "Great. Now the prototype will smell like 1975 AND a bathroom.", "Genial. Ahora el prototipo va a oler a 1975 Y a baño." },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },

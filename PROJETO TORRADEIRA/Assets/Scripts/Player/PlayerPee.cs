@@ -78,6 +78,7 @@ public class PlayerPee : MonoBehaviour
         {
             nextEnemyCheck = Time.time + 0.1f;
             PeeReaction.CheckHit(stream);
+            PeeReaction.CheckMachine(stream);
         }
     }
 

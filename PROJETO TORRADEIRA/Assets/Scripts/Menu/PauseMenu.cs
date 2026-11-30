@@ -74,8 +74,8 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        // A tela de opcoes cuida do proprio Escape.
-        if (OptionsMenu.IsOpen)
+        // A tela de opcoes cuida do proprio Escape; na montagem o ESC pula a cena.
+        if (OptionsMenu.IsOpen || (AssemblyStation.Instance != null && AssemblyStation.Instance.Running))
             return;
 
         // O Escape que fechou o album ou o visor reativa este script no mesmo quadro.

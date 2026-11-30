@@ -20,6 +20,40 @@ public static class PeeReaction
         cooldownUntil = Time.time + 3f;
     }
 
+    // Urinar na maquina de montagem / ponto de entrega: o cientista reclama (cada vez uma fala).
+    private static float machineCooldown;
+    private static int machineHits;
+    private static readonly string[] MachineLines =
+    {
+        "Você... urinou na máquina do tempo?! Isso é equipamento de pesquisa!",
+        "De novo na máquina?! Se der curto, quem vai explicar pra Kodak sou eu!",
+        "Ótimo. Agora o protótipo vai cheirar a 1975 E a banheiro.",
+    };
+
+    public static void CheckMachine(ParticleSystem stream)
+    {
+        AssemblyStation st = AssemblyStation.Instance;
+        if (stream == null || st == null || Time.time < machineCooldown) return;
+        if (machineBoundsFor != st)
+        {
+            machineBoundsFor = st;
+            Renderer[] rs = st.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return;
+            machineBounds = rs[0].bounds;
+            foreach (Renderer r in rs) machineBounds.Encapsulate(r.bounds);
+        }
+        int n = stream.GetParticles(buffer);
+        int inside = 0;
+        for (int i = 0; i < n; i++)
+            if (machineBounds.Contains(buffer[i].position) && ++inside >= 4) break;
+        if (inside < 4) return;
+        machineCooldown = Time.time + 30f;
+        ScientistRadio.SayLine(MachineLines[machineHits++ % MachineLines.Length], Mathf.Min(3, 1 + machineHits), 0.3f);
+    }
+
+    private static AssemblyStation machineBoundsFor;
+    private static Bounds machineBounds;
+
     public static void CheckHit(ParticleSystem stream)
     {
         if (stream == null || Time.time < cooldownUntil) return;

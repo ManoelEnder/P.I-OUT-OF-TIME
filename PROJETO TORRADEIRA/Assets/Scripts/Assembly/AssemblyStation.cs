@@ -173,6 +173,12 @@ public class AssemblyStation : MonoBehaviour
         beacon.enabled = true;
         hum.volume = 0.5f;
 
+        // Camera dedicada mostrando a maquina trabalhando (antes a camera ficava presa no jogador
+        // e a garra trabalhava fora do campo de visao). Pulavel segurando ESC/ENTER/A.
+        AssemblyCinematic cine = gameObject.AddComponent<AssemblyCinematic>();
+        cine.Begin(this, claw, prototype, pieces);
+        ScientistRadio.SayLine(Localization.T("Isso! Coloque as peças na garra e deixe a máquina trabalhar."), 0, 0.4f);
+
         // Pecas caem na bandeja.
         var items = new List<Transform>();
         for (int i = 0; i < pieces; i++)
@@ -198,6 +204,7 @@ public class AssemblyStation : MonoBehaviour
             sparks.transform.position = socket;
             sparks.Play();
             sfx.PlayOneShot(Beep(440f + i * 140f), 0.7f);
+            cine.SetProgress(i + 1);
             protoLens.sharedMaterial.SetColor("_EmissionColor", Color.white * (0.4f + 0.9f * (i + 1) / items.Count));
         }
 
@@ -212,6 +219,7 @@ public class AssemblyStation : MonoBehaviour
             yield return null;
         }
         Finished = true;
+        cine.End();
         if (missions != null)
             missions.LoadFinalScene(nextScene);
     }
