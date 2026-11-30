@@ -27,6 +27,7 @@ public class GameSave : MonoBehaviour
         public List<string> collectedPieces = new List<string>();
         public List<string> collectedBatteries = new List<string>();
         public List<string> album = new List<string>(); // PNG em base64
+        public List<int> tapes = new List<int>();       // fitas VHS encontradas
     }
 
     private const string GameScene = "Principal";
@@ -226,7 +227,7 @@ public class GameSave : MonoBehaviour
         foreach (BatteryPickup p in FindObjectsByType<BatteryPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (!p.gameObject.activeSelf) batteries++;
         return (m != null ? m.GetPhotoCount() + "/" + m.GetPieceCount() + "/" + m.GetLocationCount() : "-") + "|" +
-               pieces + "|" + batteries + "|" + (a != null ? a.Count : 0) + "|" + (b != null ? b.Current : 0);
+               pieces + "|" + batteries + "|" + (a != null ? a.Count : 0) + "|" + (b != null ? b.Current : 0) + "|" + VhsTape.CollectedCount;
     }
 
     // ---------- Salvar ----------
@@ -265,6 +266,7 @@ public class GameSave : MonoBehaviour
                     if (ph != null && ph.Texture != null && ph.Texture.isReadable)
                         d.album.Add(Png(ph.Texture));
             d.deaths = PlayerRespawn.Deaths;
+            d.tapes.AddRange(VhsTape.Collected);
 
             d.savedAt = DateTime.UtcNow.Ticks;
             string json = JsonUtility.ToJson(d);
@@ -337,6 +339,7 @@ public class GameSave : MonoBehaviour
             }
 
         PlayerRespawn.RestoreDeaths(d.deaths);
+        if (d.tapes != null) VhsTape.Restore(d.tapes);
 
         // O inimigo comeca longe e com um tempinho antes de cacar.
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();

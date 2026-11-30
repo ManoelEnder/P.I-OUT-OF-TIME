@@ -122,6 +122,9 @@ public class AlbumController : MonoBehaviour
         if (!IsAlbumOpen && !CanOpenNow())
             return;
 
+        if (VhsViewer.IsOpen)
+            return;
+
         if (
             IsAlbumOpen &&
             confirmingDelete
@@ -150,6 +153,13 @@ public class AlbumController : MonoBehaviour
 
         if (!IsAlbumOpen)
             return;
+
+        // V: lista das fitas VHS encontradas (lore).
+        if (GameInput.Pressed(GameInput.Tapes))
+        {
+            VhsViewer.OpenLibrary();
+            return;
+        }
 
         if (GameInput.Pressed(GameInput.Missions) && journal != null)
         {

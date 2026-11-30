@@ -79,6 +79,7 @@ public class CameraHudFx : MonoBehaviour
     {
         if (instance == null) return;
         instance.albumPulseAt = Time.unscaledTime;
+        ScientistBarks.Bark("album_full");
         AudioClip clip = Resources.Load<AudioClip>("Sfx/battery_denied");
         if (clip == null) return;
         if (instance.osdAudio == null)

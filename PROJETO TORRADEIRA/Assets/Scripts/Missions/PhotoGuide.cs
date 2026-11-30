@@ -194,6 +194,7 @@ public class PhotoGuide : MonoBehaviour
             ? "✔ " + Localization.T("LOCAL REGISTRADO")
             : "✖ " + Localization.T("FOTO RECUSADA") + ": " + Localization.T(PhotoLocation.Reason(c));
         instance.flashUntil = Time.unscaledTime + 1.6f;
+        if (c != PhotoCheck.Ok) ScientistBarks.Bark("bad_photo");
     }
 
     // Com o visor fechado, perto de um ponto novo: o player comenta (uma vez por ponto).

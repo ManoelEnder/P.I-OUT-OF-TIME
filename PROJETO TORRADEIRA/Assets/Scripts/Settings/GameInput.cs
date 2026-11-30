@@ -9,7 +9,7 @@ public static class GameInput
     private const string SaveKey = "Opt_Bindings";
     private static InputActionMap map;
 
-    public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album, Throw,
+    public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album, Throw, Tapes,
                                Missions, Flashlight, Radar, Pause, Pee, Delete, Confirm, Cancel;
 
     // Acoes que aparecem na tela de troca de teclas (nome mostrado passa pela traducao).
@@ -49,6 +49,7 @@ public static class GameInput
         Pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
         Pee = Button("Pee", "<Keyboard>/u", "<Gamepad>/rightStickPress");
         Throw = Button("Throw", "<Keyboard>/g", "<Gamepad>/dpad/left");
+        Tapes = Button("Tapes", "<Keyboard>/v", "<Gamepad>/dpad/down");
         Delete = Button("Delete", "<Keyboard>/x", "<Gamepad>/buttonNorth");
         Delete.AddBinding("<Keyboard>/delete");
         Delete.AddBinding("<Keyboard>/backspace");

@@ -108,7 +108,17 @@ public class ScientistRadio : MonoBehaviour
     private bool paused;
     private SubtitleSystem.Line subLine;
 
-    private void OnDestroy() => SubtitleSystem.End(subLine);
+    // Quantos radios estao falando agora (as falas automaticas esperam o radio ficar livre).
+    private static int talking;
+    public static bool IsTalking => talking > 0;
+
+    private void Awake() => talking++;
+
+    private void OnDestroy()
+    {
+        talking = Mathf.Max(0, talking - 1);
+        SubtitleSystem.End(subLine);
+    }
     private void Update()
     {
         bool p = PauseMenu.IsPaused || Time.timeScale <= 0f;

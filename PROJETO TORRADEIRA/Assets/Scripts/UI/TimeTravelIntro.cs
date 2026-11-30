@@ -359,10 +359,57 @@ public class TimeTravelIntro : MonoBehaviour
         );
     }
 
+    // ---------- Lore no caminho + pular ----------
+    // Enquanto os anos voltam, aparecem registros das viagens anteriores (lore: viajantes apagados).
+    private static readonly (int year, string text)[] Waypoints =
+    {
+        (2026, "LABORATÓRIO, 2026 — A MÁQUINA LIGA"),
+        (2019, "VIAGEM Nº 1 — SINAL PERDIDO"),
+        (2008, "VIAGEM Nº 4 — PAMPLONA"),
+        (1994, "VIAGEM Nº 7 — NINGUÉM VOLTOU"),
+        (1981, "VIAGEM Nº 8 — VOCÊ"),
+    };
+    private TMPro.TextMeshProUGUI loreText, skipText;
+    private int nextWaypoint;
+    private bool skipRequested;
+    private float skipHeld;
+
+    private void BuildLoreText()
+    {
+        if (yearText == null || loreText != null) return;
+        loreText = Instantiate(yearText.gameObject, yearText.transform.parent).GetComponent<TMPro.TextMeshProUGUI>();
+        loreText.name = "AnoRegistro";
+        loreText.fontSize = yearText.fontSize * 0.22f;
+        loreText.characterSpacing = 6f;
+        loreText.text = string.Empty;
+        loreText.rectTransform.localPosition = yearOriginalPosition + Vector3.down * yearText.fontSize * 0.9f;
+        skipText = Instantiate(loreText.gameObject, yearText.transform.parent).GetComponent<TMPro.TextMeshProUGUI>();
+        skipText.name = "Pular";
+        skipText.fontSize = yearText.fontSize * 0.13f;
+        skipText.alpha = 0.55f;
+        skipText.text = Localization.T("Segure [ESC] para pular");
+        skipText.rectTransform.localPosition = yearOriginalPosition + Vector3.down * yearText.fontSize * 1.6f;
+    }
+
+    private void ShowWaypoint(int year)
+    {
+        if (loreText == null || nextWaypoint >= Waypoints.Length || year > Waypoints[nextWaypoint].year) return;
+        loreText.text = Localization.T(Waypoints[nextWaypoint].text);
+        nextWaypoint++;
+        if (art != null && art.tapeClick != null)
+            PlaySound(art.tapeClick, 0.35f);
+    }
+
     private void Update()
     {
         if (!running)
             return;
+
+        UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+        UnityEngine.InputSystem.Gamepad pad = UnityEngine.InputSystem.Gamepad.current;
+        bool held = (kb != null && (kb.escapeKey.isPressed || kb.enterKey.isPressed)) || (pad != null && pad.buttonSouth.isPressed);
+        skipHeld = held ? skipHeld + Time.unscaledDeltaTime : 0f;
+        if (skipHeld > 0.8f) skipRequested = true;
 
         if (crosshair != null &&
             crosshair.activeSelf)
@@ -373,6 +420,8 @@ public class TimeTravelIntro : MonoBehaviour
 
     private IEnumerator PlayIntro()
     {
+        BuildLoreText();
+        countdownDuration = Mathf.Max(countdownDuration, 4.8f);   // tempo para ler os registros
         yield return StartCoroutine(
             FastCountdown()
         );
@@ -393,9 +442,10 @@ public class TimeTravelIntro : MonoBehaviour
             PlaySound(art.tapeClick, 0.9f);
         StartCoroutine(FinalBurst());
 
-        yield return new WaitForSecondsRealtime(
-            finalPause
-        );
+        if (loreText != null) loreText.text = Localization.T("KODAK, 1975 — A PRIMEIRA FOTO DIGITAL");
+        if (skipText != null) skipText.text = string.Empty;
+        for (float w = 0f; w < finalPause && !skipRequested; w += Time.unscaledDeltaTime)
+            yield return null;
 
         StartCoroutine(Arrival());
 
@@ -423,7 +473,7 @@ public class TimeTravelIntro : MonoBehaviour
         if (tape)
             PlaySound(art.tapeRewind, 0.5f);
 
-        while (elapsed < countdownDuration)
+        while (elapsed < countdownDuration && !skipRequested)
         {
             float delta =
                 Time.unscaledDeltaTime;
@@ -493,7 +543,7 @@ public class TimeTravelIntro : MonoBehaviour
         SetYear(1974);
         bugAmount = 1f;
 
-        while (elapsed < glitchDuration)
+        while (elapsed < glitchDuration && !skipRequested)
         {
             float delta =
                 Time.unscaledDeltaTime;
@@ -655,6 +705,7 @@ public class TimeTravelIntro : MonoBehaviour
 
     private void SetYear(int year)
     {
+        ShowWaypoint(year);
         if (yearText != null)
             yearText.text =
                 year.ToString();

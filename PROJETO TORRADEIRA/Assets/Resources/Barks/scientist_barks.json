@@ -1,0 +1,119 @@
+{
+ "groups": [
+  {
+   "id": "idle",
+   "priority": 0,
+   "cooldown": 100,
+   "tier": 1,
+   "lines": [
+    "Você sabia que a câmera tem botão? Fica embaixo do dedo. Só comentando.",
+    "Dica importante: não morra. De nada.",
+    "Lembra de respirar. Pelo nariz. Não muito alto.",
+    "Em 1975 não existia GPS. Então… boa sorte.",
+    "Estou tomando café aqui. Do futuro. Está ótimo, obrigado por perguntar.",
+    "Se ouvir passos que não são seus… não são seus.",
+    "Fotografe com calma. O tempo, ironicamente, é curto.",
+    "Eu calibrei a câmera três vezes. Duas deram certo.",
+    "Você está indo bem. Para um iniciante. Bem iniciante.",
+    "Não toque em nada que brilhe sozinho. Regra básica de laboratório.",
+    "Ah, e se a luz piscar… finge que é normal. Eu finjo.",
+    "Sabia que o protótipo pesa quatro quilos? Informação inútil. De nada."
+   ]
+  },
+  {
+   "id": "stuck",
+   "priority": 1,
+   "cooldown": 60,
+   "tier": 1,
+   "lines": [
+    "Ainda nessa sala? O tempo, ironicamente, está passando.",
+    "Você travou ou está admirando a parede?",
+    "Alô? O sinal caiu ou você caiu?",
+    "Ficar parado não é uma estratégia. Bom, às vezes é. Não agora.",
+    "Vou contar até dez. Um… dois… ah, esquece."
+   ]
+  },
+  {
+   "id": "first_piece",
+   "priority": 3,
+   "cooldown": 0,
+   "tier": 2,
+   "lines": [
+    "A primeira peça! Viu? Nem foi tão difícil. Foi?",
+    "Isso! Uma peça. Faltam… várias. Mas isso!",
+    "Peça confirmada. Estou orgulhoso. Moderadamente."
+   ]
+  },
+  {
+   "id": "location_photo",
+   "priority": 2,
+   "cooldown": 20,
+   "tier": 1,
+   "lines": [
+    "Belo enquadramento. Quase profissional.",
+    "Foto registrada. O arquivo do futuro agradece.",
+    "Essa ficou boa. Tirando o dedo. Brincadeira. Ou não.",
+    "Mais um lugar no álbum. Continue assim."
+   ]
+  },
+  {
+   "id": "almost_done",
+   "priority": 3,
+   "cooldown": 0,
+   "tier": 2,
+   "lines": [
+    "Falta pouco! Não estrague tudo agora. Sem pressão.",
+    "Quase lá. Eu já estou separando a champanhe. De laboratório.",
+    "Só mais um pouco. Depois leva tudo para a sala de montagem."
+   ]
+  },
+  {
+   "id": "bad_photo",
+   "priority": 1,
+   "cooldown": 40,
+   "tier": 1,
+   "lines": [
+    "Essa foto… é arte moderna?",
+    "Tenta de novo. Com o lugar dentro da foto, de preferência.",
+    "Hmm. O protótipo não aceita fotos tortas.",
+    "Mais perto, mais zoom, mais… talento."
+   ]
+  },
+  {
+   "id": "album_full",
+   "priority": 2,
+   "cooldown": 60,
+   "tier": 1,
+   "lines": [
+    "Álbum cheio. Apague alguma coisa. Não, não as boas.",
+    "Quatro fotos e acabou o espaço. Era 1975, não reclame.",
+    "Abra o álbum e descarte uma foto. Sim, dói."
+   ]
+  },
+  {
+   "id": "near_enemy",
+   "priority": 3,
+   "cooldown": 45,
+   "tier": 2,
+   "lines": [
+    "O sinal está estranho perto de você. Muito estranho.",
+    "Estou captando alguém aí com você. Não se vire. Ou se vire. Não sei.",
+    "Fala baixo. Quer dizer… não fala."
+   ]
+  },
+  {
+   "id": "lore",
+   "priority": 2,
+   "cooldown": 120,
+   "tier": 1,
+   "lines": [
+    "Você não é o primeiro que eu mando, sabia? Mas é o que mais fala com a câmera.",
+    "O Pamplona também achou que era fácil. Ele… bom. Foca na missão.",
+    "Se encontrar alguma fita com o meu nome… não precisa assistir. Sério.",
+    "Às vezes o sinal mostra mais de uma pessoa aí. Deve ser defeito. Deve ser.",
+    "Ninguém volta igual de 1975. Você vai voltar. Provavelmente.",
+    "Aquela coisa não é um monstro. É… gente. Que eu perdi. Esquece que eu disse isso."
+   ]
+  }
+ ]
+}
