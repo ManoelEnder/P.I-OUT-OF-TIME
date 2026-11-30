@@ -358,6 +358,7 @@ public class OptionsMenu : MonoBehaviour
         PlayerPrefs.SetFloat("GameVolume", v);
         PlayerPrefs.Save();
         AudioListener.volume = v;
+        if (MusicManager.instance != null) MusicManager.instance.ApplyChannelVolume();
         AudioSettings a = FindFirstObjectByType<AudioSettings>();
         if (a != null) a.SetVolume(v);
     }

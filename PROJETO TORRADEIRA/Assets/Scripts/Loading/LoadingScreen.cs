@@ -186,6 +186,7 @@ public class LoadingScreen : MonoBehaviour
         IsolateGameCameras();
         AudioListener.pause = false;
         savedVolume = AudioListener.volume;
+        if (MusicManager.instance != null) MusicManager.instance.OnSceneChangeStarted(sceneName, FadeTime);
 
         if (fadeIn)
             yield return FadeCurtain(0f, 1f, true);
