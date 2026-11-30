@@ -1,6 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum PhotoCheck { Ok, OutOfFrame, TooFar, TooClose, WrongAngle, NeedZoom, NotCentered, Blocked }
+
+// Ponto de foto (o "PhotoSpot" do jogo), configuravel por dados: distancia min/max, cone de angulo,
+// zoom exigido e o quanto o alvo precisa estar centralizado. Evaluate() diz se a foto vale e, se nao,
+// o motivo (usado pela guia do visor e pelo aviso de foto recusada).
 public class PhotoLocation : MonoBehaviour
 {
     public static readonly List<PhotoLocation> All = new List<PhotoLocation>();
@@ -8,6 +13,14 @@ public class PhotoLocation : MonoBehaviour
     [SerializeField] private string locationId = "praca";
     [SerializeField] private string displayName = "Praça";
     [SerializeField] private float maxDistance = 25f;
+    [Header("Regras do enquadramento")]
+    [SerializeField] private float minDistance = 0.6f;
+    [Tooltip("Angulo maximo entre a frente do ponto e a camera (180 = de qualquer lado).")]
+    [SerializeField, Range(10f, 180f)] private float maxViewAngle = 180f;
+    [Tooltip("Zoom minimo exigido (0 = nenhum, 1 = zoom maximo).")]
+    [SerializeField, Range(0f, 1f)] private float requiredZoom = 0f;
+    [Tooltip("Distancia maxima do centro da tela (0.5 = em qualquer lugar do quadro).")]
+    [SerializeField, Range(0.05f, 0.5f)] private float centerTolerance = 0.42f;
     [SerializeField] private bool requireLineOfSight = true;
     [SerializeField] private bool useRendererBounds = true;
     [SerializeField] private bool debugLog = true;
@@ -118,55 +131,64 @@ public class PhotoLocation : MonoBehaviour
             marker.SetActive(false);
     }
 
-    public bool IsInFrame(Camera cam)
+    public float MaxDistance => maxDistance;
+
+    public PhotoCheck Evaluate(Camera cam, float zoom)
     {
         Vector3 pos = TargetPoint;
-
-        float distance = Vector3.Distance(cam.transform.position, pos);
-
-        if (distance > maxDistance)
-        {
-            Log("longe demais (" + distance.ToString("F1") + " > " + maxDistance + ")");
-            return false;
-        }
-
-        if (requireZoom)
-        {
-            PhotoCamera photo = FindFirstObjectByType<PhotoCamera>();
-            if (photo == null || photo.ZoomAmount < 0.45f)
-            {
-                Log("precisa de zoom");
-                return false;
-            }
-        }
-
         Vector3 vp = cam.WorldToViewportPoint(pos);
-
-        if (vp.z <= 0f || vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f)
+        if (vp.z <= 0f || vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f) return PhotoCheck.OutOfFrame;
+        float distance = Vector3.Distance(cam.transform.position, pos);
+        if (distance > maxDistance) return PhotoCheck.TooFar;
+        if (distance < minDistance) return PhotoCheck.TooClose;
+        if (maxViewAngle < 179f)
         {
-            Log("fora do enquadramento (viewport " + vp + ", ponto " + pos + ")");
-            return false;
+            Vector3 toCam = cam.transform.position - pos;
+            toCam.y = 0f;
+            Vector3 fwd = transform.forward;
+            fwd.y = 0f;
+            if (Vector3.Angle(fwd, toCam) > maxViewAngle) return PhotoCheck.WrongAngle;
         }
+        float needZoom = requireZoom ? Mathf.Max(requiredZoom, 0.45f) : requiredZoom;
+        if (zoom + 0.001f < needZoom) return PhotoCheck.NeedZoom;
+        if (Mathf.Abs(vp.x - 0.5f) > centerTolerance || Mathf.Abs(vp.y - 0.5f) > centerTolerance) return PhotoCheck.NotCentered;
+        if (requireLineOfSight && Blocked(cam, pos)) return PhotoCheck.Blocked;
+        return PhotoCheck.Ok;
+    }
 
-        if (requireLineOfSight)
+    private bool Blocked(Camera cam, Vector3 pos)
+    {
+        foreach (RaycastHit hit in Physics.RaycastAll(cam.transform.position, (pos - cam.transform.position).normalized,
+                     Vector3.Distance(cam.transform.position, pos) - 0.05f, ~0, QueryTriggerInteraction.Ignore))
         {
-            // Vidro e o proprio objeto fotografado nao bloqueiam.
-            foreach (RaycastHit hit in Physics.RaycastAll(cam.transform.position, (pos - cam.transform.position).normalized,
-                         Vector3.Distance(cam.transform.position, pos) - 0.05f, ~0, QueryTriggerInteraction.Ignore))
-            {
-                Transform t = hit.transform;
-                if (t == transform || t.IsChildOf(transform)) continue;
-                if (losOwner != null && (t == losOwner || t.IsChildOf(losOwner))) continue;
-                if (t.CompareTag("Player") || t.root.CompareTag("Player")) continue;
-                string n = t.name.ToLowerInvariant();
-                if (n.Contains("glass") || n.Contains("vidro") || n.Contains("window") || n.Contains("janela")) continue;
-                Log("bloqueado por " + t.name);
-                return false;
-            }
+            Transform t = hit.transform;
+            if (t == transform || t.IsChildOf(transform)) continue;
+            if (losOwner != null && (t == losOwner || t.IsChildOf(losOwner))) continue;
+            if (t.CompareTag("Player") || t.root.CompareTag("Player")) continue;
+            string n = t.name.ToLowerInvariant();
+            if (n.Contains("glass") || n.Contains("vidro") || n.Contains("window") || n.Contains("janela")) continue;
+            return true;
         }
+        return false;
+    }
 
-        Log("visível");
-        return true;
+    public static string Reason(PhotoCheck c) => c switch
+    {
+        PhotoCheck.TooFar => "MUITO LONGE",
+        PhotoCheck.TooClose => "MUITO PERTO",
+        PhotoCheck.WrongAngle => "ÂNGULO ERRADO",
+        PhotoCheck.NeedZoom => "FALTA ZOOM",
+        PhotoCheck.NotCentered => "CENTRALIZE",
+        PhotoCheck.Blocked => "ALGO NA FRENTE",
+        _ => string.Empty,
+    };
+
+    public bool IsInFrame(Camera cam)
+    {
+        PhotoCamera pc = PhotoCamera.Current;
+        PhotoCheck check = Evaluate(cam, pc != null ? pc.ZoomAmount : 0f);
+        Log(check.ToString());
+        return check == PhotoCheck.Ok;
     }
 
     private Renderer[] CollectRenderers()
@@ -213,5 +235,23 @@ public class PhotoLocation : MonoBehaviour
         }
 
         Gizmos.DrawWireSphere(point, 0.5f);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 c = transform.position;
+        Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.6f);
+        Gizmos.DrawWireSphere(c, maxDistance);
+        Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
+        Gizmos.DrawWireSphere(c, minDistance);
+        if (maxViewAngle < 179f)
+        {
+            Gizmos.color = Color.yellow;
+            Vector3 f = transform.forward;
+            f.y = 0f;
+            f.Normalize();
+            Gizmos.DrawRay(c, Quaternion.Euler(0f, maxViewAngle, 0f) * f * maxDistance);
+            Gizmos.DrawRay(c, Quaternion.Euler(0f, -maxViewAngle, 0f) * f * maxDistance);
+        }
     }
 }

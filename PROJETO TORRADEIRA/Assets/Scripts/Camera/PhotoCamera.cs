@@ -589,6 +589,7 @@ public class PhotoCamera : MonoBehaviour
         }
 
         HiddenFigure.CheckPhoto(playerCam);
+        PhotoGuide.OnPhotoTaken(playerCam);
 
         Texture2D photo = photoCapture.Capture();
 

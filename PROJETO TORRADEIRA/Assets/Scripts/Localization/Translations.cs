@@ -103,6 +103,16 @@ public static class Translations
         new[] { "[←→] trocar foto   [X] descartar   [M] missões   [TAB] fechar", "[←→] switch photo   [X] discard   [M] missions   [TAB] close", "[←→] cambiar foto   [X] descartar   [M] misiones   [TAB] cerrar" },
         new[] { "FOTOS {0}/{1}  ·  CHEIO", "PHOTOS {0}/{1}  ·  FULL", "FOTOS {0}/{1}  ·  LLENO" },
         new[] { "FOTOS {0}/{1}", "PHOTOS {0}/{1}", "FOTOS {0}/{1}" },
+        new[] { "MUITO LONGE", "TOO FAR", "DEMASIADO LEJOS" },
+        new[] { "MUITO PERTO", "TOO CLOSE", "DEMASIADO CERCA" },
+        new[] { "ÂNGULO ERRADO", "WRONG ANGLE", "ÁNGULO INCORRECTO" },
+        new[] { "FALTA ZOOM", "NEEDS ZOOM", "FALTA ZOOM" },
+        new[] { "CENTRALIZE", "CENTER IT", "CENTRA LA IMAGEN" },
+        new[] { "ALGO NA FRENTE", "SOMETHING IN THE WAY", "ALGO DELANTE" },
+        new[] { "OK", "OK", "OK" },
+        new[] { "LOCAL REGISTRADO", "PLACE RECORDED", "LUGAR REGISTRADO" },
+        new[] { "FOTO RECUSADA", "PHOTO REJECTED", "FOTO RECHAZADA" },
+        new[] { "Isso daria uma boa foto.", "That would make a good photo.", "Eso sería una buena foto." },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },
