@@ -213,6 +213,8 @@ public class AlbumController : MonoBehaviour
         Time.timeScale = 0f;
 
         albumPanel.SetActive(true);
+        AlbumFx.DressBook(albumPanel.transform as RectTransform);
+        AlbumFx.PlayOpen(albumPanel);
 
         if (pauseMenuScript != null)
             pauseMenuScript.enabled = false;
@@ -244,7 +246,8 @@ public class AlbumController : MonoBehaviour
         Time.timeScale = 1f;
 
         if (albumPanel != null)
-            albumPanel.SetActive(false);
+            AlbumFx.PlayClose(albumPanel, () => { if (albumPanel != null) albumPanel.SetActive(false); });
+        RemoveStamp();
 
         if (deleteConfirmationPanel != null)
             deleteConfirmationPanel.SetActive(false);
@@ -349,6 +352,15 @@ public class AlbumController : MonoBehaviour
 
         confirmingDelete = true;
 
+        // Carimbo "DESCARTAR?" sobre a propria foto, com botoes (sem caixa de texto).
+        RemoveStamp();
+        AlbumPhotoSlot target = SlotAt(selectedIndex);
+        if (target != null)
+        {
+            stamp = AlbumFx.Stamp((RectTransform)target.transform, ConfirmDelete, CancelDelete);
+            return;
+        }
+
         if (deleteConfirmationPanel != null)
             deleteConfirmationPanel.SetActive(true);
 
@@ -384,15 +396,20 @@ public class AlbumController : MonoBehaviour
             selectedIndex;
 
         confirmingDelete = false;
+        RemoveStamp();
 
-        RemovePhoto(indexToRemove);
-
-        ShowPhotoDeletedMessage();
+        // A foto rasga e some; so depois sai do album.
+        AlbumPhotoSlot target = SlotAt(indexToRemove);
+        if (target != null)
+            AlbumFx.Rip((RectTransform)target.transform, () => RemovePhoto(indexToRemove));
+        else
+            RemovePhoto(indexToRemove);
     }
 
     void CancelDelete()
     {
         confirmingDelete = false;
+        RemoveStamp();
 
         if (deleteConfirmationPanel != null)
             deleteConfirmationPanel.SetActive(false);
@@ -540,6 +557,10 @@ public class AlbumController : MonoBehaviour
             );
         }
 
+        // Espacos vazios do album (com silhueta) ate completar a pagina.
+        for (int i = endIndex - startIndex; i < PhotosPerPage; i++)
+            emptySlots.Add(AlbumFx.EmptySlot(photoContainer));
+
         UpdateSelectionVisual();
     }
 
@@ -593,6 +614,34 @@ public class AlbumController : MonoBehaviour
         }
 
         slots.Clear();
+
+        foreach (GameObject e in emptySlots)
+            if (e != null) Destroy(e);
+        emptySlots.Clear();
+    }
+
+    private readonly List<GameObject> emptySlots = new List<GameObject>();
+    private GameObject stamp;
+
+    private void RemoveStamp()
+    {
+        if (stamp != null) Destroy(stamp);
+        stamp = null;
+    }
+
+    // Lixeira da foto (clique) pede a confirmacao com carimbo.
+    public void RequestDelete(int index)
+    {
+        if (confirmingDelete) return;
+        SelectPhoto(index);
+        StartDeleteConfirmation();
+    }
+
+    private AlbumPhotoSlot SlotAt(int index)
+    {
+        foreach (AlbumPhotoSlot s in slots)
+            if (s != null && s.Index == index) return s;
+        return null;
     }
 
     void UpdateSelectionVisual()

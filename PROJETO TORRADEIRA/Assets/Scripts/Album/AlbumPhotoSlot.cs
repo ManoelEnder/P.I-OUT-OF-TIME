@@ -24,6 +24,7 @@ public class AlbumPhotoSlot :
     private bool styled;
     private TextMeshProUGUI caption;
     private Image selectionImage;
+    private GameObject trash;
 
     public int Index => index;
 
@@ -129,6 +130,8 @@ public class AlbumPhotoSlot :
                 selectionImage.color = Marker;
         }
 
+        AlbumFx.AddCorners((RectTransform)transform);
+
         tilt = ((index * 37) % 7 - 3) * 0.9f;
         transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
     }
@@ -144,6 +147,12 @@ public class AlbumPhotoSlot :
     {
         if (selectionBorder != null)
             selectionBorder.SetActive(selected);
+
+        // Lixeira desenhada so na foto selecionada.
+        if (selected && trash == null && album != null)
+            trash = AlbumFx.TrashButton((RectTransform)transform, () => album.RequestDelete(index));
+        if (trash != null)
+            trash.SetActive(selected);
 
         // A selecionada endireita e cresce um pouco.
         transform.localRotation = Quaternion.Euler(0f, 0f, selected ? 0f : tilt);

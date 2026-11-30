@@ -99,6 +99,10 @@ public static class Translations
         new[] { "Gravar um jogo novo por cima desta fita?", "Record a new game over this tape?", "¿Grabar una partida nueva encima de esta cinta?" },
         new[] { "Apagar esta fita para sempre?", "Delete this tape forever?", "¿Borrar esta cinta para siempre?" },
         new[] { "[↑↓] escolher   [ENTER] confirmar   [ESC] voltar", "[↑↓] select   [ENTER] confirm   [ESC] back", "[↑↓] elegir   [ENTER] confirmar   [ESC] volver" },
+        new[] { "DESCARTAR?", "DISCARD?", "¿DESCARTAR?" },
+        new[] { "[←→] trocar foto   [X] descartar   [M] missões   [TAB] fechar", "[←→] switch photo   [X] discard   [M] missions   [TAB] close", "[←→] cambiar foto   [X] descartar   [M] misiones   [TAB] cerrar" },
+        new[] { "FOTOS {0}/{1}  ·  CHEIO", "PHOTOS {0}/{1}  ·  FULL", "FOTOS {0}/{1}  ·  LLENO" },
+        new[] { "FOTOS {0}/{1}", "PHOTOS {0}/{1}", "FOTOS {0}/{1}" },
         // ---------- Menus e configuracoes ----------
         new[] { "CONTINUAR", "CONTINUE", "CONTINUAR" },   // menu principal (antes do "Continuar" da pausa)
         new[] { "Continuar", "Resume", "Continuar" },

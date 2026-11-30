@@ -46,9 +46,7 @@ public class MissionUIController : MonoBehaviour
 
         if (tabHint != null)
         {
-            tabHint.text = "[TAB] MISSÕES";
-            tabHint.alpha = hintAlpha;
-            tabHint.gameObject.SetActive(true);
+            tabHint.gameObject.SetActive(false);
         }
 
         CreateToast();
