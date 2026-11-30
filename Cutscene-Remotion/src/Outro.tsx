@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, getInputProps, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 import { C, Camera, clamp, Drop, Show, W, H } from "./px";
@@ -179,7 +179,8 @@ export const Outro: React.FC = () => {
 
       <Grain />
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)" }} />
-      <Subtitles />
+      {/* Legenda queimada so se pedir: o jogo agora desenha a legenda (traduzida). */}
+      {getInputProps().captions === true && <Subtitles />}
 
       <Audio src={staticFile("music/darkness.mp3")} loop volume={curve(MUSIC_KEYS)} />
       <Audio src={staticFile("sfx/amb_lab.wav")} loop volume={0.25} />

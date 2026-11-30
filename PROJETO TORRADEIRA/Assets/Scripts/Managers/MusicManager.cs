@@ -24,11 +24,22 @@ public class MusicManager : MonoBehaviour
         }
     }
 
+    private float baseVolume = -1f;
+
     private void Start()
     {
         audioSource.clip = musica;
         audioSource.loop = true;
+        ApplyChannelVolume();
         audioSource.Play();
+    }
+
+    // Canal de musica das opcoes (o volume geral fica no AudioListener).
+    public void ApplyChannelVolume()
+    {
+        if (audioSource == null || fadeCoroutine != null) return;
+        if (baseVolume < 0f) baseVolume = audioSource.volume;
+        audioSource.volume = baseVolume * GameSettings.MusicVolume;
     }
 
     public void FadeOut(float duration)

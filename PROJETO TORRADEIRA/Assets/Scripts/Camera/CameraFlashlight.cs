@@ -96,7 +96,7 @@ public class CameraFlashlight : MonoBehaviour
         if (IsOn && !CameraOpen)
             Set(false, true);
 
-        if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame && CameraOpen)
+        if (GameInput.Pressed(GameInput.Flashlight) && CameraOpen)
         {
             if (!IsOn && battery != null && battery.IsEmpty)
                 BatteryWarning.Show(true);

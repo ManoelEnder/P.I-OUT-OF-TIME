@@ -47,7 +47,7 @@ public class CrtOverlay : MonoBehaviour
         MotionBlur mb = p.Add<MotionBlur>(true);
         mb.mode.Override(MotionBlurMode.CameraOnly);
         mb.quality.Override(MotionBlurQuality.Medium);
-        mb.intensity.Override(0.45f);
+        mb.intensity.Override(GameSettings.MotionBlur ? 0.45f : 0f);
 
         Camera cam = Camera.main;
         if (cam != null)

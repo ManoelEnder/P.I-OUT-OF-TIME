@@ -117,7 +117,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (PauseMenu.IsPaused || DefeatController.IsDefeated || Keyboard.current == null)
+        if (PauseMenu.IsPaused || DefeatController.IsDefeated)
             return;
 
         float dt = Time.deltaTime;
@@ -129,7 +129,7 @@ public class PlayerMovement : MonoBehaviour
             lastGroundedTime = Time.time;
 
         // ---------- Horizontal com aceleracao ----------
-        bool sprinting = Keyboard.current.leftShiftKey.isPressed && input.y > 0.1f && grounded && PlayerStamina.CanSprint;
+        bool sprinting = GameInput.Held(GameInput.Sprint) && input.y > 0.1f && grounded && PlayerStamina.CanSprint;
         IsSprinting = sprinting;
         float targetSpeed = sprinting ? sprintSpeed : moveSpeed;
         // Saiu do chao sem pular (beirada, degrau): guarda a velocidade que tinha.
@@ -149,7 +149,7 @@ public class PlayerMovement : MonoBehaviour
         if (grounded && yVelocity < 0f)
             yVelocity = -2f;
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (GameInput.Pressed(GameInput.Jump))
             jumpPressedTime = Time.time;
 
         if (Time.time - jumpPressedTime <= jumpBuffer && Time.time - lastGroundedTime <= coyoteTime)
@@ -209,22 +209,23 @@ public class PlayerMovement : MonoBehaviour
 
     private static Vector2 ReadMoveInput()
     {
-        Vector2 input = Vector2.zero;
-        if (Keyboard.current.wKey.isPressed) input.y += 1f;
-        if (Keyboard.current.sKey.isPressed) input.y -= 1f;
-        if (Keyboard.current.dKey.isPressed) input.x += 1f;
-        if (Keyboard.current.aKey.isPressed) input.x -= 1f;
+        Vector2 input = GameInput.MoveValue;
         return input.sqrMagnitude > 1f ? input.normalized : input;
+    }
+
+    public void ReloadSensitivity()
+    {
+        sensitivityFactor = Mathf.Lerp(0.15f, 1f, Mathf.Clamp01(PlayerPrefs.GetFloat(SensitivityKey, 1f)));
     }
 
     private void Look()
     {
         LookDelta = Vector2.zero;
 
-        if (Mouse.current == null || cameraTransform == null)
+        if (cameraTransform == null)
             return;
 
-        Vector2 delta = Mouse.current.delta.ReadValue() * mouseSensitivity * sensitivityFactor;
+        Vector2 delta = GameInput.LookDelta * mouseSensitivity * sensitivityFactor;
         LookDelta = delta;
 
         xRotation = Mathf.Clamp(xRotation - delta.y, -89f, 89f);
@@ -303,7 +304,7 @@ public class PlayerMovement : MonoBehaviour
             return;
 
         bobWeight = Mathf.MoveTowards(bobWeight, MoveBlend, dt * 3f);
-        float amount = Mathf.Lerp(bobWalk, bobSprint, sprinting ? 1f : 0f) * bobWeight;
+        float amount = Mathf.Lerp(bobWalk, bobSprint, sprinting ? 1f : 0f) * bobWeight * GameSettings.BobScale;
 
         // Fase 0..1 de cada passo: desce no apoio (fase 0/1), sobe no meio.
         float phase = StepPhase - Mathf.Floor(StepPhase);

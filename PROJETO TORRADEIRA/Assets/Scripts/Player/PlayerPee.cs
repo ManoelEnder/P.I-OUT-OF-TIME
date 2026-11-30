@@ -49,7 +49,7 @@ public class PlayerPee : MonoBehaviour
     private void Update()
     {
         bool blocked = PauseMenu.IsPaused || RadioMessageUI.CameraOpen || Time.timeScale <= 0f;
-        bool held = !blocked && Keyboard.current != null && Keyboard.current[PeeKey].isPressed;
+        bool held = !blocked && GameInput.Held(GameInput.Pee);
         bool peeing = held && bladder > 0f;
 
         if (peeing) bladder = Mathf.Max(0f, bladder - Time.deltaTime);

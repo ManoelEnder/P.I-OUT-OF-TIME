@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, getStaticFiles, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, getInputProps, getStaticFiles, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 import { AMBIENCE_KEYS, CUES, DURATION_S, f, LINES, MUSIC_KEYS, SCENES } from "./timeline";
@@ -62,7 +62,8 @@ export const Intro: React.FC = () => {
 
       <Grain />
       <Vignette />
-      <Subtitles />
+      {/* Legenda queimada so se pedir: o jogo agora desenha a legenda (traduzida). */}
+      {getInputProps().captions === true && <Subtitles />}
       <FinalFade />
 
       <Audio src={staticFile("music/darkness.mp3")} loop volume={curve(MUSIC_KEYS, fps)} />

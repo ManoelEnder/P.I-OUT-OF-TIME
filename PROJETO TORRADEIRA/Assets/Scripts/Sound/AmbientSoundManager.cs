@@ -86,7 +86,7 @@ public class AmbientSoundManager : MonoBehaviour
 
         AddToRecentSounds(soundIndex);
 
-        audioSource.volume = GetRandomVolume();
+        audioSource.volume = GetRandomVolume() * GameSettings.AmbientVolume;
         audioSource.pitch = Random.Range(minPitch, maxPitch);
 
         audioSource.PlayOneShot(
@@ -138,6 +138,8 @@ public class AmbientSoundManager : MonoBehaviour
             recentSounds.RemoveAt(0);
         }
     }
+
+    public void ApplyChannelVolume() { }
 
     private float GetRandomVolume()
     {

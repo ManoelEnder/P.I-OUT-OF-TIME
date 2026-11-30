@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // No jogo, a mesma opcao fica em Pausa > Configuracoes.
 public class LanguageSelector : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private static readonly string[] Scenes = { "Menu" };
+    private static readonly string[] Scenes = { };
     private TextMeshProUGUI value;
     private bool hover;
 

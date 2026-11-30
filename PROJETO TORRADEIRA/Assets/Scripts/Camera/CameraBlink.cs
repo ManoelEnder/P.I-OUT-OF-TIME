@@ -359,7 +359,7 @@ public class CameraBlink : MonoBehaviour
         }
 
         PlaySfx("Sfx/overheat_crack", 0.9f);
-        float calm = FlashSettings.Enabled ? 1f : 0.5f;
+        float calm = GameSettings.ShakeScale;
         RawImage warm = Overlay(host, "VisorQuente", null, new Color(1f, 0.5f, 0.2f, 0f));
         RawImage crack = Overlay(host, "VisorRachado", CrackTexture(), Color.white);
 
@@ -410,7 +410,7 @@ public class CameraBlink : MonoBehaviour
         float height = host != null ? host.rect.height : 1080f;
         SetHeldVisible(true);
 
-        float calm = FlashSettings.Enabled ? 1f : 0.5f;
+        float calm = GameSettings.ShakeScale;
         Vector2 start = new Vector2(0f, -height * 0.18f);
         RawImage heat = host != null ? Overlay(host, "CalorNaTela", EdgeTexture(), new Color(1f, 0.35f, 0.1f, 0f)) : null;
         if (heat != null) heat.rectTransform.SetSiblingIndex(held.rectTransform.GetSiblingIndex());

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public static class InteractInput
 {
     public static bool Pressed =>
-        Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
+        GameInput.Pressed(GameInput.Interact) &&
         !RadioMessageUI.CameraOpen && !PauseMenu.IsPaused && Time.timeScale > 0f;
 }
 

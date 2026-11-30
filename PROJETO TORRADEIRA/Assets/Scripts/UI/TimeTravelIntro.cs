@@ -138,7 +138,7 @@ public class TimeTravelIntro : MonoBehaviour
         nextBugStep = Time.unscaledTime + (Random.value < 0.15f * bugAmount ? Random.Range(0.1f, 0.22f) : Random.Range(0.03f, 0.06f));
 
         string clean = yearText.text;
-        float a = FlashSettings.Enabled ? bugAmount : bugAmount * 0.4f;
+        float a = bugAmount * GameSettings.GlitchScale;
 
         // Ghosts RGB.
         foreach (TextMeshProUGUI g in new[] { ghostR, ghostC })

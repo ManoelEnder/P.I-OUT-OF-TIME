@@ -79,7 +79,7 @@ public class DefeatController : MonoBehaviour
         if (photo != null)
             photo.TryExitCameraMode();
 
-        yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * 0.35f); // grito estava alto demais
+        yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * (GameSettings.MildJumpscare ? 0.12f : 0.35f)); // grito estava alto demais
 
         ShowDefeatPanel();
         // O preto do circulo some por cima da tela de derrota (que tambem e escura): sem piscar o jogo.

@@ -104,9 +104,22 @@ public class AlbumController : MonoBehaviour
         SetGameInputLocked(false);
     }
 
+    private static bool CanOpenNow()
+    {
+        if (PauseMenu.IsPaused || DefeatController.IsDefeated || LoadingScreen.IsLoading || Time.timeScale <= 0f)
+            return false;
+        if (AssemblyStation.Instance != null && AssemblyStation.Instance.Running)
+            return false;
+        return !RadioMessageUI.CameraOpen;
+    }
+
     void Update()
     {
         if (Keyboard.current == null)
+            return;
+
+        // Nao abre durante cutscene/transicao, susto, pausa ou montagem.
+        if (!IsAlbumOpen && !CanOpenNow())
             return;
 
         if (
@@ -120,7 +133,7 @@ public class AlbumController : MonoBehaviour
 
         if (
             IsAlbumOpen &&
-            Keyboard.current.escapeKey.wasPressedThisFrame
+            GameInput.Pressed(GameInput.Pause)
         )
         {
             CloseAlbum();
@@ -128,7 +141,7 @@ public class AlbumController : MonoBehaviour
         }
 
         if (
-            Keyboard.current[albumKey].wasPressedThisFrame
+            GameInput.Pressed(GameInput.Album)
         )
         {
             ToggleAlbum();
@@ -138,7 +151,7 @@ public class AlbumController : MonoBehaviour
         if (!IsAlbumOpen)
             return;
 
-        if (Keyboard.current.tabKey.wasPressedThisFrame && journal != null)
+        if (GameInput.Pressed(GameInput.Missions) && journal != null)
         {
             journal.TogglePage();
             return;
@@ -151,9 +164,7 @@ public class AlbumController : MonoBehaviour
         HandleAlbumNavigation();
 
         if (
-            Keyboard.current.deleteKey.wasPressedThisFrame ||
-            Keyboard.current.xKey.wasPressedThisFrame ||
-            Keyboard.current.backspaceKey.wasPressedThisFrame
+            GameInput.Pressed(GameInput.Delete)
         )
         {
             StartDeleteConfirmation();
@@ -351,7 +362,7 @@ public class AlbumController : MonoBehaviour
     void HandleDeleteConfirmation()
     {
         if (
-            Keyboard.current.yKey.wasPressedThisFrame
+            GameInput.Pressed(GameInput.Confirm)
         )
         {
             ConfirmDelete();
@@ -359,8 +370,8 @@ public class AlbumController : MonoBehaviour
         }
 
         if (
-            Keyboard.current.nKey.wasPressedThisFrame ||
-            Keyboard.current.escapeKey.wasPressedThisFrame
+            GameInput.Pressed(GameInput.Cancel) ||
+            GameInput.Pressed(GameInput.Pause)
         )
         {
             CancelDelete();

@@ -35,6 +35,7 @@ public class RandomEvents : MonoBehaviour
         GameObject stepGo = new GameObject("PhantomSteps", typeof(AudioSource));
         stepGo.transform.SetParent(transform, false);
         steps = stepGo.GetComponent<AudioSource>();
+        steps.volume *= GameSettings.AmbientVolume;
         steps.spatialBlend = 1f;
         steps.rolloffMode = AudioRolloffMode.Linear;
         steps.minDistance = 2f;

@@ -74,14 +74,15 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current == null)
+        // A tela de opcoes cuida do proprio Escape.
+        if (OptionsMenu.IsOpen)
             return;
 
         // O Escape que fechou o album ou o visor reativa este script no mesmo quadro.
         if (Time.frameCount == enabledFrame)
             return;
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (GameInput.Pressed(GameInput.Pause))
             HandleEscape();
     }
 
@@ -201,15 +202,22 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = false;
     }
 
+    // Configuracoes agora abrem a tela de Opcoes completa (acessibilidade, audio, controles...).
     public void OpenSettings()
     {
         if (pauseMenu != null)
             pauseMenu.SetActive(false);
 
         if (settingsMenu != null)
-            settingsMenu.SetActive(true);
+            settingsMenu.SetActive(false);
 
         DisableLensDistortion();
+        OptionsMenu.Open(() =>
+        {
+            RestoreLensDistortion();
+            if (IsPaused && pauseMenu != null)
+                pauseMenu.SetActive(true);
+        });
     }
 
     public void CloseSettings()
@@ -225,6 +233,11 @@ public class PauseMenu : MonoBehaviour
 
     public void OpenControls()
     {
+        // Lista de controles montada com as teclas atuais (inclui troca de teclas).
+        if (controlsMenu != null)
+            foreach (TMPro.TMP_Text t in controlsMenu.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if (t.name == "ControlsText")
+                    t.text = GameInput.ControlsList();
         RestoreLensDistortion();
 
         if (pauseMenu != null)

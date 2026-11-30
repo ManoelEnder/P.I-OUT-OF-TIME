@@ -60,10 +60,11 @@ public class MissionUIController : MonoBehaviour
         UpdateCameraVisibility();
         WatchProgress();
 
-        if (hiddenByCamera || Keyboard.current == null || PauseMenu.IsPaused)
+        if (hiddenByCamera || PauseMenu.IsPaused)
             return;
 
-        if (Keyboard.current.tabKey.wasPressedThisFrame && album != null && !album.IsAlbumOpen)
+        // TAB abre o album; a tecla de Missoes abre direto na pagina de missoes.
+        if (GameInput.Pressed(GameInput.Missions) && album != null && !album.IsAlbumOpen)
             album.OpenMissions();
     }
 

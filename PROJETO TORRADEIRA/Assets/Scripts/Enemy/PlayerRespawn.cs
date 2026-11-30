@@ -219,7 +219,7 @@ public class PlayerStunned : MonoBehaviour
         float wobble = Mathf.Sin(t * 1.7f) * 0.5f + Mathf.Sin(t * 0.9f) * 0.5f;
         dof.gaussianEnd.Override(Mathf.Lerp(30f, 1.5f, fade));
         chroma.intensity.Override(fade);
-        lens.intensity.Override(wobble * 0.35f * fade);
+        lens.intensity.Override(wobble * 0.35f * fade * GameSettings.GlitchScale);
         lens.scale.Override(1f + 0.05f * fade);
         color.saturation.Override(-60f * fade);
         color.postExposure.Override(-0.8f * fade);

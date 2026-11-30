@@ -303,7 +303,7 @@ public class RadarDevice : MonoBehaviour
 
     private void UpdateHand()
     {
-        bool up = Keyboard.current != null && Keyboard.current[raiseKey].isPressed && Time.timeScale > 0f;
+        bool up = GameInput.Held(GameInput.Radar) && Time.timeScale > 0f;
         raise = Mathf.MoveTowards(raise, up ? 1f : 0f, Time.unscaledDeltaTime * 5f);
         float e = raise * raise * (3f - 2f * raise);
 

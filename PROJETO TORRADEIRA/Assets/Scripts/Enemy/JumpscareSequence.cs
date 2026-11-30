@@ -279,7 +279,8 @@ public static class JumpscareSequence
         enemy.position = face - enemy.TransformVector(headOffset);
     }
 
-    private static Quaternion Shake(float deg) => Quaternion.Euler(Random.Range(-1f, 1f) * deg, Random.Range(-1f, 1f) * deg, Random.Range(-1f, 1f) * deg * 0.6f);
+    private static Quaternion Shake(float deg) => ShakeRaw(deg * GameSettings.ShakeScale);
+    private static Quaternion ShakeRaw(float deg) => Quaternion.Euler(Random.Range(-1f, 1f) * deg, Random.Range(-1f, 1f) * deg, Random.Range(-1f, 1f) * deg * 0.6f);
     private static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
     private static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward; }
     private static Vector3 Flat3(Vector3 v) => new Vector3(v.x, 0f, v.z);

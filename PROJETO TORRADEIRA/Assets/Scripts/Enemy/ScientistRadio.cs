@@ -106,6 +106,9 @@ public class ScientistRadio : MonoBehaviour
 
     // Menu de pausa aberto: o radio congela (tempo escalado para) e some/silencia.
     private bool paused;
+    private SubtitleSystem.Line subLine;
+
+    private void OnDestroy() => SubtitleSystem.End(subLine);
     private void Update()
     {
         bool p = PauseMenu.IsPaused || Time.timeScale <= 0f;
@@ -116,8 +119,7 @@ public class ScientistRadio : MonoBehaviour
             if (p) a.Pause();
             else a.UnPause();
         }
-        Canvas cv = GetComponentInChildren<Canvas>();
-        if (cv != null) cv.enabled = !p;
+        if (subLine != null && subLine.Root != null) subLine.Root.gameObject.SetActive(!p && GameSettings.Subtitles);
     }
 
     private static int Tier(int d) => d <= 1 ? 0 : d <= 3 ? 1 : d <= 5 ? 2 : 3;
@@ -140,34 +142,13 @@ public class ScientistRadio : MonoBehaviour
         staticSrc.loop = true;
         staticSrc.clip = art != null ? art.radioStatic : null;
 
-        // UI: caixa de radio embaixo, fonte VCR.
-        GameObject canvasGo = new GameObject("Canvas", typeof(RectTransform));
-        canvasGo.transform.SetParent(transform, false);
-        Canvas c = canvasGo.AddComponent<Canvas>();
-        c.renderMode = RenderMode.ScreenSpaceOverlay;
-        c.sortingOrder = 31200;
-        CanvasScaler cs = canvasGo.AddComponent<CanvasScaler>();
-        cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        cs.referenceResolution = new Vector2(1920, 1080);
-        cs.matchWidthOrHeight = 0.5f;
-        CanvasGroup group = canvasGo.AddComponent<CanvasGroup>();
-        group.alpha = 0f;
-
-        RectTransform box = new GameObject("Caixa", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-        box.SetParent(canvasGo.transform, false);
-        box.anchorMin = box.anchorMax = new Vector2(0.5f, 0f);
-        box.pivot = new Vector2(0.5f, 0f);
-        box.anchoredPosition = new Vector2(0f, 120f);
-        box.sizeDelta = new Vector2(1100f, 150f);
-        box.GetComponent<Image>().enabled = false; // sem painel de fundo
-
+        // Legenda pelo sistema unico (respeita legenda ligada, tamanho e fundo).
         Color anger = Color.Lerp(new Color(0.93f, 0.95f, 0.9f), new Color(0.95f, 0.18f, 0.15f), tier / 3f);
-        TextMeshProUGUI who = Label(box, art, "● RADIO  //  CIENTISTA", 24f, new Color(0.85f, 0.12f, 0.12f));
-        who.rectTransform.anchoredPosition = new Vector2(30f, -16f);
-        TextMeshProUGUI text = Label(box, art, "", 34f, anger);
-        text.textWrappingMode = TextWrappingModes.Normal;
-        text.rectTransform.anchoredPosition = new Vector2(30f, -52f);
-        text.rectTransform.sizeDelta = new Vector2(1040f, 90f);
+        subLine = SubtitleSystem.Begin(Speaker.Scientist, anger);
+        TextMeshProUGUI text = subLine.Text;
+        CanvasGroup group = subLine.Group;
+        float voice = GameSettings.VoiceVolume;
+        src.volume = voice;
 
         float t0 = Time.time;
         while (Time.time - t0 < delay) yield return null;
@@ -177,26 +158,24 @@ public class ScientistRadio : MonoBehaviour
         if (staticSrc.clip != null)
         {
             staticSrc.time = Random.Range(0f, Mathf.Max(0f, staticSrc.clip.length - 4f));
-            staticSrc.volume = 0.35f;
+            staticSrc.volume = 0.35f * voice;
             staticSrc.Play();
         }
         for (float t = 0f; t < 0.25f; t += Time.deltaTime) { group.alpha = t / 0.25f; yield return null; }
         group.alpha = 1f;
-        // Chiado baixa quando ele comeca a falar.
-        if (staticSrc.isPlaying) staticSrc.volume = 0.12f + tier * 0.03f;
+        if (staticSrc.isPlaying) staticSrc.volume = (0.12f + tier * 0.03f) * voice;
 
-        // Fala: maquina de escrever com "voz" de radio.
+        // Fala: maquina de escrever com "voz" de radio. Texto inteiro de uma vez e letras reveladas
+        // com maxVisibleCharacters (as palavras nao pulam de linha e a fonte nao pisca).
         float charTime = Mathf.Lerp(0.045f, 0.03f, tier / 3f);
         float pitch = Mathf.Lerp(1.15f, 0.8f, tier / 3f);
         AudioClip blip = Voice();
         Vector2 basePos = text.rectTransform.anchoredPosition;
-        // Texto inteiro de uma vez (as palavras nao pulam de linha enquanto digita) e
-        // as letras sao reveladas com maxVisibleCharacters. Os glifos (acentos, ! ?) sao
-        // gerados no atlas antes, para nao "piscar" a fonte no meio da fala.
-        if (text.font != null) text.font.TryAddCharacters(line + "●/", out _);
+        if (text.font != null) text.font.TryAddCharacters(line + "\u25cf/", out _);
         text.text = line;
         text.maxVisibleCharacters = 0;
         text.ForceMeshUpdate();
+        float shake = GameSettings.ShakeScale;
         for (int i = 1; i <= line.Length; i++)
         {
             text.maxVisibleCharacters = i;
@@ -209,7 +188,7 @@ public class ScientistRadio : MonoBehaviour
             float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 6f : ch == ',' ? 3f : 1f);
             for (float t = 0f; t < wait; t += Time.deltaTime)
             {
-                if (tier >= 2) text.rectTransform.anchoredPosition = basePos + Random.insideUnitCircle * (tier - 1) * 1.5f;
+                if (tier >= 2) text.rectTransform.anchoredPosition = basePos + Random.insideUnitCircle * (tier - 1) * 1.5f * shake;
                 yield return null;
             }
         }
@@ -226,6 +205,8 @@ public class ScientistRadio : MonoBehaviour
             staticSrc.volume *= 0.9f;
             yield return null;
         }
+        SubtitleSystem.End(subLine);
+        PlayerBarks.OnScientistSpoke(tier);
         Destroy(gameObject);
     }
 

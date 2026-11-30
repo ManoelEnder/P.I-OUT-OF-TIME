@@ -209,10 +209,7 @@ public class PhotoCamera : MonoBehaviour
 
     private void HandleInput()
     {
-        if (Keyboard.current == null)
-            return;
-
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (GameInput.Pressed(GameInput.Pause))
         {
             if (cameraMode)
             {
@@ -221,7 +218,7 @@ public class PhotoCamera : MonoBehaviour
             }
         }
 
-        if (Keyboard.current.cKey.wasPressedThisFrame)
+        if (GameInput.Pressed(GameInput.CameraToggle))
             ToggleCameraMode();
     }
 
@@ -230,8 +227,7 @@ public class PhotoCamera : MonoBehaviour
         HandleZoom();
 
         if (
-            Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame &&
+            GameInput.Pressed(GameInput.Shoot) &&
             canShoot
         )
         {
@@ -241,10 +237,9 @@ public class PhotoCamera : MonoBehaviour
 
     private void HandleZoom()
     {
-        if (Mouse.current == null)
-            return;
-
-        float scroll = Mouse.current.scroll.ReadValue().y;
+        // Scroll do mouse vem em "120 por clique"; o controle (setas) vem em -1..1 por quadro.
+        float raw = GameInput.ZoomValue;
+        float scroll = Mathf.Abs(raw) > 2f ? raw / 120f : raw * Time.deltaTime * 6f;
 
         if (scroll != 0f)
         {
