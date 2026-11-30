@@ -16,6 +16,7 @@ public class SubtitleSystem : MonoBehaviour
         public Vector2 BasePos;
         public float MaxWidth;
         public float NameHeight;
+        public bool UseBackground;
     }
 
     private static SubtitleSystem instance;
@@ -76,7 +77,8 @@ public class SubtitleSystem : MonoBehaviour
         br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = new Vector2(-22f, -12f); br.offsetMax = new Vector2(22f, 10f);
         line.Background.color = new Color(0f, 0f, 0f, 0.78f);
         line.Background.raycastTarget = false;
-        line.Background.enabled = GameSettings.SubtitleBackground;
+        line.UseBackground = speaker == Speaker.Narrator && GameSettings.SubtitleBackground;
+        line.Background.enabled = line.UseBackground;
 
         if (speaker != Speaker.Narrator)
         {
@@ -112,7 +114,7 @@ public class SubtitleSystem : MonoBehaviour
         float w = Mathf.Clamp(Mathf.Max(free.x, nameW) + 4f, 40f, l.MaxWidth);
         float h = string.IsNullOrEmpty(l.Text.text) ? 0f : l.Text.GetPreferredValues(l.Text.text, w, Mathf.Infinity).y;
         l.Root.sizeDelta = new Vector2(w, h + l.NameHeight);
-        if (l.Background != null) l.Background.gameObject.SetActive(h > 0f && GameSettings.SubtitleBackground);
+        if (l.Background != null) l.Background.gameObject.SetActive(h > 0f && l.UseBackground);
     }
 
     public static void End(Line line)
