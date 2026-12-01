@@ -142,6 +142,8 @@ public class PauseMenu : MonoBehaviour
 
     public void PauseGame()
     {
+        GameSave.SaveNow(true);
+        UiSound.Play(UiSound.Kind.Open, 0.8f);
         IsPaused = true;
         Time.timeScale = 0f;
 
@@ -171,6 +173,7 @@ public class PauseMenu : MonoBehaviour
 
     public void ResumeGame()
     {
+        if (IsPaused) UiSound.Play(UiSound.Kind.Close, 0.8f);
         RestoreLensDistortion();
 
         IsPaused = false;

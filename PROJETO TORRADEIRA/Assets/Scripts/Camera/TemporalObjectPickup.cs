@@ -55,6 +55,7 @@ public class TemporalObjectPickup : MonoBehaviour, IInteractable
         if (!CanInteract())
             return;
 
+        UiSound.Play(UiSound.Kind.Piece);
         Collect();
     }
 

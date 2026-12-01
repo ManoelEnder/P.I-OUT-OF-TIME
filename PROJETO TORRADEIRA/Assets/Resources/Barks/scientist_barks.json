@@ -130,37 +130,55 @@
   {
    "id": "egg_pt",
    "priority": 0,
-   "cooldown": 300,
+   "cooldown": 100,
    "tier": 1,
    "lines": [
     "@Você não é o primeiro brasileiro aqui. O primeiro sumiu e deixou um pão de queijo na bancada.",
     "@Isso aqui está mais tenso que disputa de pênaltis em final de Copa.",
     "@Se o Pamplona estivesse aqui, já tinha passado um cafezinho.",
-    "@Quando tirar a foto, diz \"xis\". É tradição. Mesmo no escuro."
+    "@Quando tirar a foto, diz \"xis\". É tradição. Mesmo no escuro.",
+    "@Calma, calabreso. Respira e anda devagar.",
+    "@Tá pegando fogo, bicho! Brincadeira. Por enquanto.",
+    "@Já acabou, Jéssica? Não, ainda faltam peças.",
+    "@Se ele aparecer: senta lá, Cláudia, e corre.",
+    "@Isso não é um susto, é um \"eita\" com dissertação.",
+    "@Que deselegante essa criatura andando sem pedir licença."
    ]
   },
   {
    "id": "egg_en",
    "priority": 0,
-   "cooldown": 300,
+   "cooldown": 100,
    "tier": 1,
    "lines": [
     "@Is this a Kodak moment? No. Absolutely not.",
     "@Fun fact: in 1975 nobody said \"selfie\". Please don't invent it now.",
     "@Keep calm and take photos. Quietly. Very quietly.",
-    "@When you take the picture, say \"cheese\". Old habits."
+    "@When you take the picture, say \"cheese\". Old habits.",
+    "@This is fine. Everything is fine. The lab is fine.",
+    "@Task failed successfully. Wait, no. Just failed.",
+    "@It's dangerous to go alone. Take this... camera.",
+    "@Press F to pay respects to the last volunteer.",
+    "@I have a bad feeling about this hallway.",
+    "@Ight, if he shows up, you head out. Immediately."
    ]
   },
   {
    "id": "egg_es",
    "priority": 0,
-   "cooldown": 300,
+   "cooldown": 100,
    "tier": 1,
    "lines": [
     "@Esto da más miedo que la Llorona en un cuarto oscuro.",
     "@Cuando saques la foto, di \"patata\". Es tradición.",
     "@Tranquilo. Bueno... más o menos tranquilo.",
-    "@Si ves al chupacabras, sácale una foto. Nadie nos va a creer."
+    "@Si ves al chupacabras, sácale una foto. Nadie nos va a creer.",
+    "@Que no panda el cúnico. Digo... que no cunda el pánico.",
+    "@Fue sin querer queriendo, pero ese bicho te está buscando.",
+    "@Se armó la gorda. Camina despacito.",
+    "@Ni modo. Sigue buscando las piezas.",
+    "@Eso, eso, eso. Así se toma una foto.",
+    "@¿Y ahora quién podrá ayudarte? Yo no, estoy en 2026."
    ]
   }
  ]

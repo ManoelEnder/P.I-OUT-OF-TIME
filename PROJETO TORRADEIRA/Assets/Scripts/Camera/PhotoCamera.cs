@@ -64,6 +64,7 @@ public class PhotoCamera : MonoBehaviour
     private Coroutine pauseRestoreCoroutine;
 
     public bool IsCameraMode => cameraMode;
+    public Camera PlayerCamera => playerCam;
 
     public float ZoomAmount => playerCam == null ? 0f : Mathf.Clamp01(Mathf.InverseLerp(zoomFOV, minZoomFOV, playerCam.fieldOfView));
     public bool HasCamera => hasCamera;
@@ -201,7 +202,7 @@ public class PhotoCamera : MonoBehaviour
 
     private static bool IsGamePaused()
     {
-        return PauseMenu.IsPaused || Time.timeScale <= 0f;
+        return PauseMenu.IsPaused || Time.timeScale <= 0f || DefeatController.IsDefeated || LoreCutscenePlayer.IsPlaying;
     }
 
     private void HandleInput()
@@ -657,6 +658,7 @@ public class PhotoCamera : MonoBehaviour
         }
         StopZoomSound();
         bool wasOpen = cameraMode || isTransitioning;
+        if (cameraBlink != null) cameraBlink.StopAllCoroutines();
         cameraMode = false;
         closeRequested = false;
         isTransitioning = false;

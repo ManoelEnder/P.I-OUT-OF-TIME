@@ -35,12 +35,16 @@ public class LoadingScreen : MonoBehaviour
     private Image[] blocks;
     private float progress;
 
-    public static void Load(string sceneName, bool fadeIn = true)
+    private bool quiet;
+
+    // showScreen = false: só cortina preta (sem a tela da fita), para emendar cenas sem corte.
+    public static void Load(string sceneName, bool fadeIn = true, bool showScreen = true)
     {
         if (active != null) return;
         GameObject go = new GameObject("LoadingScreen");
         DontDestroyOnLoad(go);
         active = go.AddComponent<LoadingScreen>();
+        active.quiet = !showScreen;
         active.Build();
         active.StartCoroutine(active.Run(sceneName, fadeIn));
     }
@@ -200,7 +204,7 @@ public class LoadingScreen : MonoBehaviour
         op.allowSceneActivation = false;
         while (op.progress < 0.9f || (shownAt >= 0f && Time.unscaledTime - shownAt < MinShowTime))
         {
-            if (shownAt < 0f && Time.unscaledTime - start > ShowLoadingAfter)
+            if (!quiet && shownAt < 0f && Time.unscaledTime - start > ShowLoadingAfter)
             {
                 shownAt = Time.unscaledTime;
                 cam.enabled = true;

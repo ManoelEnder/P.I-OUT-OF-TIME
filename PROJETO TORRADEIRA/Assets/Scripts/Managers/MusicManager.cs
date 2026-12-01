@@ -22,7 +22,6 @@ public class MusicManager : MonoBehaviour
         "TelaInicio" => "music_title",
         "Menu" => "music_menu",
         "Credits" => "music_credits",
-        "Agradecimentos" => "music_credits",
         _ => null,
     };
 
@@ -136,7 +135,7 @@ public class MusicManager : MonoBehaviour
         fadeCoroutine = null;
     }
 
-    private static float Target => BaseVolume * GameSettings.MusicVolume * PlayerPrefs.GetFloat("GameVolume", 1f);
+    public static float Target => BaseVolume * GameSettings.MusicVolume * PlayerPrefs.GetFloat("GameVolume", 1f);
 
     public void ApplyChannelVolume()
     {

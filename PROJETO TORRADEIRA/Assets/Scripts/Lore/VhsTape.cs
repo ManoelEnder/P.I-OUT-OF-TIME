@@ -44,7 +44,10 @@ public class VhsTape : MonoBehaviour, IInteractable
     public static readonly HashSet<int> Collected = new HashSet<int>();
     public static int CollectedCount => Collected.Count;
 
-    private int index;
+
+    [Tooltip("Qual pedaço da fita é este (0 a 5). Cada número precisa aparecer uma vez.")]
+    [SerializeField] private int index;
+    public int Index => index;
     private float spin;
 
     public bool CanInteract() => !Collected.Contains(index) && !RadioMessageUI.CameraOpen;
@@ -56,9 +59,23 @@ public class VhsTape : MonoBehaviour, IInteractable
         Collected.Add(index);
         AudioClip clip = Resources.Load<AudioClip>("Sfx/vhs_button");
         if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position, 0.8f * GameSettings.EffectsVolume);
-        SubtitleSystem.ShowTimed(Speaker.Player, Localization.T("Uma fita.") + "  " + string.Format(Localization.T("FITAS {0}/{1}"), CollectedCount, Tapes.Length), 2.4f);
+        UiSound.Play(UiSound.Kind.TapePiece);
+        SubtitleSystem.ShowTimed(Speaker.Player, Localization.T("Um pedaço da fita.") + "  " + string.Format(Localization.T("PEDAÇOS {0}/{1}"), CollectedCount, Tapes.Length), 2.4f);
+        int n = Mathf.Clamp(CollectedCount, 1, ScientistObjections.Length);
+        ScientistRadio.SayLine(ScientistObjections[n - 1], Mathf.Min(3, (n - 1) / 2 + (n == ScientistObjections.Length ? 1 : 0)), 2.6f);
         gameObject.SetActive(false);
     }
+
+    // O cientista não quer que a fita seja montada: cada pedaço o deixa mais nervoso.
+    private static readonly string[] ScientistObjections =
+    {
+        "Isso é só uma fita velha do laboratório. Deixa aí e foca nas peças.",
+        "Outro pedaço? Ignora. Essa gravação está corrompida, não serve pra nada.",
+        "Você está perdendo tempo com lixo! As peças do protótipo, lembra?",
+        "Escuta... tem coisa que é melhor não ver. Larga essa fita.",
+        "Eu tô PEDINDO. Não junta essa fita. Por favor.",
+        "Não coloca isso no computador. Confia em mim. Só... não assiste.",
+    };
 
     private void Update()
     {
@@ -81,15 +98,36 @@ public class VhsTape : MonoBehaviour, IInteractable
             t.gameObject.SetActive(!Collected.Contains(t.index));
     }
 
+
+    // Pedaços colocados na cena (editáveis no editor) têm prioridade. Sem nenhum na cena,
+    // eles nascem sorteados no NavMesh como antes.
     private static void Spawn()
     {
-        if (FindFirstObjectByType<VhsTape>() != null) return;
         if (!GameSave.Continuing) Collected.Clear();
+        VhsTape[] placed = FindObjectsByType<VhsTape>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (placed.Length > 0)
+        {
+            foreach (VhsTape t in placed)
+            {
+                if (t.GetComponentInChildren<MeshFilter>(true) == null) TapeFragment.Build(t.transform, t.index);
+                t.gameObject.SetActive(!Collected.Contains(t.index));
+            }
+            return;
+        }
+        foreach (Vector3 p in SeededSpots())
+            Make(System.Array.IndexOf(lastSpots, p), p);
+    }
+
+    private static Vector3[] lastSpots = new Vector3[0];
+
+    // Os 6 lugares sorteados (sempre os mesmos, seed 1975). Também usado pela ferramenta do editor.
+    public static Vector3[] SeededSpots()
+    {
+        List<Vector3> used = new List<Vector3>();
         NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
-        if (tri.indices.Length == 0) return;
+        if (tri.indices.Length == 0) return lastSpots = used.ToArray();
         Random.State saved = Random.state;
         Random.InitState(1975);
-        List<Vector3> used = new List<Vector3>();
         for (int i = 0, attempt = 0; i < Tapes.Length && attempt < 600; attempt++)
         {
             int t = Random.Range(0, tri.indices.Length / 3) * 3;
@@ -101,26 +139,18 @@ public class VhsTape : MonoBehaviour, IInteractable
             bool close = false;
             foreach (Vector3 u in used) if ((u - p).sqrMagnitude < 15f * 15f) { close = true; break; }
             if (close) continue;
-            used.Add(p);
-            Make(i, p + Vector3.up * 0.25f);
+            used.Add(p + Vector3.up * 0.25f);
             i++;
         }
         Random.state = saved;
+        return lastSpots = used.ToArray();
     }
 
-    private static void Make(int index, Vector3 pos)
+    public static GameObject Make(int index, Vector3 pos)
     {
-        GameObject root = new GameObject("VhsTape_" + (index + 1));
+        GameObject root = new GameObject("FitaPedaco_" + (index + 1));
         root.transform.position = pos;
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        body.transform.SetParent(root.transform, false);
-        body.transform.localScale = new Vector3(0.19f, 0.025f, 0.1f);
-        body.GetComponent<Renderer>().material.color = new Color(0.06f, 0.06f, 0.06f);
-        GameObject label = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(label.GetComponent<Collider>());
-        label.transform.SetParent(root.transform, false);
-        label.transform.localScale = new Vector3(0.12f, 0.027f, 0.05f);
-        label.GetComponent<Renderer>().material.color = new Color(0.92f, 0.9f, 0.84f);
+        TapeFragment.Build(root.transform, index);
 
         BoxCollider hit = root.AddComponent<BoxCollider>();
         hit.size = new Vector3(0.4f, 0.3f, 0.4f);
@@ -132,6 +162,7 @@ public class VhsTape : MonoBehaviour, IInteractable
         glow.intensity = 0.6f;
         glow.color = new Color(0.9f, 0.85f, 0.7f);
         glow.shadows = LightShadows.None;
-        root.SetActive(!Collected.Contains(index));
+        if (Application.isPlaying) root.SetActive(!Collected.Contains(index));
+        return root;
     }
 }

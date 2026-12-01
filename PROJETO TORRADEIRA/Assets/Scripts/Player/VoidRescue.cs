@@ -43,6 +43,7 @@ public class VoidRescue : MonoBehaviour
 
     public static int Count { get; private set; }
     public static bool Active { get; private set; }
+    public static void RestoreCount(int value) => Count = Mathf.Max(0, value);
 
     private readonly Vector3[] safePos = new Vector3[History];
     private readonly Quaternion[] safeRot = new Quaternion[History];

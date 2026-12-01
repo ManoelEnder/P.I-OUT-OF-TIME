@@ -3,6 +3,7 @@ import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { C, clamp, rnd, W, H, Dither } from "../px";
 import { f } from "../timeline";
 import { MetersRec } from "./Recording";
+import { t as tr } from "../i18n";
 
 const PIECE: [number, number] = [320, 214];
 const LOSTCAM: [number, number] = [322, 292];
@@ -174,9 +175,9 @@ export const FindScene: React.FC = () => {
         {frame >= s(7.3) && frame < s(7.6) && <rect width={W} height={H} fill={C.white} opacity={1 - (frame - s(7.3)) / 9} />}
         {frame >= s(13.0) && frame < s(13.4) && <rect x={PIECE[0] - 30} y={PIECE[1] - 30} width={60} height={60} fill={C.phos} opacity={0.4} />}
       </svg>
-      <Label x={160} y={70} text="Localize" o={frame >= s(1.3) ? 1 : 0} size={18} />
-      <Label x={320} y={70} text="> Fotografe" o={frame >= s(6) ? 1 : 0} size={18} />
-      <Label x={480} y={70} text="> Colete" o={frame >= s(11.8) ? 1 : 0} size={18} />
+      <Label x={160} y={70} text={tr("Localize")} o={frame >= s(1.3) ? 1 : 0} size={18} />
+      <Label x={320} y={70} text={tr("> Fotografe")} o={frame >= s(6) ? 1 : 0} size={18} />
+      <Label x={480} y={70} text={tr("> Colete")} o={frame >= s(11.8) ? 1 : 0} size={18} />
       <Key x={320} y={280} k="C" t={frame} from={s(1.3)} to={s(2.3)} />
       <Key x={320} y={280} k="C" t={frame} from={s(8.2)} to={s(9)} />
       {frame >= s(6) && frame < s(7.6) && (
@@ -184,10 +185,10 @@ export const FindScene: React.FC = () => {
           <svg width={W} height={H} style={{ position: "absolute" }} shapeRendering="crispEdges">
             <rect x={264} y={266} width={20} height={28} fill={C.paper} /><rect x={264} y={266} width={10} height={12} fill={C.amber} />
           </svg>
-          <Label x={348} y={272} text="Clique esquerdo" />
+          <Label x={348} y={272} text={tr("Clique esquerdo")} />
         </>
       )}
-      <Prompt y={262} text="E para coletar" k="E" t={frame} from={s(11.8)} to={s(13)} />
+      <Prompt y={262} text={tr("E para coletar")} k="E" t={frame} from={s(11.8)} to={s(13)} />
       <div style={{ position: "absolute", left: 50, top: 268, fontFamily: "VCR", fontSize: 14, color: collected ? C.phos : C.white, background: "#000000a0", padding: "2px 6px", opacity: frame >= s(0.5) ? 1 : 0 }}>
         Coletar peças [{collected ? 1 : 0}/5]
       </div>
@@ -219,10 +220,10 @@ export const MetersScene: React.FC = () => {
         {t >= s(7.8) && <Bracket x={111} y={219} s={24} frame={t} />}
         <Hud open={open} battery={battery} heat={heat} showHeat frame={t} />
       </svg>
-      {t < s(4.4) && <Label x={500} y={66} text="CALOR" size={10} />}
+      {t < s(4.4) && <Label x={500} y={66} text={tr("CALOR")} size={10} />}
       <Key x={320} y={280} k="C" t={t} from={s(4)} to={s(4.8)} />
-      {t >= s(4.4) && t < s(7.3) && <Label x={320} y={250} text="Feche o visor entre as buscas" />}
-      {t >= s(8) && <Label x={111} y={170} text="Pilhas recarregam a bateria" color={C.phos} />}
+      {t >= s(4.4) && t < s(7.3) && <Label x={320} y={250} text={tr("Feche o visor entre as buscas")} />}
+      {t >= s(8) && <Label x={111} y={170} text={tr("Pilhas recarregam a bateria")} color={C.phos} />}
     </>
   );
 };
@@ -266,7 +267,7 @@ export const RuptureScene: React.FC = () => {
       {frame >= s(6.5) && frame < s(7.8) && (
         <>
           <div style={{ position: "absolute", left: 322, top: 214, fontFamily: "VCR", fontSize: 22, color: C.red, rotate: `${Math.sin(frame) * 8}deg` }}>X</div>
-          <Label x={320} y={248} text="Câmera perdida" color={C.red} />
+          <Label x={320} y={248} text={tr("Câmera perdida")} color={C.red} />
         </>
       )}
     </>
@@ -287,9 +288,9 @@ const LostCamera: React.FC<{ t: number }> = ({ t }) => {
           {t >= s(6) && t < s(6.4) && <rect x={LOSTCAM[0] - 30} y={LOSTCAM[1] - 30} width={60} height={60} fill={C.phos} opacity={0.4} />}
         </g>
       </svg>
-      {t >= s(0.3) && t < s(3) && <Label x={320} y={40} text="Outro ponto do laboratório" size={16} />}
-      <Prompt y={250} text="E para recuperar a camera" k="E" t={t} from={s(4.6)} to={s(6)} />
-      {t >= s(6.1) && <Label x={320} y={240} text="Câmera recuperada" color={C.phos} size={16} />}
+      {t >= s(0.3) && t < s(3) && <Label x={320} y={40} text={tr("Outro ponto do laboratório")} size={16} />}
+      <Prompt y={250} text={tr("E para recuperar a camera")} k="E" t={t} from={s(4.6)} to={s(6)} />
+      {t >= s(6.1) && <Label x={320} y={240} text={tr("Câmera recuperada")} color={C.phos} size={16} />}
       <FadeFromBlack frames={9} from={f(8.5)} />
     </>
   );

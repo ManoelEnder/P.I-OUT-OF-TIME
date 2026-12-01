@@ -25,6 +25,7 @@ public class LostCameraPickup : MonoBehaviour, IInteractable
         if (!CanInteract())
             return;
 
+        UiSound.Play(UiSound.Kind.CameraBack);
         overheatSystem.RecoverCamera();
     }
 }

@@ -38,10 +38,19 @@ public class ScientistRadio : MonoBehaviour
     private string custom;
     private int customTier = -1;
 
+    // Entra na fila: nunca corta outra fala. Linhas repetidas ou fila cheia são descartadas.
     public static void SayLine(string line, int tier, float delay)
     {
-        StopAll();
+        if (string.IsNullOrEmpty(line)) return;
+        int pending = 0;
+        foreach (ScientistRadio o in FindObjectsByType<ScientistRadio>(FindObjectsSortMode.None))
+        {
+            if (o.custom == line) return;
+            pending++;
+        }
+        if (pending >= 3) return;
         ScientistRadio r = new GameObject("ScientistRadio").AddComponent<ScientistRadio>();
+        SubtitleSystem.Enqueue(r);
         r.custom = line;
         r.customTier = tier;
         r.delay = delay;
@@ -110,6 +119,7 @@ public class ScientistRadio : MonoBehaviour
     {
         talking = Mathf.Max(0, talking - 1);
         SubtitleSystem.End(subLine);
+        SubtitleSystem.Release(this);
     }
     private void Update()
     {
@@ -134,15 +144,22 @@ public class ScientistRadio : MonoBehaviour
             ? (custom.StartsWith("@") ? custom.Substring(1) : Localization.T(custom))
             : string.Format(Localization.T(pool[Random.Range(0, pool.Length)]), deaths);
 
-        LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
         AudioSource src = gameObject.AddComponent<AudioSource>();
         src.spatialBlend = 0f;
         src.bypassListenerEffects = true;
-        AudioSource staticSrc = gameObject.AddComponent<AudioSource>();
-        staticSrc.spatialBlend = 0f;
-        staticSrc.bypassListenerEffects = true;
-        staticSrc.loop = true;
-        staticSrc.clip = art != null ? art.radioStatic : null;
+
+        float t0 = Time.time;
+        while (Time.time - t0 < delay) yield return null;
+
+        // espera a vez: se outra fala estiver na tela, aguarda ela acabar
+        SubtitleSystem.Enqueue(this);
+        float waited = 0f;
+        while (!SubtitleSystem.IsTurn(this))
+        {
+            if (!paused) waited += Time.unscaledDeltaTime;
+            if (waited > 40f) { Destroy(gameObject); yield break; }
+            yield return null;
+        }
 
         Color anger = Color.Lerp(new Color(0.93f, 0.95f, 0.9f), new Color(0.95f, 0.18f, 0.15f), tier / 3f);
         subLine = SubtitleSystem.Begin(Speaker.Scientist, anger);
@@ -151,21 +168,12 @@ public class ScientistRadio : MonoBehaviour
         float voice = GameSettings.VoiceVolume;
         src.volume = voice;
 
-        float t0 = Time.time;
-        while (Time.time - t0 < delay) yield return null;
-
-        src.PlayOneShot(Click(), 0.6f);
-        if (staticSrc.clip != null)
-        {
-            staticSrc.time = Random.Range(0f, Mathf.Max(0f, staticSrc.clip.length - 4f));
-            staticSrc.volume = 0.35f * voice;
-            staticSrc.Play();
-        }
-        for (float t = 0f; t < 0.25f; t += Time.deltaTime) { group.alpha = t / 0.25f; yield return null; }
+        // só um chiado curto de "liga" e "desliga": nada de estática tocando a fala inteira
+        src.PlayOneShot(UiSound.Get(UiSound.Kind.SquelchIn), 0.35f);
+        for (float t = 0f; t < 0.2f; t += Time.deltaTime) { group.alpha = t / 0.2f; yield return null; }
         group.alpha = 1f;
-        if (staticSrc.isPlaying) staticSrc.volume = (0.12f + tier * 0.03f) * voice;
 
-        float charTime = Mathf.Lerp(0.045f, 0.03f, tier / 3f);
+        float charTime = Mathf.Lerp(0.034f, 0.026f, tier / 3f);
         Murmur.Play(Speaker.Scientist, line, tier);
         Vector2 basePos = text.rectTransform.anchoredPosition;
         if (text.font != null) text.font.TryAddCharacters(line + "\u25cf/", out _);
@@ -177,7 +185,7 @@ public class ScientistRadio : MonoBehaviour
         {
             text.maxVisibleCharacters = i;
             char ch = line[i - 1];
-            float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 6f : ch == ',' ? 3f : 1f);
+            float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 4f : ch == ',' ? 2.5f : 1f);
             for (float t = 0f; t < wait; t += Time.deltaTime)
             {
                 if (tier >= 2) text.rectTransform.anchoredPosition = basePos + Random.insideUnitCircle * (tier - 1) * 1.5f * shake;
@@ -187,16 +195,17 @@ public class ScientistRadio : MonoBehaviour
         text.rectTransform.anchoredPosition = basePos;
         src.pitch = 1f;
 
-        for (float t = 0f; t < 2.6f; t += Time.deltaTime) yield return null;
+        float hold = Mathf.Clamp(1.1f + line.Length * 0.02f, 1.6f, 3.2f);
+        for (float t = 0f; t < hold; t += Time.deltaTime) yield return null;
 
-        src.PlayOneShot(Click(), 0.5f);
-        for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+        src.PlayOneShot(UiSound.Get(UiSound.Kind.SquelchOut), 0.3f);
+        for (float t = 0f; t < 0.3f; t += Time.deltaTime)
         {
-            group.alpha = 1f - t / 0.4f;
-            staticSrc.volume *= 0.9f;
+            group.alpha = 1f - t / 0.3f;
             yield return null;
         }
         SubtitleSystem.End(subLine);
+        SubtitleSystem.Release(this);
         PlayerBarks.OnScientistSpoke(tier);
         Destroy(gameObject);
     }

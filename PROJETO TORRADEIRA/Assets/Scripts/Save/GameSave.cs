@@ -22,6 +22,8 @@ public class GameSave : MonoBehaviour
         public List<string> collectedBatteries = new List<string>();
         public List<string> album = new List<string>();
         public List<int> tapes = new List<int>();
+        public bool loreWatched, tapeAsked;
+        public int voids;
     }
 
     private const string GameScene = "Principal";
@@ -99,10 +101,15 @@ public class GameSave : MonoBehaviour
         catch (Exception e) { Debug.LogWarning("GameSave: migracao falhou: " + e.Message); }
     }
 
+    // Só salva partidas iniciadas pelo menu. Dar Play direto na cena Principal no editor
+    // (testes) não grava por cima dos saves de verdade.
+    public static bool SessionFromMenu { get; private set; }
+
     public static void ContinueGame(int slot)
     {
         ActiveSlot = slot;
         Continuing = true;
+        SessionFromMenu = true;
         LoadingScreen.Load(GameScene);
     }
 
@@ -110,6 +117,7 @@ public class GameSave : MonoBehaviour
     {
         ActiveSlot = slot;
         Continuing = false;
+        SessionFromMenu = true;
         Delete(slot);
         LoadingScreen.Load("IntroCutsceneVideo");
     }
@@ -137,9 +145,10 @@ public class GameSave : MonoBehaviour
         catch (Exception e) { Debug.LogWarning("GameSave: " + e.Message); }
     }
 
-    public static void SaveNow()
+    // Salvamento pedido pelo jogo (pausar, sair para o menu): vale mesmo com o jogo pausado.
+    public static void SaveNow(bool showIndicator = false)
     {
-        if (instance != null) instance.Save(false);
+        if (instance != null && instance.ready) instance.Save(showIndicator, true);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -153,6 +162,7 @@ public class GameSave : MonoBehaviour
     {
         if (s.name != GameScene)
         {
+            if (s.name == "Menu" || s.name == "TelaInicio") SessionFromMenu = true;
             Continuing = false;
             return;
         }
@@ -193,9 +203,12 @@ public class GameSave : MonoBehaviour
         if (ready) Save(false);
     }
 
-    private static bool CanSave()
+    private static bool CanSave(bool forced = false)
     {
-        if (DefeatController.IsDefeated || PauseMenu.IsPaused) return false;
+        if (!SessionFromMenu) return false;
+        if (DefeatController.IsDefeated || (!forced && PauseMenu.IsPaused)) return false;
+        if (LoreCutscenePlayer.IsPlaying || VoidRescue.Active || LoadingScreen.IsLoading) return false;
+        if (AssemblyStation.Instance != null && AssemblyStation.Instance.Running) return false;
         MissionSystem m = FindFirstObjectByType<MissionSystem>();
         if (m != null && m.Delivered) return false;
         TimeTravelIntro intro = FindFirstObjectByType<TimeTravelIntro>();
@@ -217,9 +230,9 @@ public class GameSave : MonoBehaviour
                pieces + "|" + batteries + "|" + (a != null ? a.Count : 0) + "|" + (b != null ? b.Current : 0) + "|" + VhsTape.CollectedCount;
     }
 
-    private void Save(bool showIndicator)
+    private void Save(bool showIndicator, bool forced = false)
     {
-        if (!CanSave()) return;
+        if (!CanSave(forced)) return;
         try
         {
             Data d = new Data();
@@ -253,6 +266,9 @@ public class GameSave : MonoBehaviour
                         d.album.Add(Png(ph.Texture));
             d.deaths = PlayerRespawn.Deaths;
             d.tapes.AddRange(VhsTape.Collected);
+            d.loreWatched = LoreCutscenePlayer.Watched;
+            d.tapeAsked = TapeQuestion.Asked;
+            d.voids = VoidRescue.Count;
 
             d.savedAt = DateTime.UtcNow.Ticks;
             string json = JsonUtility.ToJson(d);
@@ -325,6 +341,9 @@ public class GameSave : MonoBehaviour
 
         PlayerRespawn.RestoreDeaths(d.deaths);
         if (d.tapes != null) VhsTape.Restore(d.tapes);
+        LoreCutscenePlayer.Watched = d.loreWatched;
+        TapeQuestion.Asked = d.tapeAsked;
+        VoidRescue.RestoreCount(d.voids);
 
         TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
         if (enemy != null) enemy.ResetToStart(6f);
@@ -377,13 +396,15 @@ public class SaveIndicator : MonoBehaviour
         if (art != null && art.font != null) text.font = art.font;
         text.text = "<color=#D23A32>●</color> SALVANDO";
         text.fontSize = 28f;
-        text.alignment = TextAlignmentOptions.BottomRight;
+        text.alignment = TextAlignmentOptions.TopRight;
         text.outlineWidth = 0.12f;
         text.outlineColor = new Color32(0, 0, 0, 230);
         text.raycastTarget = false;
         RectTransform r = text.rectTransform;
-        r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 0f);
-        r.anchoredPosition = new Vector2(-40f, 36f);
+        // canto superior direito: embaixo fica o radar
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
+        r.anchoredPosition = new Vector2(-40f, -36f);
+        UiSound.Play(UiSound.Kind.Save);
         r.sizeDelta = new Vector2(400f, 40f);
     }
 

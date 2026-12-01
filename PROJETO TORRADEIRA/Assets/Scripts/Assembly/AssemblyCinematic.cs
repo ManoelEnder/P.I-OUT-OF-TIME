@@ -14,7 +14,7 @@ public class AssemblyCinematic : MonoBehaviour
     private Quaternion startRot;
     private float startedAt, skipHeld;
     private int total, done;
-    private bool skipping, ended;
+    private bool skipping, ended, outro;
     private GameObject ui;
     private TextMeshProUGUI label, hint;
 
@@ -63,7 +63,7 @@ public class AssemblyCinematic : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (cine == null || ended) return;
+        if (cine == null || ended || outro) return;
         float t = Time.unscaledTime - startedAt;
 
         float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 1.1f));
@@ -86,6 +86,50 @@ public class AssemblyCinematic : MonoBehaviour
             skipping = true;
             Time.timeScale = 6f;
         }
+    }
+
+    // Final: a câmera mergulha na lente do protótipo e a tela escurece, sem voltar para o player.
+    public System.Collections.IEnumerator Outro(Transform lens, Vector3 outward, float duration = 2.6f)
+    {
+        if (cine == null || lens == null) yield break;
+        outro = true;
+        if (skipping) { Time.timeScale = 1f; skipping = false; }
+        if (ui != null) Destroy(ui);
+
+        Image black = BuildBlack();
+        Vector3 fromPos = cine.transform.position;
+        Quaternion fromRot = cine.transform.rotation;
+        float fromFov = cine.fieldOfView;
+        Vector3 lensPos = lens.position;
+        Vector3 endPos = lensPos + outward.normalized * 0.09f;
+        Vector3 mid = Vector3.Lerp(fromPos, endPos, 0.5f) + Vector3.up * 0.25f;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / duration);
+            float e = k * k;
+            Vector3 a = Vector3.Lerp(fromPos, mid, e), b = Vector3.Lerp(mid, endPos, e);
+            Vector3 pos = Vector3.Lerp(a, b, e);
+            cine.transform.SetPositionAndRotation(pos, Quaternion.Slerp(fromRot, Quaternion.LookRotation(lensPos - pos), Mathf.Clamp01(k * 1.6f)));
+            cine.fieldOfView = Mathf.Lerp(fromFov, 38f, e);
+            black.color = new Color(0f, 0f, 0f, Mathf.Clamp01((t / duration - 0.55f) / 0.45f));
+            yield return null;
+        }
+        black.color = Color.black;
+    }
+
+    private Image BuildBlack()
+    {
+        GameObject go = new GameObject("AssemblyFade", typeof(RectTransform));
+        Canvas c = go.AddComponent<Canvas>();
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = 31900;
+        Image img = new GameObject("Preto", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        img.transform.SetParent(go.transform, false);
+        RectTransform r = img.rectTransform;
+        r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+        img.color = Color.clear;
+        img.raycastTarget = false;
+        return img;
     }
 
     public void End()

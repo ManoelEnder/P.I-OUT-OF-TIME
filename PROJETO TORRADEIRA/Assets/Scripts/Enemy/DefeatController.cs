@@ -68,12 +68,15 @@ public class DefeatController : MonoBehaviour
 
     private IEnumerator Jumpscare()
     {
-        Camera cam = Camera.main;
-        TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
-
+        // Fecha o visor ANTES de pegar a câmera: no modo câmera a câmera do player fica desligada
+        // e Camera.main apontava para a câmera do visor, que é desligada logo em seguida.
         PhotoCamera photo = FindFirstObjectByType<PhotoCamera>();
         if (photo != null)
             photo.ForceCloseImmediate();
+
+        Camera cam = photo != null && photo.PlayerCamera != null ? photo.PlayerCamera : Camera.main;
+        if (cam != null) cam.enabled = true;
+        TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
 
         yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * (GameSettings.MildJumpscare ? 0.12f : 0.35f));
 

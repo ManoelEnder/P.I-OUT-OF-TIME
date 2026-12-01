@@ -14,6 +14,9 @@ public class IntroVideoCutscene : MonoBehaviour
     public TMP_Text skipHint;
     public string nextScene = "Principal";
     public float exitFade = 0.4f;
+    public float enterFade = 1f;
+    [Tooltip("Tempo do fade de saída quando a próxima cena é a de agradecimentos (final do jogo).")]
+    public float endingExitFade = 1.6f;
     public float skipConfirmWindow = 3f;
 
     private bool exiting;
@@ -39,13 +42,35 @@ public class IntroVideoCutscene : MonoBehaviour
             return;
         }
 
+        if (SceneManager.GetActiveScene().name == "IntroCutsceneVideo")
+            player.clip = LocalizedVideo.Load("intro", player.clip);
+
         renderTarget = new RenderTexture(640, 360, 0) { filterMode = FilterMode.Point };
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = renderTarget;
         screen.texture = renderTarget;
         player.loopPointReached += _ => Finish();
         player.errorReceived += (_, msg) => { Debug.LogError("Cutscene: " + msg); Finish(); };
+        if (fade != null) fade.color = Color.black;
         player.Play();
+        StartCoroutine(FadeInWhenPlaying());
+    }
+
+    // Começa no preto e só clareia quando o vídeo já tem imagem: a entrada fica sem corte seco.
+    private IEnumerator FadeInWhenPlaying()
+    {
+        float waited = 0f;
+        while (player != null && (!player.isPlaying || player.frame < 1) && waited < 3f)
+        {
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        for (float t = 0f; t < enterFade && !exiting; t += Time.unscaledDeltaTime)
+        {
+            if (fade != null) fade.color = new Color(0f, 0f, 0f, 1f - Mathf.SmoothStep(0f, 1f, t / enterFade));
+            yield return null;
+        }
+        if (!exiting && fade != null) fade.color = Color.clear;
     }
 
     private void Update()
@@ -78,19 +103,23 @@ public class IntroVideoCutscene : MonoBehaviour
 
     private IEnumerator Exit()
     {
+        bool ending = nextScene == "Agradecimentos";
+        float dur = ending ? endingExitFade : exitFade;
         float v0 = player.GetDirectAudioVolume(0);
-        for (float e = 0f; e < exitFade; e += Time.unscaledDeltaTime)
+        float a0 = fade != null ? fade.color.a : 0f;
+        for (float e = 0f; e < dur; e += Time.unscaledDeltaTime)
         {
-            float k = e / exitFade;
-            if (fade != null) fade.color = new Color(0f, 0f, 0f, k);
+            float k = Mathf.SmoothStep(0f, 1f, e / dur);
+            if (fade != null) fade.color = new Color(0f, 0f, 0f, Mathf.Lerp(a0, 1f, k));
             player.SetDirectAudioVolume(0, v0 * (1f - k));
             yield return null;
         }
+        if (fade != null) fade.color = Color.black;
         player.Stop();
         Cursor.lockState = savedLock;
         Cursor.visible = savedVisible;
 
-        LoadingScreen.Load(nextScene, fadeIn: false);
+        LoadingScreen.Load(nextScene, fadeIn: false, showScreen: !ending);
     }
 
     private void OnDestroy()

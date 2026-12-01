@@ -75,20 +75,9 @@ public class RandomEvents : MonoBehaviour
 
         Schedule();
 
-        switch (Random.Range(0, 3))
-        {
-            case 0:
-                if (!TryFlicker() && !TryDoor())
-                    StartCoroutine(Footsteps());
-                break;
-            case 1:
-                if (!TryDoor() && !TryFlicker())
-                    StartCoroutine(Footsteps());
-                break;
-            default:
-                StartCoroutine(Footsteps());
-                break;
-        }
+        // os sons (passos, rangidos, etc.) agora ficam com o AmbientDirector, por área
+        if (Random.value < 0.6f) { if (!TryFlicker()) TryDoor(); }
+        else if (!TryDoor()) TryFlicker();
     }
 
     private bool InRange(Vector3 p)

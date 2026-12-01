@@ -7,6 +7,7 @@ public class EnemyProximityWarning : MonoBehaviour
     [SerializeField] private float maxVolume = 0.55f;
 
     private TemporalEraserController enemy;
+    private TemporalEraserPresence presence;
     private Transform player;
     private AudioSource audioSource;
     private RawImage edge;
@@ -40,9 +41,12 @@ public class EnemyProximityWarning : MonoBehaviour
             return;
 
         bool active = enemy.isActiveAndEnabled && enemy.gameObject.activeInHierarchy && Time.timeScale > 0f && !DefeatController.IsDefeated;
-        float distance = Vector3.Distance(enemy.transform.position, player.position);
-        float near = active ? Mathf.Clamp01(Mathf.InverseLerp(startDistance, 2.5f, distance)) : 0f;
-        if (enemy.IsChasing)
+        // distância pelo caminho real: outro andar ou outro lado da parede não dispara o coração
+        if (presence == null) presence = enemy.GetComponent<TemporalEraserPresence>();
+        float distance = presence != null ? presence.EffectiveDistance : Vector3.Distance(enemy.transform.position, player.position);
+        bool sameFloor = presence == null || presence.SameFloor;
+        float near = active && sameFloor ? Mathf.Clamp01(Mathf.InverseLerp(startDistance, 2.5f, distance)) : 0f;
+        if (enemy.IsChasing && sameFloor)
             near = Mathf.Max(near, 0.35f);
         if (enemy.IsStunned)
             near *= 0.3f;

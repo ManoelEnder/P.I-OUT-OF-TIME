@@ -53,7 +53,7 @@ public static class Murmur
             case Speaker.Narrator:
                 return new Voice { pitch = 102f + r * 5f, formant = 0.94f, breath = 0.12f, radio = 0.4f, speed = 0.88f, volume = 0.36f };
             default:
-                return new Voice { pitch = 108f + tier * 9f + r * 6f, formant = 0.96f, breath = 0.1f, radio = 1f, speed = 0.95f + tier * 0.06f, volume = 0.34f + tier * 0.03f };
+                return new Voice { pitch = 108f + tier * 9f + r * 6f, formant = 0.96f, breath = 0.1f, radio = 0.4f, speed = 0.95f + tier * 0.06f, volume = 0.3f + tier * 0.025f };
         }
     }
 

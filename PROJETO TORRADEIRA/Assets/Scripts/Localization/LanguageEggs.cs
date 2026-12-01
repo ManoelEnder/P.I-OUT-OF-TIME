@@ -13,17 +13,43 @@ public static class LanguageEggs
 
     public static string[] PlayerLines => Localization.Current switch
     {
-        Language.English => new[] { "Nope. Nope. Nope.", "Well, that's just great.", "Oh, come on.", "I should have stayed home." },
-        Language.Spanish => new[] { "¡Ay, caramba!", "Madre mía...", "¿Qué onda con este lugar?", "Ni loco vuelvo aquí." },
-        _ => new[] { "Eita.", "Misericórdia...", "Que isso, meu Deus.", "Ô lugarzinho, viu." },
+        Language.English => new[] { "Nope. Nope. Nope.", "Well, that's just great.", "Oh, come on.", "I should have stayed home.", "This is fine.", "Big mood.", "I'm in danger.", "Bruh." },
+        Language.Spanish => new[] { "¡Ay, caramba!", "Madre mía...", "¿Qué onda con este lugar?", "Ni loco vuelvo aquí.", "No contaban con mi astucia.", "Qué miedo, ¿no?", "Ay, no, qué oso.", "Me quiero ir, señor Científico." },
+        _ => new[] { "Eita.", "Misericórdia...", "Que isso, meu Deus.", "Ô lugarzinho, viu.", "Ah, para, né.", "Tô nem aí. Mentira, tô sim.", "Ai, que medo.", "Rapaz..." },
     };
 
-    public static string Tip => Localization.Current switch
+    private static readonly string[] TipsEn =
     {
-        Language.English => "Tip: the scientist's coffee comes from the future. Do not ask.",
-        Language.Spanish => "Consejo: la Llorona no está aquí. Probablemente.",
-        _ => "Dica: na dúvida, tire foto. Na certeza, também.",
+        "Tip: the scientist's coffee comes from the future. Do not ask.",
+        "Tip: it's dangerous to go alone. Take a camera.",
+        "Tip: if you hear footsteps that aren't yours... this is fine.",
     };
+    private static readonly string[] TipsEs =
+    {
+        "Consejo: la Llorona no está aquí. Probablemente.",
+        "Consejo: que no panda el cúnico.",
+        "Consejo: si ves al chupacabras, sácale una foto.",
+    };
+    private static readonly string[] TipsPt =
+    {
+        "Dica: na dúvida, tire foto. Na certeza, também.",
+        "Dica: calma, calabreso. Andar devagar faz menos barulho.",
+        "Dica: o pão de queijo na bancada não é seu. Não coma.",
+    };
+
+    public static string Tip
+    {
+        get
+        {
+            string[] pool = Localization.Current switch
+            {
+                Language.English => TipsEn,
+                Language.Spanish => TipsEs,
+                _ => TipsPt,
+            };
+            return pool[Random.Range(0, pool.Length)];
+        }
+    }
 
     public static string MenuFooter => Localization.Current switch
     {

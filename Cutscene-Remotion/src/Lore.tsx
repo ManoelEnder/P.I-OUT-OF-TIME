@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { C, Camera, clamp, Dither, rnd, W, H } from "./px";
+import { t as tr, trip, numero } from "./i18n";
 
 loadFont({ family: "VCR", url: staticFile("VCR_OSD_MONO.ttf") });
 
@@ -119,8 +120,8 @@ const TapeScene: React.FC = () => {
         <rect x={96} y={120} width={150} height={150} fill="#141416" />
         <rect x={100} y={124} width={142} height={142} fill="#202024" />
         <rect x={108} y={140} width={126} height={40} fill={C.paper} />
-        <text x={114} y={156} fontFamily="VCR" fontSize={12} fill={C.ink}>SEGURANÇA</text>
-        <text x={114} y={172} fontFamily="VCR" fontSize={10} fill={C.red}>LAB · 2026 · Nº?</text>
+        <text x={114} y={156} fontFamily="VCR" fontSize={12} fill={C.ink}>{tr("SEGURANÇA")}</text>
+        <text x={114} y={172} fontFamily="VCR" fontSize={10} fill={C.red}>{tr("LAB · 2026 · Nº?")}</text>
         {/* tampa abrindo (encurta para cima) */}
         <rect x={96} y={R(120 - lid * 100)} width={150} height={R(150 * (1 - lid) + 8)} fill="#18181b" opacity={lid > 0 ? 1 : 0} />
         {/* deck de carregar por cima */}
@@ -136,7 +137,7 @@ const TapeScene: React.FC = () => {
           <g transform={`translate(${seated ? 437 : tx} ${seated ? 174 : ty}) rotate(${seated ? 0 : R((1 - lift) * -8)})`}>
             <rect x={-62} y={-38} width={124} height={76} fill="#0e0e10" />
             <rect x={-48} y={-30} width={96} height={20} fill={C.paper} />
-            <text x={-44} y={-16} fontFamily="VCR" fontSize={10} fill={C.ink}>SEG LAB 2026</text>
+            <text x={-44} y={-16} fontFamily="VCR" fontSize={10} fill={C.ink}>{tr("SEG LAB 2026")}</text>
             <rect x={-40} y={0} width={80} height={22} fill="#1c1c1e" />
             <rect x={-32} y={4} width={14} height={14} fill="#3a2a20" /><rect x={18} y={4} width={14} height={14} fill="#3a2a20" />
             <rect x={-26} y={10} width={2} height={2} fill={C.white} /><rect x={24} y={10} width={2} height={2} fill={C.white} />
@@ -221,7 +222,7 @@ const Badge: React.FC<{ t: Traveler; x: number; y: number; n: number; scratch: n
     <rect width={44} height={62} fill={C.paper} />
     <rect x={3} y={3} width={38} height={36} fill="#3a3530" />
     <svg x={3} y={3} width={38} height={36} viewBox="-19 -40 38 36"><Bust t={t} x={0} y={0} k={0.85} faceless={faceBack !== undefined && faceBack < 1} /></svg>
-    <text x={4} y={50} fontFamily="VCR" fontSize={8} fill={C.ink}>{`Nº${n}`}</text>
+    <text x={4} y={50} fontFamily="VCR" fontSize={8} fill={C.ink}>{numero(n)}</text>
     <rect x={4} y={53} width={36} height={4} fill={C.paperDark} />
     {scratch > 0 && <rect x={2} y={44} width={R(40 * scratch)} height={15} fill={C.ink} />}
   </g>
@@ -277,7 +278,7 @@ const ChamberScene: React.FC = () => {
           </g>
         )}
       </Camera>
-      {!done && <Osd text={`VIAGEM Nº ${idx + 1}`} x={22} y={18} color={idx === 3 ? C.amberHi : C.white} />}
+      {!done && <Osd text={trip(idx + 1)} x={22} y={18} color={idx === 3 ? C.amberHi : C.white} />}
       <Osd text="2026" x={W - 80} y={18} color={C.phos} />
     </>
   );
@@ -361,7 +362,7 @@ const PamplonaScene: React.FC = () => {
           <rect x={300} y={160} width={40} height={30} fill={C.amberHi} opacity={0.12} />
           {click1 && <rect width={W} height={H} fill="#000" />}
         </svg>
-        <Osd text="1975 · ARQUIVO" x={92} y={44} color={C.amberHi} size={13} />
+        <Osd text={tr("1975 · ARQUIVO")} x={92} y={44} color={C.amberHi} size={13} />
         <Osd text={`${36 - Math.min(2, Math.floor(frame / s(2.1)))}`} x={530} y={302} color={C.amberHi} size={13} />
       </>
     );
@@ -393,7 +394,7 @@ const PamplonaScene: React.FC = () => {
           <rect x={R(530 + 46 * loupe)} y={R(178 + 46 * loupe)} width={14} height={50} fill={C.ink} transform={`rotate(-45 ${R(530 + 52 * loupe)} ${R(178 + 52 * loupe)})`} />
         </g>
       )}
-      <text x={44} y={290} fontFamily="VCR" fontSize={16} fill="#2a1a10">Nº 4 · ROLO 2 · 1975</text>
+      <text x={44} y={290} fontFamily="VCR" fontSize={16} fill="#2a1a10">{tr("Nº 4 · ROLO 2 · 1975")}</text>
     </svg>
   );
 };
@@ -522,7 +523,7 @@ const EraserScene: React.FC = () => {
         <rect width={W} height={H} fill="url(#scan)" />
         <rect width={W} height={H} fill="url(#d25dark)" opacity={0.25} />
       </svg>
-      <Osd text="CAM 5 · TETO · IR" x={20} y={16} color={NV.hi} />
+      <Osd text={tr("CAM 5 · TETO · IR")} x={20} y={16} color={NV.hi} />
       <Osd text="● REC" x={W - 90} y={16} color={C.red} o={Math.floor(frame / 15) % 2 ? 1 : 0.3} />
       <Osd text={`30/11/2026 ${time}`} x={20} y={H - 30} size={14} color={NV.hi} />
     </>
@@ -570,7 +571,7 @@ const ProtoScene: React.FC = () => {
               return <line key={i} x1={x1} y1={y1} x2={R(x1 + (x2 - x1) * k)} y2={R(y1 + (y2 - y1) * k)} stroke={C.white} strokeWidth={2} />;
             })}
             {draw > 0.7 && <circle cx={370} cy={175} r={R(34 * Math.min(1, (draw - 0.7) / 0.3))} fill="none" stroke={C.white} strokeWidth={2} />}
-            <text x={72} y={282} fontFamily="VCR" fontSize={12} fill={C.white} opacity={draw}>PROTÓTIPO · 1975</text>
+            <text x={72} y={282} fontFamily="VCR" fontSize={12} fill={C.white} opacity={draw}>{tr("PROTÓTIPO · 1975")}</text>
             {T.filter((_, i) => i !== 3).map((t, j) => { const n = j < 3 ? j + 1 : j + 2; return <Badge key={n} t={t} n={n} x={430 + (j % 3) * 58} y={24 + Math.floor(j / 3) * 70} scratch={1} />; })}
             <g transform="translate(470 172) scale(1.5)">
               <rect x={20} y={-6} width={4} height={8} fill={C.metalHi} />
@@ -578,7 +579,7 @@ const ProtoScene: React.FC = () => {
               <rect x={3} y={3} width={38} height={36} fill="#3a3530" />
               <svg x={3} y={3} width={38} height={36} viewBox="-19 -40 38 36"><Bust t={PAMPLONA} x={0} y={0} k={0.85} faceless={face < 0.5} /></svg>
               <rect x={3} y={3} width={38} height={36} fill={C.amberHi} opacity={0.25 * Math.sin(face * Math.PI)} />
-              <text x={4} y={50} fontFamily="VCR" fontSize={8} fill={C.ink}>Nº4</text>
+              <text x={4} y={50} fontFamily="VCR" fontSize={8} fill={C.ink}>{tr("Nº4")}</text>
               <rect x={2} y={44} width={R(40 * (1 - face))} height={15} fill={C.ink} />
               {face > 0.6 && <text x={14} y={57} fontFamily="VCR" fontSize={7} fill={C.ink}>PAMPLONA</text>}
             </g>
