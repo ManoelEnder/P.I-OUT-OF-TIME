@@ -10,6 +10,11 @@ public class PhotoGuide : MonoBehaviour
     private RectTransform[] corners;
     private Image[] bars;
     private TextMeshProUGUI label;
+    private RectTransform gauge, band, cursor;
+    private Image bandImg, cursorImg;
+    private static readonly Color Far = new Color(0.93f, 0.93f, 0.9f, 0.85f);
+    private static readonly Color Near = new Color(1f, 0.82f, 0.2f, 1f);
+    private static readonly Color Good = new Color(0.35f, 0.95f, 0.45f, 1f);
     private PhotoLocation target;
     private PhotoCheck check = PhotoCheck.OutOfFrame;
     private float nextEval, okSince = -1f, flashUntil;
@@ -80,6 +85,33 @@ public class PhotoGuide : MonoBehaviour
         lr.pivot = new Vector2(0.5f, 1f);
         lr.sizeDelta = new Vector2(500f, 30f);
         lr.anchoredPosition = new Vector2(0f, -10f);
+
+        gauge = new GameObject("ZoomGauge", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        gauge.SetParent(root, false);
+        gauge.anchorMin = new Vector2(1f, 0.1f);
+        gauge.anchorMax = new Vector2(1f, 0.9f);
+        gauge.pivot = new Vector2(0f, 0.5f);
+        gauge.sizeDelta = new Vector2(8f, 0f);
+        gauge.anchoredPosition = new Vector2(18f, 0f);
+        Image gi = gauge.GetComponent<Image>();
+        gi.color = new Color(0f, 0f, 0f, 0.55f);
+        gi.raycastTarget = false;
+        bandImg = new GameObject("Alvo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        band = bandImg.rectTransform;
+        band.SetParent(gauge, false);
+        band.anchorMin = new Vector2(0f, 0f);
+        band.anchorMax = new Vector2(1f, 0f);
+        band.pivot = new Vector2(0.5f, 0.5f);
+        bandImg.raycastTarget = false;
+        cursorImg = new GameObject("Atual", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        cursor = cursorImg.rectTransform;
+        cursor.SetParent(gauge, false);
+        cursor.anchorMin = new Vector2(0f, 0f);
+        cursor.anchorMax = new Vector2(1f, 0f);
+        cursor.pivot = new Vector2(0.5f, 0.5f);
+        cursor.sizeDelta = new Vector2(10f, 4f);
+        cursorImg.color = Color.white;
+        cursorImg.raycastTarget = false;
         root.gameObject.SetActive(false);
     }
 
@@ -125,7 +157,15 @@ public class PhotoGuide : MonoBehaviour
         root.sizeDelta = Vector2.one * size * pulse;
         root.pivot = new Vector2(0.5f, 0.5f);
 
-        Color col = ok ? GameSettings.Accent : new Color(0.93f, 0.93f, 0.9f, 0.85f);
+        float match = target.ZoomMatch(pc.ZoomAmount);
+        bool zoomIssue = check == PhotoCheck.NeedZoom || check == PhotoCheck.TooMuchZoom;
+        Color col = ok ? Good : (zoomIssue ? (match >= 0.6f ? Near : Far) : Far);
+        float gh = gauge.rect.height;
+        band.sizeDelta = new Vector2(0f, Mathf.Max(6f, PhotoLocation.ZoomTolerance * 2f * gh));
+        band.anchoredPosition = new Vector2(0f, target.TargetZoom * gh);
+        bandImg.color = ok ? Good : Near;
+        cursor.anchoredPosition = new Vector2(0f, Mathf.Clamp01(pc.ZoomAmount) * gh);
+        cursorImg.color = ok ? Good : Color.white;
         for (int i = 0; i < 4; i++)
         {
             corners[i].sizeDelta = Vector2.one * 40f;
@@ -139,8 +179,10 @@ public class PhotoGuide : MonoBehaviour
                 : new Vector2(ok ? 6f : 3f, ok ? 44f : 28f);
         }
         if (Time.unscaledTime < flashUntil) label.text = flashText;
-        else label.text = ok ? Localization.T("OK") : Localization.T(PhotoLocation.Reason(check));
-        label.color = ok ? col : Color.white;
+        else if (ok) label.text = Localization.T("OK") + "  100%";
+        else if (zoomIssue) label.text = Localization.T(PhotoLocation.Reason(check)) + "  " + Mathf.RoundToInt(match * 100f) + "%";
+        else label.text = Localization.T(PhotoLocation.Reason(check));
+        label.color = col;
     }
 
     private void DrawFlashOnly()

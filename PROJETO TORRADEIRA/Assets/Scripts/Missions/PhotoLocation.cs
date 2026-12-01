@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum PhotoCheck { Ok, OutOfFrame, TooFar, TooClose, WrongAngle, NeedZoom, NotCentered, Blocked }
+public enum PhotoCheck { Ok, OutOfFrame, TooFar, TooClose, WrongAngle, NeedZoom, NotCentered, Blocked, TooMuchZoom }
 
 public class PhotoLocation : MonoBehaviour
 {
@@ -128,6 +128,28 @@ public class PhotoLocation : MonoBehaviour
 
     public float MaxDistance => maxDistance;
 
+    public const float ZoomTolerance = 0.12f;
+    private static readonly float[] ZoomLevels = { 0f, 1f / 3f, 2f / 3f, 1f };
+
+    public float TargetZoom
+    {
+        get
+        {
+            if (requiredZoom > 0f) return requiredZoom;
+            int h = 17;
+            foreach (char ch in locationId ?? string.Empty) h = h * 31 + ch;
+            float z = ZoomLevels[(h & 0x7fffffff) % ZoomLevels.Length];
+            if (requireZoom) z = Mathf.Max(z, 2f / 3f);
+            return z;
+        }
+    }
+
+    public float ZoomMatch(float zoom)
+    {
+        float d = Mathf.Abs(zoom - TargetZoom);
+        return d <= ZoomTolerance ? 1f : Mathf.Clamp01(1f - (d - ZoomTolerance) / 0.55f);
+    }
+
     public PhotoCheck Evaluate(Camera cam, float zoom)
     {
         Vector3 pos = TargetPoint;
@@ -144,8 +166,9 @@ public class PhotoLocation : MonoBehaviour
             fwd.y = 0f;
             if (Vector3.Angle(fwd, toCam) > maxViewAngle) return PhotoCheck.WrongAngle;
         }
-        float needZoom = requireZoom ? Mathf.Max(requiredZoom, 0.45f) : requiredZoom;
-        if (zoom + 0.001f < needZoom) return PhotoCheck.NeedZoom;
+        float tz = TargetZoom;
+        if (zoom < tz - ZoomTolerance) return PhotoCheck.NeedZoom;
+        if (zoom > tz + ZoomTolerance) return PhotoCheck.TooMuchZoom;
         if (Mathf.Abs(vp.x - 0.5f) > centerTolerance || Mathf.Abs(vp.y - 0.5f) > centerTolerance) return PhotoCheck.NotCentered;
         if (requireLineOfSight && Blocked(cam, pos)) return PhotoCheck.Blocked;
         return PhotoCheck.Ok;
@@ -172,7 +195,8 @@ public class PhotoLocation : MonoBehaviour
         PhotoCheck.TooFar => "MUITO LONGE",
         PhotoCheck.TooClose => "MUITO PERTO",
         PhotoCheck.WrongAngle => "ÂNGULO ERRADO",
-        PhotoCheck.NeedZoom => "FALTA ZOOM",
+        PhotoCheck.NeedZoom => "MAIS ZOOM",
+        PhotoCheck.TooMuchZoom => "MENOS ZOOM",
         PhotoCheck.NotCentered => "CENTRALIZE",
         PhotoCheck.Blocked => "ALGO NA FRENTE",
         _ => string.Empty,

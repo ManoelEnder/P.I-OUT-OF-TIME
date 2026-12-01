@@ -94,6 +94,8 @@ public static class Translations
         new[] { "VAZIA", "EMPTY", "VACÍA" },
         new[] { "FOTOS {0}/{1}  PEÇAS {2}/{3}", "PHOTOS {0}/{1}  PARTS {2}/{3}", "FOTOS {0}/{1}  PIEZAS {2}/{3}" },
         new[] { "VOLTAR", "BACK", "VOLVER" },
+        new[] { "MAIS ZOOM", "MORE ZOOM", "MÁS ZOOM" },
+        new[] { "MENOS ZOOM", "LESS ZOOM", "MENOS ZOOM" },
         new[] { "Você vai demorar muito? Pergunto por perguntar.", "Are you going to take long? Just asking.", "¿Vas a tardar mucho? Pregunto por preguntar." },
         new[] { "Sabe quem fazia isso mais rápido? O Pamplona. Antes de sumir.", "You know who did this faster? Pamplona. Before he vanished.", "¿Sabes quién hacía esto más rápido? Pamplona. Antes de desaparecer." },
         new[] { "Eu fiz uma planilha com os seus erros. Precisei de outra aba.", "I made a spreadsheet of your mistakes. I needed another tab.", "Hice una hoja de cálculo con tus errores. Necesité otra pestaña." },
