@@ -114,6 +114,42 @@
     "Ninguém volta igual de 1975. Você vai voltar. Provavelmente.",
     "Aquela coisa não é um monstro. É… gente. Que eu perdi. Esquece que eu disse isso."
    ]
+  },
+  {
+   "id": "egg_pt",
+   "priority": 0,
+   "cooldown": 300,
+   "tier": 1,
+   "lines": [
+    "@Você não é o primeiro brasileiro aqui. O primeiro sumiu e deixou um pão de queijo na bancada.",
+    "@Isso aqui está mais tenso que disputa de pênaltis em final de Copa.",
+    "@Se o Pamplona estivesse aqui, já tinha passado um cafezinho.",
+    "@Quando tirar a foto, diz \"xis\". É tradição. Mesmo no escuro."
+   ]
+  },
+  {
+   "id": "egg_en",
+   "priority": 0,
+   "cooldown": 300,
+   "tier": 1,
+   "lines": [
+    "@Is this a Kodak moment? No. Absolutely not.",
+    "@Fun fact: in 1975 nobody said \"selfie\". Please don't invent it now.",
+    "@Keep calm and take photos. Quietly. Very quietly.",
+    "@When you take the picture, say \"cheese\". Old habits."
+   ]
+  },
+  {
+   "id": "egg_es",
+   "priority": 0,
+   "cooldown": 300,
+   "tier": 1,
+   "lines": [
+    "@Esto da más miedo que la Llorona en un cuarto oscuro.",
+    "@Cuando saques la foto, di \"patata\". Es tradición.",
+    "@Tranquilo. Bueno... más o menos tranquilo.",
+    "@Si ves al chupacabras, sácale una foto. Nadie nos va a creer."
+   ]
   }
  ]
 }
