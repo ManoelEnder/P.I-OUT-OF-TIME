@@ -13,7 +13,7 @@ public static class GameInput
     public static readonly (string label, string action)[] Rebindable =
     {
         ("Interagir", "Interact"), ("Abrir/fechar visor", "Camera"), ("Tirar foto", "Shoot"), ("Álbum", "Album"),
-        ("Missões", "Missions"), ("Lanterna", "Flashlight"), ("Levantar radar", "Radar"), ("Correr", "Sprint"),
+        ("Lanterna", "Flashlight"), ("Levantar radar", "Radar"), ("Correr", "Sprint"),
         ("Pular", "Jump"), ("Arremessar", "Throw"),
     };
 
@@ -40,7 +40,7 @@ public static class GameInput
         CameraToggle = Button("Camera", "<Keyboard>/c", "<Gamepad>/leftShoulder");
         Shoot = Button("Shoot", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
         Album = Button("Album", "<Keyboard>/tab", "<Gamepad>/select");
-        Missions = Button("Missions", "<Keyboard>/m", "<Gamepad>/dpad/up");
+        Missions = Button("Missions", "<Keyboard>/none", "<Gamepad>/dpad/up");
         Flashlight = Button("Flashlight", "<Keyboard>/l", "<Gamepad>/dpad/right");
         Radar = Button("Radar", "<Keyboard>/q", "<Gamepad>/rightShoulder");
         Pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
@@ -191,7 +191,7 @@ public static class GameInput
         Add("SCROLL", "Zoom do visor");
         Add(BindingText("Interact", false), "Interagir/coletar");
         Add(BindingText("Album", false), "Álbum de fotos");
-        Add(BindingText("Missions", false), "Missões");
+        Add("SCROLL", "Missões (no álbum)");
         Add(BindingText("Radar", false), "Levantar radar");
         Add(BindingText("Flashlight", false), "Lanterna (com o visor)");
         Add(BindingText("Throw", false), "Arremessar (distrai)");

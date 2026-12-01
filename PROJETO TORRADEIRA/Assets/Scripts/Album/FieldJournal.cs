@@ -60,6 +60,14 @@ public class FieldJournal : MonoBehaviour
         Refresh();
     }
 
+    public void ShowPage(int target)
+    {
+        if (!built || Time.frameCount == openedFrame || AlbumFx.Turning || Mathf.Clamp(target, 0, 1) == page)
+            return;
+
+        SetPage(target, true);
+    }
+
     public void TogglePage()
     {
         if (!built || Time.frameCount == openedFrame)
@@ -76,8 +84,8 @@ public class FieldJournal : MonoBehaviour
         if (slide != null)
             StopCoroutine(slide);
 
-        if (animate && isActiveAndEnabled)
-            slide = StartCoroutine(Slide());
+        if (animate && isActiveAndEnabled && panel != null)
+            AlbumFx.PageTurn(panel, page == 1, () => ApplySlide(page));
         else
             ApplySlide(page);
     }
@@ -144,7 +152,7 @@ public class FieldJournal : MonoBehaviour
         missionsTab = Label(header, "MissionsTab", "MISSÕES", 30f, Dim, TextAlignmentOptions.Center);
         Place(missionsTab.rectTransform, new Vector2(110f, 0f), new Vector2(200f, 44f));
 
-        TextMeshProUGUI tabKey = Label(header, "TabKey", "◄ M ►", 20f, Accent, TextAlignmentOptions.Center);
+        TextMeshProUGUI tabKey = Label(header, "TabKey", "◄ ►", 22f, Accent, TextAlignmentOptions.Center);
         Place(tabKey.rectTransform, new Vector2(0f, 0f), new Vector2(60f, 30f));
 
         Image marker = NewImage("Marker", header, Accent);
@@ -167,8 +175,8 @@ public class FieldJournal : MonoBehaviour
         for (int i = 0; i < rows.Length; i++)
             rows[i] = BuildRow(missionsPage, i, 168f - i * 88f);
 
-        TextMeshProUGUI footer = Label(panel, "JournalHint", "[←→] trocar foto   [X] descartar   [M] missões   [V] fitas   [TAB] fechar", 22f, Ink, TextAlignmentOptions.Center);
-        albumCounter = Label(panel, "AlbumCounter", "", 22f, Ink, TextAlignmentOptions.Right);
+        TextMeshProUGUI footer = Label(panel, "JournalHint", "[←→] trocar foto   [X] descartar   [SCROLL] missões   [V] fitas   [TAB] fechar", 28f, Ink, TextAlignmentOptions.Center);
+        albumCounter = Label(panel, "AlbumCounter", "", 28f, Ink, TextAlignmentOptions.Right);
         RectTransform ac = albumCounter.rectTransform;
         ac.anchorMin = ac.anchorMax = new Vector2(1f, 1f);
         ac.pivot = new Vector2(1f, 1f);
@@ -199,7 +207,10 @@ public class FieldJournal : MonoBehaviour
         };
 
         Place(row.Check.rectTransform, new Vector2(-380f, 16f), new Vector2(80f, 40f));
-        Place(row.Title.rectTransform, new Vector2(30f, 16f), new Vector2(740f, 40f));
+        Place(row.Title.rectTransform, new Vector2(-40f, 16f), new Vector2(600f, 40f));
+        row.Title.enableAutoSizing = true;
+        row.Title.fontSizeMin = 20f;
+        row.Title.fontSizeMax = 30f;
         Place(row.Count.rectTransform, new Vector2(330f, 16f), new Vector2(180f, 40f));
 
         const int segments = 10;

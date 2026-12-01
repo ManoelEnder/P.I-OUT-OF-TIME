@@ -47,16 +47,122 @@ public class AlbumFx : MonoBehaviour
 
     public static float Snap(float v) => Mathf.Round(v / P) * P;
 
+    public static bool Turning { get; private set; }
+
     public static void PlayOpen(GameObject panel)
     {
-        Runner().StartCoroutine(Slide(panel, true, null));
+        Runner().StartCoroutine(Book(panel, true, null));
         Play(Flip(), 0.6f);
     }
 
     public static void PlayClose(GameObject panel, Action done)
     {
-        Runner().StartCoroutine(Slide(panel, false, done));
+        Runner().StartCoroutine(Book(panel, false, done));
         Play(Flip(), 0.45f);
+    }
+
+    private static RawImage HalfPage(RectTransform panel, RawImage book, string name, Color tint)
+    {
+        RectTransform br = book.rectTransform;
+        RawImage page = NewRaw(name, panel, book.texture, tint);
+        page.uvRect = new Rect(0.5f, 0f, 0.5f, 1f);
+        RectTransform r = page.rectTransform;
+        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+        r.pivot = new Vector2(0f, 0.5f);
+        r.anchoredPosition = br.anchoredPosition;
+        r.sizeDelta = new Vector2(br.sizeDelta.x * 0.5f, br.sizeDelta.y);
+        r.SetAsLastSibling();
+        return page;
+    }
+
+    private static IEnumerator Book(GameObject panelGo, bool opening, Action done)
+    {
+        RectTransform panel = panelGo.transform as RectTransform;
+        CanvasGroup g = panelGo.GetComponent<CanvasGroup>();
+        if (g == null) g = panelGo.AddComponent<CanvasGroup>();
+        g.alpha = 1f;
+        Transform bt = panel != null ? panel.Find("PaperBook") : null;
+        RawImage book = bt != null ? bt.GetComponent<RawImage>() : null;
+        if (book == null) { done?.Invoke(); yield break; }
+
+        Turning = true;
+        RawImage cover = HalfPage(panel, book, "Capa", new Color(0.8f, 0.76f, 0.72f));
+        RectTransform cr = cover.rectTransform;
+        float halfW = cr.sizeDelta.x;
+        Image band = NewImg("Faixa", cr, new Color(0.04f, 0.035f, 0.03f));
+        band.rectTransform.anchorMin = new Vector2(0.12f, 0.42f);
+        band.rectTransform.anchorMax = new Vector2(0.88f, 0.58f);
+        band.rectTransform.offsetMin = band.rectTransform.offsetMax = Vector2.zero;
+        TextMeshProUGUI title = NewText("Titulo", cr, Localization.T("ÁLBUM"), 52f, PaperLight);
+        title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
+        title.rectTransform.offsetMin = title.rectTransform.offsetMax = Vector2.zero;
+        title.characterSpacing = 8f;
+
+        RectMask2D mask = panel.gameObject.AddComponent<RectMask2D>();
+        float panelHalf = panel.rect.width * 0.5f;
+        float spine = cr.anchoredPosition.x;
+        const int steps = 9;
+        for (int i = 0; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            if (!opening) t = 1f - t;
+            float sx = Mathf.Cos(t * Mathf.PI);
+            if (Mathf.Abs(sx) < 0.04f) sx = 0.04f * Mathf.Sign(sx == 0f ? 1f : sx);
+            cr.localScale = new Vector3(sx, 1f, 1f);
+            band.enabled = title.enabled = sx > 0.2f;
+            cover.color = sx > 0f ? new Color(0.8f, 0.76f, 0.72f) : new Color(0.55f, 0.52f, 0.48f);
+            float left = sx < 0f ? halfW * sx : 0f;
+            mask.padding = new Vector4(Mathf.Max(0f, panelHalf + spine + left - (sx < -0.99f ? panelHalf : 0f)), 0f, 0f, 0f);
+            for (float w = 0f; w < 0.04f; w += Time.unscaledDeltaTime) yield return null;
+        }
+        if (opening)
+        {
+            UnityEngine.Object.Destroy(mask);
+            UnityEngine.Object.Destroy(cover.gameObject);
+            Turning = false;
+        }
+        else
+        {
+            done?.Invoke();
+            if (mask != null) UnityEngine.Object.Destroy(mask);
+            if (cover != null) UnityEngine.Object.Destroy(cover.gameObject);
+            Turning = false;
+        }
+    }
+
+    public static void PageTurn(RectTransform panel, bool forward, Action mid)
+    {
+        Runner().StartCoroutine(PageTurnRoutine(panel, forward, mid));
+        Play(Flip(), 0.5f);
+    }
+
+    private static IEnumerator PageTurnRoutine(RectTransform panel, bool forward, Action mid)
+    {
+        Transform bt = panel != null ? panel.Find("PaperBook") : null;
+        RawImage book = bt != null ? bt.GetComponent<RawImage>() : null;
+        if (book == null) { mid?.Invoke(); yield break; }
+        Turning = true;
+        RawImage page = HalfPage(panel, book, "Pagina", new Color(1f, 0.97f, 0.92f));
+        RectTransform pr = page.rectTransform;
+        bool swapped = false;
+        const int steps = 8;
+        for (int i = 0; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            float sx = forward ? Mathf.Cos(t * Mathf.PI) : -Mathf.Cos(t * Mathf.PI);
+            if (Mathf.Abs(sx) < 0.04f) sx = forward ? -0.04f : 0.04f;
+            pr.localScale = new Vector3(sx, 1f, 1f);
+            page.color = Mathf.Abs(sx) > 0.6f ? new Color(1f, 0.97f, 0.92f) : new Color(0.7f, 0.68f, 0.64f);
+            if (!swapped && (forward ? sx < 0f : sx > 0f))
+            {
+                swapped = true;
+                mid?.Invoke();
+            }
+            for (float w = 0f; w < 0.035f; w += Time.unscaledDeltaTime) yield return null;
+        }
+        if (!swapped) mid?.Invoke();
+        UnityEngine.Object.Destroy(page.gameObject);
+        Turning = false;
     }
 
     private static IEnumerator Slide(GameObject panel, bool opening, Action done)

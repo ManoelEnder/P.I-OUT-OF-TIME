@@ -164,6 +164,13 @@ public class AlbumController : MonoBehaviour
             return;
         }
 
+        float wheel = UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.scroll.ReadValue().y : 0f;
+        if (Mathf.Abs(wheel) > 0.01f && journal != null)
+        {
+            journal.ShowPage(wheel < 0f ? 1 : 0);
+            return;
+        }
+
         if (journal != null && journal.OnMissionsPage)
             return;
 
