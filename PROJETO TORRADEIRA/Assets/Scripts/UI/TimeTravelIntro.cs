@@ -372,7 +372,7 @@ public class TimeTravelIntro : MonoBehaviour
         skipText.name = "SkipHint";
         skipText.fontSize = yearText.fontSize * 0.13f;
         skipText.alpha = 0.55f;
-        skipText.text = Localization.T("Segure [ESC] para pular");
+        skipText.text = string.Empty;
         skipText.rectTransform.localPosition = yearOriginalPosition + Vector3.down * yearText.fontSize * 1.6f;
     }
 

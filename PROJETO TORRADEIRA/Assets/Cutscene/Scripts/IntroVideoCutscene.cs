@@ -66,7 +66,7 @@ public class IntroVideoCutscene : MonoBehaviour
             skipHintUntil = Time.unscaledTime + skipConfirmWindow;
         }
         if (skipHint != null)
-            skipHint.alpha = Time.unscaledTime < skipHintUntil ? Mathf.Clamp01((skipHintUntil - Time.unscaledTime) * 2f) : 0f;
+            skipHint.alpha = 0f;
     }
 
     public void Finish()
