@@ -157,7 +157,9 @@ public class SaveSlotsPanel : MonoBehaviour
 
     private void SetHeader(string text)
     {
-        if (header != null) header.text = text;
+        if (header == null) return;
+        header.text = text;
+        ((RectTransform)header.transform).anchoredPosition = new Vector2(0f, -40f);
     }
 
     private void ShowSlots()
@@ -175,7 +177,7 @@ public class SaveSlotsPanel : MonoBehaviour
                 ? string.Format(Localization.T("FOTOS {0}/{1}  PEÇAS {2}/{3}"), info.photos, Mathf.Max(info.photosRequired, info.photos),
                     info.pieces, Mathf.Max(info.piecesRequired, info.pieces))
                 : Localization.T("VAZIA");
-            Add(head + "\n<size=48%>" + body + "</size>", () => { if (info.used) ShowSlot(slot); else GameSave.NewGame(slot); }, 50f, 96f);
+            Add(head + "\n<size=46%>" + body + "</size>", () => { if (info.used) ShowSlot(slot); else GameSave.NewGame(slot); }, 42f, 92f);
         }
         Select(0);
     }
@@ -211,8 +213,8 @@ public class SaveSlotsPanel : MonoBehaviour
 
     private void Add(string text, Action action, float fontSize, float height)
     {
-        float y = -78f;
-        foreach (Entry e in entries) y -= ((RectTransform)e.go.transform).sizeDelta.y + 6f;
+        float y = -104f;
+        foreach (Entry e in entries) y -= ((RectTransform)e.go.transform).sizeDelta.y + 14f;
 
         GameObject go = Instantiate(template.gameObject, rows);
         go.name = "Row";
@@ -234,12 +236,16 @@ public class SaveSlotsPanel : MonoBehaviour
         {
             label.richText = true;
             label.fontSize = fontSize;
-            label.lineSpacing = -18f;
+            label.lineSpacing = 4f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.text = text;
         }
         ButtonHoverEffect hover = go.GetComponent<ButtonHoverEffect>();
-        if (hover != null) hover.SetBaseText(text);
+        if (hover != null)
+        {
+            hover.SetBaseText(text);
+            hover.SetHoverScale(1f);
+        }
 
         EventTrigger et = go.AddComponent<EventTrigger>();
         EventTrigger.Entry enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };

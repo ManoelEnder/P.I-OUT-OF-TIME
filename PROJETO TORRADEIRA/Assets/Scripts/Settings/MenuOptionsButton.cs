@@ -39,7 +39,7 @@ public class MenuOptionsButton : MonoBehaviour
             if (child.GetComponent<Button>() != null) rows.Add((RectTransform)child);
         rows.Sort((x, y) => x.GetSiblingIndex().CompareTo(y.GetSiblingIndex()));
         float step = 72f;
-        float top = -128f;
+        float top = -140f;
         for (int i = 0; i < rows.Count; i++)
         {
             rows[i].sizeDelta = new Vector2(rows[i].sizeDelta.x, 68f);
@@ -51,7 +51,7 @@ public class MenuOptionsButton : MonoBehaviour
         {
             ht.fontSize = 34f;
             ht.characterSpacing = 6f;
-            ((RectTransform)header).anchoredPosition = new Vector2(0f, -28f);
+            ((RectTransform)header).anchoredPosition = new Vector2(0f, -40f);
         }
     }
 

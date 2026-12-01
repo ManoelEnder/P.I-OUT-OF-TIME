@@ -39,6 +39,11 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
         }
     }
 
+    public void SetHoverScale(float scale)
+    {
+        hoverScale = scale;
+    }
+
     public void SetBaseText(string text)
     {
         baseText = text;
