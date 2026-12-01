@@ -38,14 +38,20 @@ public class MenuOptionsButton : MonoBehaviour
         foreach (Transform child in screen.transform)
             if (child.GetComponent<Button>() != null) rows.Add((RectTransform)child);
         rows.Sort((x, y) => x.GetSiblingIndex().CompareTo(y.GetSiblingIndex()));
-        float top = float.MinValue;
-        foreach (RectTransform r in rows) top = Mathf.Max(top, r.anchoredPosition.y);
-        float step = 78f;
-        top = Mathf.Min(top, -88f);
+        float step = 72f;
+        float top = -128f;
         for (int i = 0; i < rows.Count; i++)
         {
-            rows[i].sizeDelta = new Vector2(rows[i].sizeDelta.x, Mathf.Min(rows[i].sizeDelta.y, 72f));
-            rows[i].anchoredPosition = new Vector2(rows[i].anchoredPosition.x, top - i * step);
+            rows[i].sizeDelta = new Vector2(rows[i].sizeDelta.x, 68f);
+            rows[i].anchoredPosition = new Vector2(0f, top - i * step);
+            foreach (TMP_Text t in rows[i].GetComponentsInChildren<TMP_Text>(true)) t.fontSize = 58f;
+        }
+        Transform header = screen.transform.Find("Header");
+        if (header != null && header.TryGetComponent(out TMP_Text ht))
+        {
+            ht.fontSize = 34f;
+            ht.characterSpacing = 6f;
+            ((RectTransform)header).anchoredPosition = new Vector2(0f, -28f);
         }
     }
 
