@@ -59,7 +59,6 @@ public class CameraHudFx : MonoBehaviour
         Restyle();
     }
 
-    private Image[] albumSlots;
     private Image[] zoomTicks;
     private float albumPulseAt = -10f;
     private AlbumController album;
@@ -81,58 +80,59 @@ public class CameraHudFx : MonoBehaviour
         instance.osdAudio.PlayOneShot(clip, 0.5f);
     }
 
+    private TextMeshProUGUI photosText;
+
     private void Restyle()
     {
         if (band != null) band.gameObject.SetActive(false);
+        if (scan != null) scan.gameObject.SetActive(false);
+        if (noise != null) noise.gameObject.SetActive(false);
+        Transform vignette = hud.Find("Vinheta");
+        if (vignette != null) vignette.gameObject.SetActive(false);
         if (modeText != null) modeText.transform.parent.gameObject.SetActive(false);
         if (zoomText != null) zoomText.gameObject.SetActive(false);
         album = FindFirstObjectByType<AlbumController>();
 
         Color ink = new Color(0.93f, 0.93f, 0.9f, 0.9f);
+        TMP_FontAsset font = recText != null ? recText.font : null;
 
-        int slots = album != null ? Mathf.Max(1, album.Max) : 4;
-        RectTransform box = Rect("Album", hud, new Vector2(1f, 1f), new Vector2(-40f, -38f), new Vector2(slots * 26f, 20f));
-        albumSlots = new Image[slots];
-        for (int i = 0; i < slots; i++)
-        {
-            Image frame = Img("Slot", box, ink);
-            Place(frame.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(slots - 1 - i) * 26f, 0f), new Vector2(20f, 16f));
-            Image inner = Img("Photo", frame.rectTransform, ink);
-            Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 12f));
-            albumSlots[i] = inner;
-        }
+        RectTransform pr = Rect("Fotos", hud, new Vector2(1f, 1f), new Vector2(-335f, -62f), new Vector2(260f, 40f));
+        photosText = Text(pr, font, 24f, Vector2.zero, TextAlignmentOptions.Right, ink);
 
-        RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 9f, 18f));
+        RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 10f + 64f, 24f));
+        TextMeshProUGUI w = Text(zr, font, 22f, Vector2.zero, TextAlignmentOptions.Left, ink);
+        w.text = "W";
+        TextMeshProUGUI tl = Text(zr, font, 22f, Vector2.zero, TextAlignmentOptions.Right, ink);
+        tl.text = "T";
         zoomTicks = new Image[10];
         for (int i = 0; i < 10; i++)
         {
             Image tick = Img("Tick", zr, ink);
-            Place(tick.rectTransform, new Vector2(0f, 0f), new Vector2(i * 9f + 2f, 0f), new Vector2(4f, 6f + i * 1.2f));
-            tick.rectTransform.pivot = new Vector2(0f, 0f);
+            Place(tick.rectTransform, new Vector2(0f, 0.5f), new Vector2(26f + i * 10f, 0f), new Vector2(6f, 12f));
+            tick.rectTransform.pivot = new Vector2(0f, 0.5f);
             zoomTicks[i] = tick;
         }
+
+        RectTransform cross = Rect("Centro", hud, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24f, 24f));
+        Place(Img("H", cross, new Color(ink.r, ink.g, ink.b, 0.6f)).rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24f, 2f));
+        Place(Img("V", cross, new Color(ink.r, ink.g, ink.b, 0.6f)).rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(2f, 24f));
     }
 
     private void UpdateOsd()
     {
-        if (albumSlots != null && album != null)
+        if (photosText != null && album != null)
         {
             bool full = album.IsFull;
             float since = Time.unscaledTime - albumPulseAt;
             bool pulse = since < 0.9f && (!FlashSettings.Enabled || Mathf.Repeat(since * 5f, 1f) < 0.55f);
-            for (int i = 0; i < albumSlots.Length; i++)
-            {
-                bool filled = i < album.Count;
-                Color c = filled ? new Color(0.93f, 0.93f, 0.9f, 0.9f) : new Color(0f, 0f, 0f, 0.6f);
-                if (full) c = pulse ? new Color(1f, 0.25f, 0.2f, 1f) : new Color(0.85f, 0.16f, 0.14f, 0.9f);
-                albumSlots[i].color = c;
-            }
+            photosText.text = Localization.T("FOTOS") + " " + album.Count + "/" + album.Max;
+            photosText.color = full ? (pulse ? new Color(1f, 0.25f, 0.2f, 1f) : new Color(0.85f, 0.16f, 0.14f, 0.95f)) : new Color(0.93f, 0.93f, 0.9f, 0.9f);
         }
         if (zoomTicks != null && photo != null)
         {
             int lit = Mathf.RoundToInt(photo.ZoomAmount * (zoomTicks.Length - 1)) + 1;
             for (int i = 0; i < zoomTicks.Length; i++)
-                zoomTicks[i].color = i < lit ? new Color(0.93f, 0.93f, 0.9f, 0.9f) : new Color(0.93f, 0.93f, 0.9f, 0.25f);
+                zoomTicks[i].color = i < lit ? new Color(0.93f, 0.93f, 0.9f, 0.9f) : new Color(0.93f, 0.93f, 0.9f, 0.22f);
         }
     }
 
@@ -285,15 +285,6 @@ public class CameraHudFx : MonoBehaviour
         recDot.enabled = blink;
         recText.text = "REC  " + (secs / 3600).ToString("00") + ":" + (secs / 60 % 60).ToString("00") + ":" + (secs % 60).ToString("00");
         UpdateOsd();
-
-        if (Time.frameCount % 3 == 0)
-        {
-            Color32[] px = noiseTex.GetPixels32();
-            for (int i = 0; i < px.Length; i++)
-                px[i] = Random.value < 0.0025f ? new Color32(220, 220, 220, 150) : new Color32(0, 0, 0, 0);
-            noiseTex.SetPixels32(px);
-            noiseTex.Apply(false);
-        }
 
         if (message != null)
             message.alpha = Mathf.MoveTowards(message.alpha, Time.unscaledTime < messageUntil ? 1f : 0f, Time.unscaledDeltaTime * 4f);

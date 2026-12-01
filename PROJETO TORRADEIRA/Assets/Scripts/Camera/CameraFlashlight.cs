@@ -124,7 +124,7 @@ public class CameraFlashlight : MonoBehaviour
         }
 
         if (label != null)
-            label.alpha = Mathf.MoveTowards(label.alpha, !CameraOpen ? 0f : IsOn ? 0.9f : 0.45f, Time.deltaTime * 4f);
+            label.alpha = Mathf.MoveTowards(label.alpha, CameraOpen && IsOn ? 0.85f : 0f, Time.deltaTime * 4f);
     }
 
     public void Set(bool on, bool sound)
@@ -134,7 +134,7 @@ public class CameraFlashlight : MonoBehaviour
         if (spot != null) spot.enabled = on;
         drainTimer = 0f;
         if (sound && clickSource != null) clickSource.PlayOneShot(click, 0.6f);
-        if (label != null) label.text = on ? "[L] LANTERNA  ON" : "[L] LANTERNA";
+        if (label != null) label.text = "● " + Localization.T("LANTERNA");
     }
 
     private void BuildLabel()
@@ -154,9 +154,9 @@ public class CameraFlashlight : MonoBehaviour
         if (any != null) label.font = any.font;
         label.fontSize = 18f;
         label.color = new Color(0.88f, 0.88f, 0.86f, 1f);
-        label.alpha = 0.35f;
+        label.alpha = 0f;
         label.raycastTarget = false;
-        label.text = "[L] LANTERNA";
+        label.text = "● " + Localization.T("LANTERNA");
     }
 
     private static AudioClip BuildClick()

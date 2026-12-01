@@ -26,10 +26,6 @@ public class CameraBlink : MonoBehaviour
     [Header("Diafragma")]
     [SerializeField] private float irisOpenTime = 0.3f;
     [SerializeField] private float irisCloseTime = 0.28f;
-    [Tooltip("Abertura com o visor aberto (1 = laminas fora da tela). As laminas ficam nos cantos como borda da lente.")]
-    [SerializeField, Range(0.5f, 1f)] private float restAperture = 0.84f;
-    [Tooltip("Abertura no zoom maximo (substitui as faixas pretas).")]
-    [SerializeField, Range(0.3f, 1f)] private float zoomAperture = 0.62f;
     [SerializeField, Range(3, 12)] private int blades = 6;
     [Tooltip("Quanto as laminas giram (radianos) durante o movimento.")]
     [SerializeField] private float bladeTurn = 0.7f;
@@ -237,7 +233,7 @@ public class CameraBlink : MonoBehaviour
 
     private float TargetRadius()
     {
-        return FullyOpenRadius() * Mathf.Lerp(restAperture, zoomAperture, zoom);
+        return FullyOpenRadius() * 1.1f;
     }
 
     private static float ClosedRadius()
