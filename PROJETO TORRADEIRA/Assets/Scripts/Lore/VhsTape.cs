@@ -97,6 +97,7 @@ public class VhsTape : MonoBehaviour, IInteractable
             float r1 = Random.value, r2 = Random.value;
             if (r1 + r2 > 1f) { r1 = 1f - r1; r2 = 1f - r2; }
             Vector3 p = a + (b - a) * r1 + (c - a) * r2;
+            if (TapeExclusionZone.Contains(p)) continue;
             bool close = false;
             foreach (Vector3 u in used) if ((u - p).sqrMagnitude < 15f * 15f) { close = true; break; }
             if (close) continue;

@@ -65,7 +65,7 @@ public static class PlayerRespawn
         return true;
     }
 
-    private static bool FindSpawn(Vector3 enemy, Vector3 deathPoint, out Vector3 best)
+    public static bool FindSpawn(Vector3 enemy, Vector3 deathPoint, out Vector3 best)
     {
         best = Vector3.zero;
         NavMeshTriangulation tri = NavMesh.CalculateTriangulation();

@@ -194,6 +194,15 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void ResetMotion()
+    {
+        yVelocity = 0f;
+        planarVelocity = Vector3.zero;
+        fallSpeed = 0f;
+        airSpeed = 0f;
+        wasGrounded = true;
+    }
+
     private static Vector2 ReadMoveInput()
     {
         Vector2 input = GameInput.MoveValue;
