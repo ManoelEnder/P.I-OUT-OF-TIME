@@ -94,6 +94,7 @@ public static class Translations
         new[] { "VAZIA", "EMPTY", "VACÍA" },
         new[] { "FOTOS {0}/{1}  PEÇAS {2}/{3}", "PHOTOS {0}/{1}  PARTS {2}/{3}", "FOTOS {0}/{1}  PIEZAS {2}/{3}" },
         new[] { "VOLTAR", "BACK", "VOLVER" },
+        new[] { "[↑↓] escolher   [←→] ajustar   [TAB] trocar aba   [ESC] voltar", "[↑↓] select   [←→] adjust   [TAB] next tab   [ESC] back", "[↑↓] elegir   [←→] ajustar   [TAB] cambiar pestaña   [ESC] volver" },
         new[] { "Gravar um jogo novo por cima desta fita?", "Record a new game over this tape?", "¿Grabar una partida nueva encima de esta cinta?" },
         new[] { "Apagar esta fita para sempre?", "Delete this tape forever?", "¿Borrar esta cinta para siempre?" },
         new[] { "[↑↓] escolher   [ENTER] confirmar   [ESC] voltar", "[↑↓] select   [ENTER] confirm   [ESC] back", "[↑↓] elegir   [ENTER] confirmar   [ESC] volver" },

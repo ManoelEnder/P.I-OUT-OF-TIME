@@ -16,6 +16,11 @@ public class OptionsMenu : MonoBehaviour
         public RectTransform rect;
         public TextMeshProUGUI labelText, valueText;
         public Image marker;
+        public Func<float> getF;
+        public Action<float> setF;
+        public RectTransform bar;
+        public Image[] segs;
+        public RectTransform leftHit, rightHit;
     }
 
     public static bool IsOpen => instance != null;
@@ -85,6 +90,7 @@ public class OptionsMenu : MonoBehaviour
         {
             int index = i;
             TextMeshProUGUI t = Text(panel, Localization.T(Tabs[i]), 26f, Color.white, TextAlignmentOptions.Left);
+            t.raycastTarget = true;
             float w = t.GetPreferredValues().x + 40f;
             Place(t.rectTransform, new Vector2(0f, 1f), new Vector2(x, -90f), new Vector2(w, 40f));
             AddClick(t.gameObject, () => SetTab(index));
@@ -100,8 +106,8 @@ public class OptionsMenu : MonoBehaviour
 
         notice = Text(panel, "", 24f, GameSettings.Accent, TextAlignmentOptions.Center);
         Place(notice.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1400f, 36f));
-        hint = Text(panel, "", 20f, new Color(0.6f, 0.6f, 0.57f), TextAlignmentOptions.Center);
-        Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(1460f, 36f));
+        hint = Text(panel, "", 28f, new Color(0.82f, 0.82f, 0.78f), TextAlignmentOptions.Center);
+        Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(1460f, 44f));
 
         openedAt = Time.unscaledTime;
         SetTab(0);
@@ -167,11 +173,9 @@ public class OptionsMenu : MonoBehaviour
         rows.Add(new Row
         {
             label = label,
-            value = () =>
-            {
-                int steps = Mathf.RoundToInt(Mathf.Clamp01(get()) * 10f);
-                return new string('■', steps) + "<color=#444444>" + new string('■', 10 - steps) + "</color>  " + (steps * 10) + "%";
-            },
+            value = () => Mathf.RoundToInt(Mathf.Clamp01(get()) * 10f) * 10 + "%",
+            getF = get,
+            setF = set,
             left = () => set(Mathf.Clamp01(Mathf.Round(get() * 10f - 1f) / 10f)),
             right = () => set(Mathf.Clamp01(Mathf.Round(get() * 10f + 1f) / 10f)),
         });
@@ -219,9 +223,63 @@ public class OptionsMenu : MonoBehaviour
             Place(r.labelText.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(700f, RowHeight));
             r.valueText = Text(r.rect, string.Empty, 28f, Color.white, TextAlignmentOptions.MidlineRight);
             Place(r.valueText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(700f, RowHeight));
+            if (r.setF != null) BuildBar(r, index);
+            else if (r.left != null && r.left != r.right)
+            {
+                r.leftHit = ArrowHit(r, index, () => r.left);
+                r.rightHit = ArrowHit(r, index, () => r.right);
+            }
         }
         selected = Mathf.Clamp(selected, 0, rows.Count - 1);
         Refresh();
+    }
+
+    private void BuildBar(Row r, int index)
+    {
+        r.bar = Rect(r.rect, "Barra", new Vector2(1f, 0.5f), new Vector2(-130f, 0f), new Vector2(340f, 22f));
+        Image hit = Img(r.bar, "HitArea", new Color(1f, 1f, 1f, 0.001f));
+        Place(hit.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, RowHeight));
+        hit.raycastTarget = true;
+        r.segs = new Image[10];
+        for (int i = 0; i < 10; i++)
+        {
+            Image seg = Img(r.bar, "Seg", Color.white);
+            Place(seg.rectTransform, new Vector2(0f, 0.5f), new Vector2(i * 34f, 0f), new Vector2(28f, 18f));
+            r.segs[i] = seg;
+        }
+        EventTrigger et = hit.gameObject.AddComponent<EventTrigger>();
+        void Hook(EventTriggerType type)
+        {
+            var e = new EventTrigger.Entry { eventID = type };
+            e.callback.AddListener(d => { Select(index); SetFromPointer(r, (PointerEventData)d); });
+            et.triggers.Add(e);
+        }
+        Hook(EventTriggerType.PointerDown);
+        Hook(EventTriggerType.Drag);
+        var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+        enter.callback.AddListener(_ => Select(index));
+        et.triggers.Add(enter);
+    }
+
+    private void SetFromPointer(Row r, PointerEventData d)
+    {
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(r.bar, d.position, d.pressEventCamera, out Vector2 local)) return;
+        float k = Mathf.Clamp01((local.x - r.bar.rect.xMin + 3f) / r.bar.rect.width);
+        float v = Mathf.Round(k * 10f) / 10f;
+        if (Mathf.Approximately(v, r.getF())) return;
+        r.setF(v);
+        Tick();
+        Refresh();
+    }
+
+    private RectTransform ArrowHit(Row r, int index, Func<Action> action)
+    {
+        RectTransform h = Rect(r.rect, "Seta", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(56f, RowHeight));
+        Image img = Img(h, "HitArea", new Color(1f, 1f, 1f, 0.001f));
+        Stretch(img.rectTransform);
+        img.raycastTarget = true;
+        AddClick(img.gameObject, () => { Select(index); Use(action()); }, () => Select(index));
+        return h;
     }
 
     private void Rebuild()
@@ -259,10 +317,22 @@ public class OptionsMenu : MonoBehaviour
             r.labelText.color = sel ? Color.white : new Color(0.62f, 0.62f, 0.6f);
             r.valueText.color = r.labelText.color;
             r.valueText.text = r.value != null ? r.value() : string.Empty;
+            if (r.segs != null)
+            {
+                int lit = Mathf.RoundToInt(Mathf.Clamp01(r.getF()) * 10f);
+                Color on = sel ? Color.white : new Color(0.62f, 0.62f, 0.6f);
+                for (int s = 0; s < r.segs.Length; s++) r.segs[s].color = s < lit ? on : new Color(0.27f, 0.27f, 0.26f);
+            }
+            if (r.leftHit != null)
+            {
+                float w = r.valueText.GetPreferredValues(r.valueText.text).x;
+                r.rightHit.anchoredPosition = new Vector2(-20f + 10f, 0f);
+                r.leftHit.anchoredPosition = new Vector2(-20f - w + 46f, 0f);
+            }
         }
         hint.text = Localization.T(rebinding
             ? "Aperte a nova tecla...  [ESC] cancela"
-            : "[↑↓] escolher   [←→] mudar   [ENTER] confirmar   [Q/E] abas   [ESC] voltar");
+            : "[↑↓] escolher   [←→] ajustar   [TAB] trocar aba   [ESC] voltar");
     }
 
     private void Update()
@@ -284,8 +354,13 @@ public class OptionsMenu : MonoBehaviour
         bool right = (k != null && (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame)) || (g != null && g.dpad.right.wasPressedThisFrame);
         bool ok = (k != null && (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) || (g != null && g.buttonSouth.wasPressedThisFrame);
         bool back = (k != null && k.escapeKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame);
-        bool prevTab = (k != null && k.qKey.wasPressedThisFrame) || (g != null && g.leftShoulder.wasPressedThisFrame);
-        bool nextTab = (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.rightShoulder.wasPressedThisFrame);
+        bool shift = k != null && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed);
+        bool tabKey = k != null && k.tabKey.wasPressedThisFrame;
+        bool prevTab = (tabKey && shift) || (g != null && g.leftShoulder.wasPressedThisFrame);
+        bool nextTab = (tabKey && !shift) || (g != null && g.rightShoulder.wasPressedThisFrame);
+        float wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+        if (wheel > 0.01f) up = true;
+        else if (wheel < -0.01f) down = true;
 
         if (back) { Close(); return; }
         if (prevTab) SetTab(tab - 1);
