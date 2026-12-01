@@ -240,7 +240,7 @@ public class OptionsMenu : MonoBehaviour
         for (int i = 0; i < tabTexts.Length; i++)
         {
             tabTexts[i].color = i == tab ? Color.white : new Color(0.5f, 0.5f, 0.48f);
-            tabTexts[i].text = (i == tab ? "▶ " : "  ") + Localization.T(Tabs[i]);
+            tabTexts[i].text = (i == tab ? "► " : "  ") + Localization.T(Tabs[i]);
         }
         Fill();
         Tick();

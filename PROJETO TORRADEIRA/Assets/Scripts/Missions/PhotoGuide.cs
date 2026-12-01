@@ -141,7 +141,7 @@ public class PhotoGuide : MonoBehaviour
                 : new Vector2(ok ? 6f : 3f, ok ? 44f : 28f);
         }
         if (Time.unscaledTime < flashUntil) label.text = flashText;
-        else label.text = ok ? "✔ " + Localization.T("OK") : Localization.T(PhotoLocation.Reason(check));
+        else label.text = ok ? Localization.T("OK") : Localization.T(PhotoLocation.Reason(check));
         label.color = ok ? col : Color.white;
     }
 
@@ -181,8 +181,8 @@ public class PhotoGuide : MonoBehaviour
         PhotoCheck c = t.Evaluate(cam, pc != null ? pc.ZoomAmount : 0f);
         if (c == PhotoCheck.OutOfFrame) return;
         instance.flashText = c == PhotoCheck.Ok
-            ? "✔ " + Localization.T("LOCAL REGISTRADO")
-            : "✖ " + Localization.T("FOTO RECUSADA") + ": " + Localization.T(PhotoLocation.Reason(c));
+            ? Localization.T("LOCAL REGISTRADO")
+            : "X " + Localization.T("FOTO RECUSADA") + ": " + Localization.T(PhotoLocation.Reason(c));
         instance.flashUntil = Time.unscaledTime + 1.6f;
         if (c != PhotoCheck.Ok) ScientistBarks.Bark("bad_photo");
     }

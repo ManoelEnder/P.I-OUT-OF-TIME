@@ -141,7 +141,7 @@ public class NoiseThrower : MonoBehaviour
             r.sizeDelta = new Vector2(500f, 40f);
             hud.alpha = 0f;
         }
-        hud.text = new string('◆', charges) + "<color=#555555>" + new string('◇', MaxCharges - charges) + "</color>";
+        hud.text = new string('■', charges) + "<color=#555555>" + new string('□', MaxCharges - charges) + "</color>";
     }
 }
 
