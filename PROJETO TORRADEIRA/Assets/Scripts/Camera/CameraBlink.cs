@@ -182,13 +182,14 @@ public class CameraBlink : MonoBehaviour
         SetIrisActive(false);
         SetHUDAlpha(0f);
 
-        if (EnsureHeld())
+        if (overheatClose && (breakWarm != null || breakCrack != null))
+        {
+            yield return FadeBreakOverlays();
+        }
+        else if (!overheatClose && EnsureHeld())
         {
             SetScreenFade(0f);
-            if (overheatClose)
-                yield return DropCamera();
-            else
-                yield return RaiseCamera(false, lowerTime);
+            yield return RaiseCamera(false, lowerTime);
         }
         else
         {
@@ -209,6 +210,7 @@ public class CameraBlink : MonoBehaviour
 
     public void ResetBlink()
     {
+        ClearBreakOverlays();
         StopAnimation();
         lensResting = false;
         zoom = 0f;
@@ -296,7 +298,8 @@ public class CameraBlink : MonoBehaviour
     }
 
     private AudioSource sfx;
-    private static Texture2D crackTex, edgeTex;
+    private static Texture2D crackTex;
+    private RawImage breakCrack, breakWarm;
 
     private void PlaySfx(string path, float volume)
     {
@@ -347,78 +350,38 @@ public class CameraBlink : MonoBehaviour
         }
 
         SetHUDAlpha(0f);
-        SetScreenFade(1f);
-        Destroy(crack.gameObject);
-        Destroy(warm.gameObject);
+        crack.rectTransform.anchoredPosition = Vector2.zero;
+        warm.rectTransform.anchoredPosition = Vector2.zero;
+        breakCrack = crack;
+        breakWarm = warm;
     }
 
-    private IEnumerator DropCamera()
+    private IEnumerator FadeBreakOverlays()
     {
-        yield return RaiseCamera(false, 0.16f);
+        SetScreenFade(0f);
+        Color warmFrom = breakWarm != null ? breakWarm.color : Color.clear;
 
-        RectTransform rect = held.rectTransform;
-        RectTransform host = HostRect();
-        float height = host != null ? host.rect.height : 1080f;
-        SetHeldVisible(true);
-
-        float calm = GameSettings.ShakeScale;
-        Vector2 start = new Vector2(0f, -height * 0.18f);
-        RawImage heat = host != null ? Overlay(host, "CalorNaTela", EdgeTexture(), new Color(1f, 0.35f, 0.1f, 0f)) : null;
-        if (heat != null) heat.rectTransform.SetSiblingIndex(held.rectTransform.GetSiblingIndex());
-        PlaySfx("Sfx/overheat_sizzle", 0.7f);
-
-        const float hold = 0.45f;
-        float next = 0f;
-        Vector2 jitter = Vector2.zero;
-        for (float t = 0f; t < hold; t += Time.unscaledDeltaTime)
+        const float hold = 0.25f;
+        const float duration = 1.2f;
+        for (float t = 0f; t < hold + duration; t += Time.unscaledDeltaTime)
         {
-            float k = t / hold;
-            float jolt = t < 0.12f ? Mathf.Sin(t / 0.12f * Mathf.PI) * height * 0.035f : 0f;
-            if (t >= next)
-            {
-                next = t + 0.04f;
-                float a = Mathf.Lerp(2f, 5f, k) * calm;
-                jitter = new Vector2(Random.Range(-a, a), Random.Range(-a, a) * 0.5f);
-            }
-            rect.anchoredPosition = start + jitter + Vector2.down * jolt;
-            rect.localRotation = Quaternion.Euler(0f, 0f, jitter.x * 0.25f);
-            held.color = Color.Lerp(Color.white, new Color(1f, 0.72f, 0.62f), k);
-            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f * k);
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - hold) / duration));
+            if (breakWarm != null)
+                breakWarm.color = new Color(warmFrom.r, warmFrom.g, warmFrom.b, warmFrom.a * (1f - k));
+            if (breakCrack != null)
+                breakCrack.color = new Color(1f, 1f, 1f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - hold * 0.5f) / duration)));
             yield return null;
         }
 
-        float side = Random.value < 0.5f ? -1f : 1f;
-        Vector2 pos = rect.anchoredPosition;
-        Vector2 vel = new Vector2(side * height * 0.06f, -height * 0.25f);
-        float gravity = height * 5.5f;
-        float fall = 0f;
-        while (pos.y > -height * 0.5f - rect.sizeDelta.y * 0.6f && fall < 1f)
-        {
-            float dt = Time.unscaledDeltaTime;
-            fall += dt;
-            vel.y -= gravity * dt;
-            pos += vel * dt;
-            rect.anchoredPosition = pos;
-            rect.localRotation = Quaternion.Euler(0f, 0f, side * Mathf.Lerp(0f, 14f, Mathf.Clamp01(fall / 0.3f)));
+        ClearBreakOverlays();
+    }
 
-            float stretch = Mathf.Clamp(-vel.y / height * 0.12f, 0f, 0.25f);
-            rect.localScale = new Vector3(1f - stretch * 0.3f, 1f + stretch, 1f);
-            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f);
-            yield return null;
-        }
-        SetHeldVisible(false);
-        held.color = Color.white;
-        rect.localRotation = Quaternion.identity;
-        rect.localScale = Vector3.one;
-
-        bool hit = false;
-        for (float t = 0f; t < 1.2f; t += Time.unscaledDeltaTime)
-        {
-            if (!hit && t >= 0.08f) { hit = true; PlaySfx("Sfx/camera_drop", 0.85f); }
-            if (heat != null) heat.color = new Color(1f, 0.35f, 0.1f, 0.35f * (1f - t / 1.2f));
-            yield return null;
-        }
-        if (heat != null) Destroy(heat.gameObject);
+    private void ClearBreakOverlays()
+    {
+        if (breakCrack != null) Destroy(breakCrack.gameObject);
+        if (breakWarm != null) Destroy(breakWarm.gameObject);
+        breakCrack = null;
+        breakWarm = null;
     }
 
     private RawImage Overlay(RectTransform host, string name, Texture tex, Color color)
@@ -496,23 +459,6 @@ public class CameraBlink : MonoBehaviour
         crackTex.SetPixels32(px);
         crackTex.Apply(false, true);
         return crackTex;
-    }
-
-    private static Texture2D EdgeTexture()
-    {
-        if (edgeTex != null) return edgeTex;
-        const int s = 64;
-        edgeTex = new Texture2D(s, s, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-        for (int y = 0; y < s; y++)
-            for (int x = 0; x < s; x++)
-            {
-                float u = Mathf.Abs(x / (s - 1f) - 0.5f) * 2f, v = Mathf.Abs(y / (s - 1f) - 0.5f) * 2f;
-
-                float d = Mathf.Max(Mathf.Pow(u, 6f), Mathf.Pow(v, 5f)) + (y < s / 3 ? (1f - y / (s / 3f)) * 0.6f : 0f);
-                edgeTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(d)));
-            }
-        edgeTex.Apply(false, true);
-        return edgeTex;
     }
 
     private bool EnsureHeld()
