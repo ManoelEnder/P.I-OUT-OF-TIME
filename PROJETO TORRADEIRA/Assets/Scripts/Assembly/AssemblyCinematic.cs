@@ -9,7 +9,8 @@ public class AssemblyCinematic : MonoBehaviour
     private ClawMachine claw;
     private Transform prototype;
     private Camera playerCam, cine;
-    private Vector3 vantage, startPos;
+    private Vector3 vantage, startPos, focus;
+    private Canvas hudCanvas;
     private Quaternion startRot;
     private float startedAt, skipHeld;
     private int total, done;
@@ -37,11 +38,21 @@ public class AssemblyCinematic : MonoBehaviour
         startRot = playerCam.transform.rotation;
         go.transform.SetPositionAndRotation(startPos, startRot);
 
-        Vector3 toPlayer = startPos - proto.position;
+        Transform tray = station != null ? station.Tray : null;
+        Vector3 trayPos = tray != null ? tray.position : proto.position;
+        focus = Vector3.Lerp(proto.position, trayPos, 0.4f) + Vector3.up * 0.3f;
+        Vector3 toPlayer = startPos - focus;
         toPlayer.y = 0f;
         if (toPlayer.sqrMagnitude < 0.01f) toPlayer = -proto.forward;
-        vantage = proto.position + toPlayer.normalized * 2.6f + Vector3.up * 1.9f;
+        Vector3 side = Quaternion.Euler(0f, 35f, 0f) * toPlayer.normalized;
+        float span = Mathf.Max(1.2f, Vector3.Distance(proto.position, trayPos));
+        vantage = focus + side * (2.4f + span * 0.9f) + Vector3.up * 1.15f;
+        cine.fieldOfView = 50f;
+        cine.nearClipPlane = 0.05f;
         playerCam.enabled = false;
+        GameObject hud = GameObject.Find("HUDCanvas");
+        hudCanvas = hud != null ? hud.GetComponent<Canvas>() : null;
+        if (hudCanvas != null) hudCanvas.enabled = false;
         BuildUi();
     }
 
@@ -55,10 +66,9 @@ public class AssemblyCinematic : MonoBehaviour
         if (cine == null || ended) return;
         float t = Time.unscaledTime - startedAt;
 
-        float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.9f));
-        Vector3 drift = new Vector3(Mathf.Sin(t * 0.35f), Mathf.Sin(t * 0.27f) * 0.3f, 0f) * 0.25f * GameSettings.ShakeScale;
+        float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 1.1f));
+        Vector3 drift = new Vector3(Mathf.Sin(t * 0.2f), Mathf.Sin(t * 0.15f) * 0.2f, 0f) * 0.12f * GameSettings.ShakeScale;
         Vector3 pos = Vector3.Lerp(startPos, vantage + drift, k);
-        Vector3 focus = Vector3.Lerp(prototype.position, claw != null ? claw.HeadPosition : prototype.position, 0.55f);
         Quaternion look = Quaternion.LookRotation(focus - pos);
         cine.transform.SetPositionAndRotation(pos, Quaternion.Slerp(startRot, look, k));
 
@@ -87,6 +97,7 @@ public class AssemblyCinematic : MonoBehaviour
 
         if (playerCam != null) playerCam.enabled = true;
         if (cine != null) Destroy(cine.gameObject);
+        if (hudCanvas != null) hudCanvas.enabled = true;
     }
 
     private void OnDisable() => End();
@@ -102,9 +113,9 @@ public class AssemblyCinematic : MonoBehaviour
         cs.referenceResolution = new Vector2(1920, 1080);
         cs.matchWidthOrHeight = 0.5f;
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
-        label = Text(ui.transform, art, 32f, new Vector2(0f, 120f));
-        hint = Text(ui.transform, art, 22f, new Vector2(0f, 70f));
-        hint.color = new Color(0.65f, 0.65f, 0.62f);
+        label = Text(ui.transform, art, 34f, new Vector2(0f, -60f));
+        hint = Text(ui.transform, art, 24f, new Vector2(0f, -110f));
+        hint.color = new Color(0.7f, 0.7f, 0.66f);
     }
 
     private static TextMeshProUGUI Text(Transform parent, LoadingScreenArt art, float size, Vector2 pos)
@@ -113,13 +124,13 @@ public class AssemblyCinematic : MonoBehaviour
         t.transform.SetParent(parent, false);
         if (art != null && art.font != null) t.font = art.font;
         t.fontSize = size;
-        t.alignment = TextAlignmentOptions.Bottom;
+        t.alignment = TextAlignmentOptions.Top;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.outlineWidth = 0.12f;
         t.outlineColor = new Color32(0, 0, 0, 220);
         t.raycastTarget = false;
         RectTransform r = t.rectTransform;
-        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0f);
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 1f);
         r.anchoredPosition = pos;
         r.sizeDelta = new Vector2(1400f, 50f);
         return t;

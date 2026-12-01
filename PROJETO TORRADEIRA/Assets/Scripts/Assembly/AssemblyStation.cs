@@ -16,6 +16,7 @@ public class AssemblyStation : MonoBehaviour
     public string nextScene = "OutroCutsceneVideo";
 
     public static AssemblyStation Instance { get; private set; }
+    public Transform Tray => tray;
     public bool Running { get; private set; }
 
     public Bounds MachineBounds
@@ -296,10 +297,48 @@ public class AssemblyStation : MonoBehaviour
         sp.GetComponent<ParticleSystemRenderer>().sharedMaterial = Mat(Color.white, 0f, 0f, new Color(3f, 2.6f, 2f));
     }
 
+    private static List<TemporalObjectPickup> pickupModels;
+
+    private GameObject RealPiece(int index)
+    {
+        if (pickupModels == null || pickupModels.Count == 0 || pickupModels[0] == null)
+        {
+            pickupModels = new List<TemporalObjectPickup>(FindObjectsByType<TemporalObjectPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            pickupModels.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+        }
+        if (pickupModels.Count == 0) return null;
+        TemporalObjectPickup src = pickupModels[index % pickupModels.Count];
+        if (src == null || src.GetComponentInChildren<Renderer>(true) == null) return null;
+        bool was = src.gameObject.activeSelf;
+        src.gameObject.SetActive(false);
+        GameObject piece = Instantiate(src.gameObject);
+        src.gameObject.SetActive(was);
+        foreach (MonoBehaviour mb in piece.GetComponentsInChildren<MonoBehaviour>(true)) DestroyImmediate(mb);
+        foreach (Collider col in piece.GetComponentsInChildren<Collider>(true)) DestroyImmediate(col);
+        foreach (Rigidbody rb in piece.GetComponentsInChildren<Rigidbody>(true)) DestroyImmediate(rb);
+        foreach (Light l in piece.GetComponentsInChildren<Light>(true)) DestroyImmediate(l);
+        foreach (ParticleSystem ps in piece.GetComponentsInChildren<ParticleSystem>(true)) DestroyImmediate(ps.gameObject);
+        piece.SetActive(true);
+        foreach (Transform t in piece.GetComponentsInChildren<Transform>(true)) t.gameObject.SetActive(true);
+        Renderer[] rs = piece.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer r in rs) r.enabled = true;
+        if (rs.Length > 0)
+        {
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            float max = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            if (max > 0.0001f) piece.transform.localScale *= 0.3f / max;
+        }
+        return piece;
+    }
+
     private Transform MakePiece(int index)
     {
-        GameObject piece;
-        if (pieceModel != null)
+        GameObject piece = RealPiece(index);
+        if (piece != null)
+        {
+        }
+        else if (pieceModel != null)
         {
             piece = Instantiate(pieceModel);
             foreach (Collider col in piece.GetComponentsInChildren<Collider>()) SceneBake.Kill(col);
