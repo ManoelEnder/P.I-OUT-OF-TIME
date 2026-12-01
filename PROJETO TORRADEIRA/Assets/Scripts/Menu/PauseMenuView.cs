@@ -186,7 +186,7 @@ public class PauseMenuView : MonoBehaviour
             frame.color = new Color(0f, 0f, 0f, 0f);
 
         TextMeshProUGUI header = FindText(root, "Header");
-        Title(root, header, "PAUSADO", "LAB 1975  //  FITA 01", 170f);
+        Title(root, header, "PAUSADO", "LAB 1975   FITA 01", 170f);
 
         Button[] buttons = pausePanel.GetComponentsInChildren<Button>(true);
         float y = 40f;

@@ -24,7 +24,7 @@ public class ThanksScreen : MonoBehaviour
 
     private static readonly string[] Sections =
     {
-        "<size=70>OUT OF TIME</size>\n<color=" + Dim + ">LAB 1975  //  FITA FINAL</color>\n\n\n" +
+        "<size=70>OUT OF TIME</size>\n<color=" + Dim + ">LAB 1975   FITA FINAL</color>\n\n\n" +
         "<size=40>OBRIGADO POR JOGAR</size>\n\n" +
         "<color=" + Dim + ">A primeira câmera digital foi montada em 1975, num laboratório da Kodak.\nNesta fita, você trouxe ela de volta.</color>",
 
@@ -145,7 +145,7 @@ public class ThanksScreen : MonoBehaviour
         if (font != null) rec.font = font;
         rec.fontSize = 20f;
         rec.color = new Color(0.82f, 0.23f, 0.2f);
-        rec.text = "● PLAY  //  FITA 01";
+        rec.text = "● PLAY   FITA 01";
         rec.rectTransform.anchorMin = rec.rectTransform.anchorMax = new Vector2(0f, 1f);
         rec.rectTransform.pivot = new Vector2(0f, 1f);
         rec.rectTransform.anchoredPosition = new Vector2(28f, -22f);

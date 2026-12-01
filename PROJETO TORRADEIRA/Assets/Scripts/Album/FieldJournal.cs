@@ -160,7 +160,7 @@ public class FieldJournal : MonoBehaviour
         missionsGroup = missionsPage.gameObject.AddComponent<CanvasGroup>();
         missionsGroup.blocksRaycasts = false;
 
-        TextMeshProUGUI title = Label(missionsPage, "Title", "OBJETIVOS  //  LAB 1975", 22f, Dim, TextAlignmentOptions.Left);
+        TextMeshProUGUI title = Label(missionsPage, "Title", "OBJETIVOS   LAB 1975", 22f, Dim, TextAlignmentOptions.Left);
         Place(title.rectTransform, new Vector2(0f, 230f), new Vector2(860f, 34f));
 
         rows = new Row[5];

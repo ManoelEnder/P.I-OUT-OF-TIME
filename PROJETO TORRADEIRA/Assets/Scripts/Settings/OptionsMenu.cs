@@ -76,7 +76,7 @@ public class OptionsMenu : MonoBehaviour
         panel = Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 900f));
         TextMeshProUGUI title = Text(panel, Localization.T("OPÇÕES"), 46f, Color.white, TextAlignmentOptions.TopLeft);
         Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -10f), new Vector2(800f, 60f));
-        TextMeshProUGUI tape = Text(panel, "LAB 1975  //  " + Localization.T("FITA") + " 01", 22f, new Color(0.55f, 0.55f, 0.52f), TextAlignmentOptions.TopRight);
+        TextMeshProUGUI tape = Text(panel, "LAB 1975   " + Localization.T("FITA") + " 01", 22f, new Color(0.55f, 0.55f, 0.52f), TextAlignmentOptions.TopRight);
         Place(tape.rectTransform, new Vector2(1f, 1f), new Vector2(-20f, -22f), new Vector2(600f, 40f));
 
         tabTexts = new TextMeshProUGUI[Tabs.Length];

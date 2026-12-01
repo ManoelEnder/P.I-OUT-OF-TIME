@@ -207,7 +207,7 @@ public class DefeatScreenView : MonoBehaviour
         content.anchorMin = content.anchorMax = new Vector2(0.5f, 0.5f);
         content.sizeDelta = new Vector2(900f, 520f);
 
-        TextMeshProUGUI rec = NewText(content, "Rec", font, "REC  00:00:00  //  FITA 01", 20f, Accent, new Vector2(12f, 200f));
+        TextMeshProUGUI rec = NewText(content, "Rec", font, "REC  00:00:00   FITA 01", 20f, Accent, new Vector2(12f, 200f));
         rec.alignment = TextAlignmentOptions.Center;
         Image dot = NewImage(content, "RecDot", Accent);
         dot.rectTransform.sizeDelta = new Vector2(12f, 12f);

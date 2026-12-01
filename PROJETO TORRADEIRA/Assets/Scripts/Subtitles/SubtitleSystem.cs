@@ -41,7 +41,7 @@ public class SubtitleSystem : MonoBehaviour
 
     public static string SpeakerName(Speaker s) => s switch
     {
-        Speaker.Scientist => "● " + Localization.T("RADIO") + "  //  " + Localization.T("CIENTISTA"),
+        Speaker.Scientist => "● " + Localization.T("CIENTISTA"),
         Speaker.Player => "▶ " + Localization.T("VOCÊ"),
         _ => string.Empty,
     };

@@ -85,7 +85,7 @@ public class LoadingScreen : MonoBehaviour
         Place(play.rectTransform, new Vector2(0, 1), new Vector2(30, -18), new Vector2(200, 20));
         counter = Text(root, "SP 0:00:00", 16f, Paper, TextAlignmentOptions.TopRight);
         Place(counter.rectTransform, new Vector2(1, 1), new Vector2(-30, -18), new Vector2(200, 20));
-        TextMeshProUGUI lab = Text(root, "LAB 1975  //  FITA 01", 11f, Dim, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI lab = Text(root, "LAB 1975   FITA 01", 11f, Dim, TextAlignmentOptions.TopLeft);
         Place(lab.rectTransform, new Vector2(0, 1), new Vector2(30, -38), new Vector2(260, 14));
 
         if (art != null && art.tapeDeck != null)

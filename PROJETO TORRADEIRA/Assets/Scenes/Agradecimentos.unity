@@ -731,7 +731,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<size=70>OUT OF TIME</size>\n<color=#8C8C88>LAB 1975  //  FITA FINAL</color>\n\n\n<size=40>OBRIGADO
+  m_text: "<size=70>OUT OF TIME</size>\n<color=#8C8C88>LAB 1975   FITA FINAL</color>\n\n\n<size=40>OBRIGADO
     POR JOGAR</size>\n\n<color=#8C8C88>A primeira c\xE2mera digital foi montada em
     1975, num laborat\xF3rio da Kodak.\nNesta fita, voc\xEA trouxe ela de volta.</color>\n\n\n\n\n<color=#D23A32>EQUIPE</color>\n\nMANOEL
     SCHEIDT ENDER\n<color=#8C8C88>Programador e Game Designer</color>\n\nJ\xDALLYA
@@ -995,7 +995,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u25CF PLAY  //  FITA 01"
+  m_text: "\u25CF PLAY   FITA 01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4a4a2da3efba7af46bc2f16999f20ea3, type: 2}
   m_sharedMaterial: {fileID: 6757015151918995122, guid: 4a4a2da3efba7af46bc2f16999f20ea3, type: 2}

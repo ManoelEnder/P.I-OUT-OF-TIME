@@ -252,7 +252,7 @@ public class CameraHudFx : MonoBehaviour
         footer.sizeDelta = new Vector2(520f, 30f);
         modeText = Text(footer, font, 20f, Vector2.zero, TextAlignmentOptions.Left, new Color(0.93f, 0.93f, 0.9f, 0.85f));
         modeText.characterSpacing = 6f;
-        modeText.text = "MODO TEMPORAL  <color=#D23A32>//</color>  LAB 1975";
+        modeText.text = "MODO TEMPORAL   LAB 1975";
 
         RectTransform zoomRect = new GameObject("Zoom", typeof(RectTransform)).GetComponent<RectTransform>();
         zoomRect.SetParent(hud, false);
