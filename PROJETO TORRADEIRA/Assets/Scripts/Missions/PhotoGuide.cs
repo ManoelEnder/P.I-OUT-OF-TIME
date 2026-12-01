@@ -15,7 +15,6 @@ public class PhotoGuide : MonoBehaviour
     private float nextEval, okSince = -1f, flashUntil;
     private string flashText;
     private AudioSource sfx;
-    private readonly System.Collections.Generic.HashSet<PhotoLocation> commented = new System.Collections.Generic.HashSet<PhotoLocation>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -94,7 +93,6 @@ public class PhotoGuide : MonoBehaviour
         {
             root.gameObject.SetActive(false);
             target = null;
-            CommentWhenNear(cam);
             return;
         }
 
@@ -185,20 +183,5 @@ public class PhotoGuide : MonoBehaviour
             : "X " + Localization.T("FOTO RECUSADA") + ": " + Localization.T(PhotoLocation.Reason(c));
         instance.flashUntil = Time.unscaledTime + 1.6f;
         if (c != PhotoCheck.Ok) ScientistBarks.Bark("bad_photo");
-    }
-
-    private void CommentWhenNear(Camera cam)
-    {
-        if (cam == null || Time.frameCount % 20 != 0) return;
-        foreach (PhotoLocation p in PhotoLocation.All)
-        {
-            if (p == null || p.Photographed || commented.Contains(p)) continue;
-            if (Vector3.Distance(cam.transform.position, p.TargetPoint) > Mathf.Min(8f, p.MaxDistance)) continue;
-            Vector3 vp = cam.WorldToViewportPoint(p.TargetPoint);
-            if (vp.z <= 0f || vp.x < 0.2f || vp.x > 0.8f) continue;
-            commented.Add(p);
-            SubtitleSystem.ShowTimed(Speaker.Player, Localization.T("Isso daria uma boa foto."), 2.2f);
-            return;
-        }
     }
 }
