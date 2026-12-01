@@ -648,6 +648,36 @@ public class PhotoCamera : MonoBehaviour
         enemyCache.Stun(stunSeconds);
     }
 
+    public void ForceCloseImmediate()
+    {
+        if (transitionCoroutine != null)
+        {
+            StopCoroutine(transitionCoroutine);
+            transitionCoroutine = null;
+        }
+        StopZoomSound();
+        bool wasOpen = cameraMode || isTransitioning;
+        cameraMode = false;
+        closeRequested = false;
+        isTransitioning = false;
+        zoomVelocity = 0f;
+        targetFOV = normalFOV;
+        if (playerCam != null) playerCam.fieldOfView = normalFOV;
+        if (!wasOpen) return;
+        if (temporalController != null) temporalController.SetCameraMode(false);
+        SetVisorCameras(false);
+        if (cameraHUD != null) cameraHUD.SetActive(false);
+        if (blackBorders != null)
+        {
+            blackBorders.ResetBorders();
+            blackBorders.SetActive(false);
+        }
+        if (cameraHUDZoom != null) cameraHUDZoom.ResetHUD();
+        if (crosshair != null) crosshair.SetActive(true);
+        if (cameraBlink != null) cameraBlink.ResetBlink();
+        RestorePauseMenu();
+    }
+
     public bool TryExitCameraMode()
     {
         if (!cameraMode)

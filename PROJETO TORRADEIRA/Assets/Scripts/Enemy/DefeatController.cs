@@ -73,7 +73,7 @@ public class DefeatController : MonoBehaviour
 
         PhotoCamera photo = FindFirstObjectByType<PhotoCamera>();
         if (photo != null)
-            photo.TryExitCameraMode();
+            photo.ForceCloseImmediate();
 
         yield return JumpscareSequence.Play(this, cam, enemy, Mathf.Min(screamVolume, 1f) * (GameSettings.MildJumpscare ? 0.12f : 0.35f));
 
