@@ -58,9 +58,6 @@ public class TemporalEraserVision : MonoBehaviour
         if (player == null || eyePoint == null)
             return false;
 
-        if (PlayerHiding.IsHidden)
-            return false;
-
         Vector3 eye = eyePoint.position;
         Vector3 toPlayer = player.position - eye;
         toPlayer.y = 0f;

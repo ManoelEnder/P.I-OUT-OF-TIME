@@ -38,7 +38,6 @@ Tudo abaixo **compila e teve a lógica revisada**, mas **nada foi testado em Pla
 | 11 | Abrir o visor perto de um ponto de foto | Cantoneiras abertas com o motivo (MUITO LONGE, FALTA ZOOM...); fecham e ficam vermelhas com "✔ OK" quando está certo; ao fotografar, "LOCAL REGISTRADO" ou "FOTO RECUSADA: motivo" |
 | — | Dar zoom na janela grande e fotografar o Miguel | Conquista "Olá, Miguel" |
 | 16 | F4 | Cone branco, alcance da lanterna amarelo, linha verde, amarela ou vermelha |
-| 18 | Clicar num armário ou mesa; entrar com e sem o Enemy vendo | Visão por frestas, som abafado; sem ser visto ele perde o rastro; visto, ele vem conferir e pode abrir |
 | 19a | Ligar a lanterna no visor | Fala "Com a luz acesa ele vai me ver de longe..."; no F4 o cone amarelo cresce |
 | 19b | G para arremessar | Barulho de metal; o Enemy vai até o ponto; contador ◆◆◇ |
 | 19c | Opções → Jogo → Dificuldade | Muda velocidade, visão e audição na hora (ver no F4) |

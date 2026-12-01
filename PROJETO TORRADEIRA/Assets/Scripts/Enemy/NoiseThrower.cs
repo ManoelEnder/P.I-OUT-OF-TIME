@@ -45,7 +45,7 @@ public class NoiseThrower : MonoBehaviour
         }
         if (hud != null) hud.alpha = Mathf.MoveTowards(hud.alpha, Time.time < hudUntil ? 1f : 0f, Time.deltaTime * 3f);
 
-        bool blocked = PauseMenu.IsPaused || DefeatController.IsDefeated || PlayerHiding.IsHidden || RadioMessageUI.CameraOpen || Time.timeScale <= 0f;
+        bool blocked = PauseMenu.IsPaused || DefeatController.IsDefeated || RadioMessageUI.CameraOpen || Time.timeScale <= 0f;
         if (blocked || !GameInput.Pressed(GameInput.Throw) || Time.time < nextThrow) return;
         if (charges <= 0) { ShowHud(); return; }
         Throw();

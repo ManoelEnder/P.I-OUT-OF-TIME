@@ -199,13 +199,10 @@ public class TemporalEraserController : MonoBehaviour
         activationDelay = Mathf.Min(activationDelay, 3f);
     }
 
-    public string StateName => inspectSpot != null ? "Inspect" : currentState.ToString();
+    public string StateName => currentState.ToString();
     public float SightProgress => reactionTime > 0f ? Mathf.Clamp01(sightTimer / reactionTime) : 0f;
     public float HearWalkRange => hearWalk;
     public float HearSprintRange => hearSprint;
-
-    private HidingSpot inspectSpot;
-    private float inspectWaitUntil = -1f;
 
     public void HearNoise(Vector3 position, float radius)
     {
@@ -214,44 +211,6 @@ public class TemporalEraserController : MonoBehaviour
         lastKnownPlayerPosition = position;
         lastSeenTime = Time.time;
         StartSearching();
-    }
-
-    public void OnPlayerHid(HidingSpot spot, bool seen)
-    {
-        if (seen)
-        {
-            inspectSpot = spot;
-            inspectWaitUntil = -1f;
-            lastKnownPlayerPosition = spot.EntryPoint;
-            StartSearching();
-            agent.SetDestination(ReachablePoint(spot.EntryPoint));
-        }
-        else if (currentState == State.Chasing)
-        {
-            StartSearching();
-        }
-    }
-
-    private bool UpdateInspect()
-    {
-        if (inspectSpot == null) return false;
-        if (!PlayerHiding.IsHidden || PlayerHiding.Spot != inspectSpot)
-        {
-            inspectSpot = null;
-            return false;
-        }
-        agent.speed = searchSpeed;
-        if (!HasReachedDestination()) return true;
-        if (inspectWaitUntil < 0f) inspectWaitUntil = Time.time + 1.4f;
-        if (Time.time < inspectWaitUntil) { agent.isStopped = true; return true; }
-        agent.isStopped = false;
-        HidingSpot spot = inspectSpot;
-        inspectSpot = null;
-        if (Random.value < DifficultyProfile.Current.hideCheckChance)
-            spot.RevealedByEnemy();
-        else
-            ReturnToRoaming();
-        return true;
     }
 
     [Header("Caca")]
@@ -486,9 +445,6 @@ public class TemporalEraserController : MonoBehaviour
 
     private void UpdateSearching(bool sees)
     {
-        if (UpdateInspect())
-            return;
-
         searchTimer -= Time.deltaTime;
 
         if (Notice(sees, reactionTime * 0.4f))

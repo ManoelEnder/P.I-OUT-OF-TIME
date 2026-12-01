@@ -66,7 +66,7 @@ public class EnemyDebugView : MonoBehaviour
         GUI.DrawTexture(new Rect(8, 72, 330, 70), Texture2D.whiteTexture);
         GUI.color = Color.white;
         GUI.Label(new Rect(16, 76, 330, 22), $"Enemy: {enemy.StateName}   ({GameSettings.Difficulty})", style);
-        GUI.Label(new Rect(16, 98, 330, 22), $"Suspeita: {enemy.SightProgress * 100f:0}%   Escondido: {PlayerHiding.IsHidden}", style);
+        GUI.Label(new Rect(16, 98, 330, 22), $"Suspeita: {enemy.SightProgress * 100f:0}%", style);
         GUI.Label(new Rect(16, 120, 330, 22), $"Visao: {vision.EffectiveRange:0.0} m (base {vision.BaseRange:0.0})", style);
     }
 

@@ -63,7 +63,6 @@ public class DefeatController : MonoBehaviour
         isDefeated = true;
         IsDefeated = true;
         ScientistRadio.StopAll();
-        PlayerHiding.ForceExit();
         StartCoroutine(Jumpscare());
     }
 

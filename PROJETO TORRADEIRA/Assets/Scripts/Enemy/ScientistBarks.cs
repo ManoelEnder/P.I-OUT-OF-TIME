@@ -121,7 +121,7 @@ public class ScientistBarks : MonoBehaviour
     {
         PlayerMovement p = FindPlayer();
         if (p == null) return;
-        if ((p.transform.position - lastPos).sqrMagnitude > 0.25f || PlayerHiding.IsHidden)
+        if ((p.transform.position - lastPos).sqrMagnitude > 0.25f)
         {
             lastPos = p.transform.position;
             stillSince = Time.time;

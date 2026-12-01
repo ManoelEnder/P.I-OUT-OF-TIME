@@ -25,7 +25,6 @@ public static class PlayerRespawn
         PlayerMovement player = Object.FindFirstObjectByType<PlayerMovement>();
         TemporalEraserController enemy = Object.FindFirstObjectByType<TemporalEraserController>();
         if (player == null) return false;
-        PlayerHiding.Clear();
 
         if (RunCameraRig.Instance != null) RunCameraRig.Instance.SetBrainEnabled(true);
 
