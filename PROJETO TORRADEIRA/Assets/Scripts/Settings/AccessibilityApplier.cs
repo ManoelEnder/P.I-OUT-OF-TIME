@@ -17,6 +17,8 @@ public class AccessibilityApplier : MonoBehaviour
         GameObject go = new GameObject("AccessibilityApplier");
         go.hideFlags = HideFlags.HideInHierarchy;
         DontDestroyOnLoad(go);
+        AudioListener.volume = PlayerPrefs.GetFloat("GameVolume", 1f);
+        AudioListener.pause = false;
         instance = go.AddComponent<AccessibilityApplier>();
         SceneManager.sceneLoaded += (s, m) => instance.Invoke(nameof(Apply), 0.1f);
         GameSettings.Changed += () => instance.Apply();
