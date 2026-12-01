@@ -47,7 +47,7 @@ Tudo abaixo **compila e teve a lógica revisada**, mas **nada foi testado em Pla
 | 8 | Achar as 6 fitas VHS; V no álbum | A fita toca na TV; a lista mostra as encontradas; continua depois de salvar |
 | 6 | Começar um jogo novo | Anos voltando com os registros das viagens; segurar ESC pula; FOV estreito e chegada |
 | — | Urinar (U) no Enemy, na máquina de montagem e em outros lugares | Reações e falas próprias |
-| 13 | Opções → Qualidade Baixa / Média / Alta | Muda o perfil do URP; Alta tem poeira no ar |
+| 13 | Opções → Qualidade Baixa / Média / Alta | Muda o perfil do URP |
 | 20 | Tools → OUT OF TIME → Auditoria de tradução; ligar a pseudo-localização e jogar | Lista o que falta; textos traduzidos aparecem entre [!! !!] |
 
 ## Modelo de relatório de bug

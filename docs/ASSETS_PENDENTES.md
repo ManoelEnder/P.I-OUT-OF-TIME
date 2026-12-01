@@ -12,7 +12,6 @@ Tudo abaixo hoje funciona com uma versão procedural ou placeholder feita em có
 | Peça de metal arremessável | Cubo cinza em `NoiseThrower.cs` | Modelo de parafuso ou porca |
 | Visão de dentro do armário e embaixo da mesa | Faixas pretas em `HidingSpot.cs` | Sprite de frestas de madeira |
 | Ícone de mouse (interação) | `Resources/Icons/mouse_left_*.png` | Já está em pixel art; revisar a cor |
-| Poeira no ar | Partículas quadradas em `AtmosphereFx.cs` | Textura de partícula suave |
 | Título da cutscene "1975 · LABORATÓRIOS KODAK" | Queimado no vídeo (não é legenda) | Se quiser traduzir, tirar do Remotion e desenhar no jogo |
 
 ## Áudio
