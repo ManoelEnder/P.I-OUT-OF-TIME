@@ -131,7 +131,7 @@ public class ScientistRadio : MonoBehaviour
         int tier = customTier >= 0 ? customTier : Tier(deaths);
         string[] pool = Lines[tier];
         string line = custom != null
-            ? Localization.T(custom)
+            ? (custom.StartsWith("@") ? custom.Substring(1) : Localization.T(custom))
             : string.Format(Localization.T(pool[Random.Range(0, pool.Length)]), deaths);
 
         LoadingScreenArt art = Resources.Load<LoadingScreenArt>("LoadingScreenArt");
@@ -166,8 +166,7 @@ public class ScientistRadio : MonoBehaviour
         if (staticSrc.isPlaying) staticSrc.volume = (0.12f + tier * 0.03f) * voice;
 
         float charTime = Mathf.Lerp(0.045f, 0.03f, tier / 3f);
-        float pitch = Mathf.Lerp(1.15f, 0.8f, tier / 3f);
-        AudioClip blip = Voice();
+        Murmur.Play(Speaker.Scientist, line, tier);
         Vector2 basePos = text.rectTransform.anchoredPosition;
         if (text.font != null) text.font.TryAddCharacters(line + "\u25cf/", out _);
         text.text = line;
@@ -178,11 +177,6 @@ public class ScientistRadio : MonoBehaviour
         {
             text.maxVisibleCharacters = i;
             char ch = line[i - 1];
-            if (char.IsLetter(ch) && i % 2 == 0)
-            {
-                src.pitch = pitch * Random.Range(0.9f, 1.15f);
-                src.PlayOneShot(blip, 0.35f + tier * 0.08f);
-            }
             float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 6f : ch == ',' ? 3f : 1f);
             for (float t = 0f; t < wait; t += Time.deltaTime)
             {
@@ -229,7 +223,7 @@ public class ScientistRadio : MonoBehaviour
         return t;
     }
 
-    private static AudioClip click, voice;
+    private static AudioClip click;
 
     private static AudioClip Click()
     {
@@ -248,27 +242,5 @@ public class ScientistRadio : MonoBehaviour
         click = AudioClip.Create("RadioClick", n, 1, rate, false);
         click.SetData(d, 0);
         return click;
-    }
-
-    private static AudioClip Voice()
-    {
-        if (voice != null) return voice;
-        const int rate = 44100;
-        int n = (int)(rate * 0.07f);
-        float[] d = new float[n];
-        float lp = 0f, hp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float x = (float)i / rate;
-            float env = Mathf.Sin(Mathf.PI * i / n);
-            float s = Mathf.Sin(2f * Mathf.PI * 160f * x) + 0.6f * Mathf.Sin(2f * Mathf.PI * 720f * x) + 0.35f * Mathf.Sin(2f * Mathf.PI * 1250f * x);
-            s = Mathf.Clamp(s * 1.6f, -1f, 1f);
-            lp += (s - lp) * 0.35f;
-            hp += (lp - hp) * 0.08f;
-            d[i] = (lp - hp) * env * 0.7f;
-        }
-        voice = AudioClip.Create("RadioVoz", n, 1, rate, false);
-        voice.SetData(d, 0);
-        return voice;
     }
 }

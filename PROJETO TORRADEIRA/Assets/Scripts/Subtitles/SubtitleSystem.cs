@@ -42,7 +42,7 @@ public class SubtitleSystem : MonoBehaviour
     public static string SpeakerName(Speaker s) => s switch
     {
         Speaker.Scientist => "● " + Localization.T("CIENTISTA"),
-        Speaker.Player => "▶ " + Localization.T("VOCÊ"),
+        Speaker.Player => "► " + Localization.T("VOCÊ"),
         _ => string.Empty,
     };
 
@@ -135,6 +135,7 @@ public class SubtitleSystem : MonoBehaviour
         line.Text.text = text;
         line.Group.alpha = 1f;
         Fit(line);
+        Murmur.Play(speaker, text);
         Get().StartCoroutine(Get().AutoEnd(line, seconds));
         return line;
     }

@@ -64,8 +64,10 @@ public class ScientistBarks : MonoBehaviour
         WatchStill();
         if (Time.time >= nextIdle)
         {
-            nextIdle = Time.time + UnityEngine.Random.Range(80f, 140f);
-            Bark(lastTapes >= 2 && UnityEngine.Random.value < 0.4f ? "lore" : "idle");
+            nextIdle = Time.time + UnityEngine.Random.Range(160f, 260f);
+            string egg = "egg_" + LanguageEggs.Code;
+            if (UnityEngine.Random.value < 0.3f && groups.ContainsKey(egg) && Time.time >= NextAllowed(egg)) Bark(egg);
+            else Bark(lastTapes >= 2 && UnityEngine.Random.value < 0.4f ? "lore" : "idle");
         }
         NearEnemy();
 
@@ -77,7 +79,7 @@ public class ScientistBarks : MonoBehaviour
 
     private bool CanTalk()
     {
-        if (ScientistRadio.IsTalking || Time.time - lastGlobal < 12f) return false;
+        if (ScientistRadio.IsTalking || Time.time - lastGlobal < 30f) return false;
         if (PauseMenu.IsPaused || DefeatController.IsDefeated || LoadingScreen.IsLoading || Time.timeScale <= 0f) return false;
         if (AssemblyStation.Instance != null && AssemblyStation.Instance.Running) return false;
         TemporalEraserController e = FindEnemy();
