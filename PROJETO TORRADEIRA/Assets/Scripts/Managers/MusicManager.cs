@@ -6,16 +6,34 @@ public class MusicManager : MonoBehaviour
 {
     public static MusicManager instance;
 
-    private static readonly string[] MusicScenes = { "TelaInicio", "Menu", "Credits", "Agradecimentos" };
-
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip musica;
 
+    private AudioSource a, b;
+    private AudioSource current;
+    private string currentTrack;
     private Coroutine fadeCoroutine;
-    private float baseVolume = -1f;
-    private float fadeLevel = 1f;
+    private float level;
 
-    public static bool IsMusicScene(string sceneName) => System.Array.IndexOf(MusicScenes, sceneName) >= 0;
+    private const float BaseVolume = 0.55f;
+
+    public static string TrackFor(string sceneName) => sceneName switch
+    {
+        "TelaInicio" => "music_title",
+        "Menu" => "music_menu",
+        "Credits" => "music_credits",
+        "Agradecimentos" => "music_credits",
+        _ => null,
+    };
+
+    public static bool IsMusicScene(string sceneName) => TrackFor(sceneName) != null;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (instance != null || !IsMusicScene(SceneManager.GetActiveScene().name)) return;
+        new GameObject("MusicManager").AddComponent<MusicManager>();
+    }
 
     private void Awake()
     {
@@ -26,11 +44,19 @@ public class MusicManager : MonoBehaviour
         }
         instance = this;
         DontDestroyOnLoad(gameObject);
-        if (baseVolume < 0f) baseVolume = audioSource.volume;
-        audioSource.ignoreListenerVolume = true;
-        audioSource.ignoreListenerPause = true;
-        audioSource.clip = musica;
-        audioSource.loop = true;
+        a = audioSource != null ? audioSource : gameObject.AddComponent<AudioSource>();
+        b = gameObject.AddComponent<AudioSource>();
+        foreach (AudioSource s in new[] { a, b })
+        {
+            s.playOnAwake = false;
+            s.Stop();
+            s.loop = true;
+            s.spatialBlend = 0f;
+            s.ignoreListenerVolume = true;
+            s.ignoreListenerPause = true;
+            s.volume = 0f;
+        }
+        current = a;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -41,70 +67,81 @@ public class MusicManager : MonoBehaviour
         instance = null;
     }
 
-    private void Start()
-    {
-        if (IsMusicScene(SceneManager.GetActiveScene().name)) FadeIn(0.6f);
-    }
+    private void Start() => PlayFor(SceneManager.GetActiveScene().name, 0.8f);
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single) return;
-        if (IsMusicScene(scene.name))
-        {
-            if (!audioSource.isPlaying || fadeCoroutine != null) FadeIn(1.2f);
-        }
-        else if (audioSource.isPlaying)
-        {
-            FadeOut(0.3f);
-        }
+        if (mode == LoadSceneMode.Single) PlayFor(scene.name, 1.2f);
     }
 
     public void OnSceneChangeStarted(string nextScene, float duration)
     {
-        if (!IsMusicScene(nextScene) && audioSource.isPlaying) FadeOut(duration);
+        string next = TrackFor(nextScene);
+        if (next == null) FadeTo(null, duration);
+        else if (next != currentTrack) FadeTo(next, duration * 2f);
     }
 
-    private static float MasterVolume => PlayerPrefs.GetFloat("GameVolume", 1f);
+    private void PlayFor(string sceneName, float duration)
+    {
+        string track = TrackFor(sceneName);
+        if (track == currentTrack && (track == null || current.isPlaying)) return;
+        FadeTo(track, duration);
+    }
 
-    private float TargetVolume => baseVolume * GameSettings.MusicVolume * MasterVolume;
+    private AudioClip Load(string track)
+    {
+        AudioClip clip = Resources.Load<AudioClip>("Music/" + track);
+        return clip != null ? clip : musica;
+    }
+
+    private void FadeTo(string track, float duration)
+    {
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+        fadeCoroutine = StartCoroutine(Crossfade(track, duration));
+    }
+
+    private IEnumerator Crossfade(string track, float duration)
+    {
+        AudioSource from = current;
+        AudioSource to = null;
+        if (track != null && track != currentTrack)
+        {
+            to = current == a ? b : a;
+            to.clip = Load(track);
+            to.volume = 0f;
+            if (to.clip != null) to.Play();
+        }
+        else if (track != null)
+        {
+            to = current;
+            from = null;
+        }
+        currentTrack = track;
+        float fromStart = from != null ? from.volume : 0f;
+        float startLevel = to == current ? level : 0f;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float k = t / duration;
+            if (from != null && from != to) from.volume = fromStart * (1f - k);
+            if (to != null)
+            {
+                level = Mathf.Lerp(startLevel, 1f, k);
+                to.volume = Target * level;
+            }
+            yield return null;
+        }
+        if (from != null && from != to) { from.volume = 0f; from.Stop(); }
+        if (to != null) { level = 1f; to.volume = Target; current = to; }
+        else level = 0f;
+        fadeCoroutine = null;
+    }
+
+    private static float Target => BaseVolume * GameSettings.MusicVolume * PlayerPrefs.GetFloat("GameVolume", 1f);
 
     public void ApplyChannelVolume()
     {
-        if (audioSource == null) return;
-        if (baseVolume < 0f) baseVolume = audioSource.volume;
-        audioSource.volume = TargetVolume * fadeLevel;
+        if (fadeCoroutine == null && current != null && current.isPlaying) current.volume = Target * level;
     }
 
-    public void FadeIn(float duration)
-    {
-        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
-        if (!audioSource.isPlaying)
-        {
-            fadeLevel = 0f;
-            ApplyChannelVolume();
-            audioSource.Play();
-        }
-        fadeCoroutine = StartCoroutine(FadeTo(1f, duration, false));
-    }
-
-    public void FadeOut(float duration)
-    {
-        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
-        fadeCoroutine = StartCoroutine(FadeTo(0f, duration, true));
-    }
-
-    private IEnumerator FadeTo(float target, float duration, bool stopAtEnd)
-    {
-        float from = fadeLevel;
-        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
-        {
-            fadeLevel = Mathf.Lerp(from, target, t / duration);
-            ApplyChannelVolume();
-            yield return null;
-        }
-        fadeLevel = target;
-        ApplyChannelVolume();
-        if (stopAtEnd) audioSource.Stop();
-        fadeCoroutine = null;
-    }
+    public void FadeOut(float duration) => FadeTo(null, duration);
 }
