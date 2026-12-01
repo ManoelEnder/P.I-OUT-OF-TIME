@@ -65,7 +65,7 @@ public class SubtitleSystem : MonoBehaviour
         Line line = new Line { Root = (RectTransform)rootGo.transform, Group = rootGo.GetComponent<CanvasGroup>() };
         line.Root.anchorMin = line.Root.anchorMax = new Vector2(0.5f, 0f);
         line.Root.pivot = new Vector2(0.5f, 0f);
-        line.MaxWidth = 1300f * Mathf.Min(scale, 1.25f);
+        line.MaxWidth = 1080f * Mathf.Min(scale, 1.25f);
         line.Root.sizeDelta = new Vector2(line.MaxWidth, 60f * scale);
 
         line.BasePos = line.Root.anchoredPosition = new Vector2(0f, 46f);
