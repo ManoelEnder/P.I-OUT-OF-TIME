@@ -327,7 +327,7 @@ public class AssemblyStation : MonoBehaviour
             Bounds b = rs[0].bounds;
             foreach (Renderer r in rs) b.Encapsulate(r.bounds);
             float max = Mathf.Max(b.size.x, b.size.y, b.size.z);
-            if (max > 0.0001f) piece.transform.localScale *= 0.3f / max;
+            if (max > 0.0001f) piece.transform.localScale *= 0.4f / max;
         }
         return piece;
     }

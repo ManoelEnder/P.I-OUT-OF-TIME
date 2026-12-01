@@ -46,8 +46,8 @@ public class AssemblyCinematic : MonoBehaviour
         if (toPlayer.sqrMagnitude < 0.01f) toPlayer = -proto.forward;
         Vector3 side = Quaternion.Euler(0f, 35f, 0f) * toPlayer.normalized;
         float span = Mathf.Max(1.2f, Vector3.Distance(proto.position, trayPos));
-        vantage = focus + side * (2.4f + span * 0.9f) + Vector3.up * 1.15f;
-        cine.fieldOfView = 50f;
+        vantage = focus + side * Mathf.Max(2.3f, span * 0.8f) + Vector3.up * 1.0f;
+        cine.fieldOfView = 58f;
         cine.nearClipPlane = 0.05f;
         playerCam.enabled = false;
         GameObject hud = GameObject.Find("HUDCanvas");
@@ -80,7 +80,7 @@ public class AssemblyCinematic : MonoBehaviour
         bool held = (kb != null && (kb.escapeKey.isPressed || kb.enterKey.isPressed)) || (g != null && g.buttonSouth.isPressed);
         skipHeld = held ? skipHeld + Time.unscaledDeltaTime : 0f;
         if (hint != null)
-            hint.text = skipping ? Localization.T("PULANDO...") : Localization.T("Segure [ESC] para pular") + (held ? "  " + new string('■', Mathf.CeilToInt(skipHeld / 0.25f)) : "");
+            hint.text = string.Empty;
         if (!skipping && skipHeld > 1f)
         {
             skipping = true;
