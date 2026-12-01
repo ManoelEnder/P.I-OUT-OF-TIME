@@ -129,17 +129,19 @@ public class PhotoLocation : MonoBehaviour
     public float MaxDistance => maxDistance;
 
     public const float ZoomTolerance = 0.12f;
-    private static readonly float[] ZoomLevels = { 0f, 1f / 3f, 2f / 3f, 1f };
+    private static readonly float[] ZoomLevels = { 1f / 3f, 1f, 2f / 3f, 0f, 1f / 3f, 2f / 3f };
 
     public float TargetZoom
     {
         get
         {
             if (requiredZoom > 0f) return requiredZoom;
-            int h = 17;
-            foreach (char ch in locationId ?? string.Empty) h = h * 31 + ch;
-            float z = ZoomLevels[(h & 0x7fffffff) % ZoomLevels.Length];
-            if (requireZoom) z = Mathf.Max(z, 2f / 3f);
+            List<string> ids = new List<string>();
+            foreach (PhotoLocation p in All) if (p != null && !ids.Contains(p.locationId)) ids.Add(p.locationId);
+            ids.Sort(System.StringComparer.Ordinal);
+            int i = Mathf.Max(0, ids.IndexOf(locationId));
+            float z = ZoomLevels[i % ZoomLevels.Length];
+            if (requireZoom) z = Mathf.Max(z, 1f / 3f);
             return z;
         }
     }
