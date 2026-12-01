@@ -60,14 +60,11 @@ public class CameraHudFx : MonoBehaviour
     }
 
     private Image[] zoomTicks;
-    private float albumPulseAt = -10f;
-    private AlbumController album;
     private AudioSource osdAudio;
 
     public static void AlbumFull()
     {
         if (instance == null) return;
-        instance.albumPulseAt = Time.unscaledTime;
         ScientistBarks.Bark("album_full");
         AudioClip clip = Resources.Load<AudioClip>("Sfx/battery_denied");
         if (clip == null) return;
@@ -80,8 +77,6 @@ public class CameraHudFx : MonoBehaviour
         instance.osdAudio.PlayOneShot(clip, 0.5f);
     }
 
-    private TextMeshProUGUI photosText;
-
     private void Restyle()
     {
         if (band != null) band.gameObject.SetActive(false);
@@ -91,24 +86,15 @@ public class CameraHudFx : MonoBehaviour
         if (vignette != null) vignette.gameObject.SetActive(false);
         if (modeText != null) modeText.transform.parent.gameObject.SetActive(false);
         if (zoomText != null) zoomText.gameObject.SetActive(false);
-        album = FindFirstObjectByType<AlbumController>();
 
         Color ink = new Color(0.93f, 0.93f, 0.9f, 0.9f);
-        TMP_FontAsset font = recText != null ? recText.font : null;
 
-        RectTransform pr = Rect("Fotos", hud, new Vector2(1f, 1f), new Vector2(-335f, -62f), new Vector2(260f, 40f));
-        photosText = Text(pr, font, 24f, Vector2.zero, TextAlignmentOptions.Right, ink);
-
-        RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 10f + 64f, 24f));
-        TextMeshProUGUI w = Text(zr, font, 22f, Vector2.zero, TextAlignmentOptions.Left, ink);
-        w.text = "W";
-        TextMeshProUGUI tl = Text(zr, font, 22f, Vector2.zero, TextAlignmentOptions.Right, ink);
-        tl.text = "T";
+        RectTransform zr = Rect("ZoomRuler", hud, new Vector2(1f, 0f), new Vector2(-40f, 58f), new Vector2(10 * 10f, 24f));
         zoomTicks = new Image[10];
         for (int i = 0; i < 10; i++)
         {
             Image tick = Img("Tick", zr, ink);
-            Place(tick.rectTransform, new Vector2(0f, 0.5f), new Vector2(26f + i * 10f, 0f), new Vector2(6f, 12f));
+            Place(tick.rectTransform, new Vector2(0f, 0.5f), new Vector2(i * 10f, 0f), new Vector2(6f, 12f));
             tick.rectTransform.pivot = new Vector2(0f, 0.5f);
             zoomTicks[i] = tick;
         }
@@ -120,14 +106,6 @@ public class CameraHudFx : MonoBehaviour
 
     private void UpdateOsd()
     {
-        if (photosText != null && album != null)
-        {
-            bool full = album.IsFull;
-            float since = Time.unscaledTime - albumPulseAt;
-            bool pulse = since < 0.9f && (!FlashSettings.Enabled || Mathf.Repeat(since * 5f, 1f) < 0.55f);
-            photosText.text = Localization.T("FOTOS") + " " + album.Count + "/" + album.Max;
-            photosText.color = full ? (pulse ? new Color(1f, 0.25f, 0.2f, 1f) : new Color(0.85f, 0.16f, 0.14f, 0.95f)) : new Color(0.93f, 0.93f, 0.9f, 0.9f);
-        }
         if (zoomTicks != null && photo != null)
         {
             int lit = Mathf.RoundToInt(photo.ZoomAmount * (zoomTicks.Length - 1)) + 1;
