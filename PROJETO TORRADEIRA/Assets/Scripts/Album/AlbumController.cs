@@ -72,7 +72,6 @@ public class AlbumController : MonoBehaviour
         TMP_FontAsset font = deleteConfirmationText != null ? deleteConfirmationText.font : null;
         journal.Init(albumPanel, photoContainer, font);
 
-        maxPhotos = Mathf.Min(maxPhotos, 4);
         GridLayoutGroup grid = photoContainer != null ? photoContainer.GetComponent<GridLayoutGroup>() : null;
         if (grid != null && photoContainer is RectTransform area)
         {
@@ -80,7 +79,7 @@ public class AlbumController : MonoBehaviour
             Vector2 size = area.rect.size;
             if (size.x < 10f || size.y < 10f)
                 size = new Vector2(640f, 520f);
-            grid.padding = new RectOffset(0, 0, 64, 16);
+            grid.padding = new RectOffset(0, 0, 104, 20);
             Vector2 spacing = new Vector2(Mathf.Max(28f, size.x * 0.06f), Mathf.Max(24f, size.y * 0.06f));
             float w = (size.x - spacing.x - grid.padding.horizontal) / columns;
             float h = (size.y - spacing.y - grid.padding.vertical) / rows;
@@ -149,21 +148,14 @@ public class AlbumController : MonoBehaviour
         if (!IsAlbumOpen)
             return;
 
-        if (GameInput.Pressed(GameInput.Missions) && journal != null)
-        {
-            journal.TogglePage();
-            return;
-        }
-
         float wheel = UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.scroll.ReadValue().y : 0f;
-        if (Mathf.Abs(wheel) > 0.01f && journal != null)
+        if (Mathf.Abs(wheel) > 0.01f)
         {
-            journal.ShowPage(wheel < 0f ? 1 : 0);
+            TurnPage(wheel < 0f ? 1 : -1);
             return;
         }
-
-        if (journal != null && journal.OnMissionsPage)
-            return;
+        if (Keyboard.current.pageDownKey.wasPressedThisFrame) { TurnPage(1); return; }
+        if (Keyboard.current.pageUpKey.wasPressedThisFrame) { TurnPage(-1); return; }
 
         HandleAlbumNavigation();
 
@@ -286,31 +278,17 @@ public class AlbumController : MonoBehaviour
 
         int newIndex = selectedIndex;
 
-        if (
-            Keyboard.current.rightArrowKey.wasPressedThisFrame
-        )
+        // ←/→ andam foto a foto e, na borda da página, viram a página
+        if (Keyboard.current.rightArrowKey.wasPressedThisFrame && selectedIndex + 1 < photos.Count)
         {
-            int column =
-                selectedIndex % columns;
-
-            if (
-                column < columns - 1 &&
-                selectedIndex + 1 < photos.Count
-            )
-            {
-                newIndex++;
-            }
+            if ((selectedIndex + 1) / PhotosPerPage != currentPage) { TurnPage(1); return; }
+            newIndex++;
         }
 
-        if (
-            Keyboard.current.leftArrowKey.wasPressedThisFrame
-        )
+        if (Keyboard.current.leftArrowKey.wasPressedThisFrame && selectedIndex > 0)
         {
-            int column =
-                selectedIndex % columns;
-
-            if (column > 0)
-                newIndex--;
+            if ((selectedIndex - 1) / PhotosPerPage != currentPage) { TurnPage(-1); return; }
+            newIndex--;
         }
 
         if (
@@ -369,7 +347,7 @@ public class AlbumController : MonoBehaviour
         if (deleteConfirmationText != null)
         {
             deleteConfirmationText.text =
-                "Deseja apagar a foto?\n\n[Y] SIM     [N] N�O";
+                "Deseja apagar a foto?\n\n[Y] SIM     [N] NÃO";
         }
     }
 
@@ -456,18 +434,35 @@ public class AlbumController : MonoBehaviour
         deletedMessageCoroutine = null;
     }
 
-    public bool IsFull =>
-        photos.Count >= maxPhotos;
+    // Sem limite de fotos: o álbum ganha páginas novas conforme enche.
+    public bool IsFull => false;
 
     public int Count => photos.Count;
-    public int Max => maxPhotos;
+    public int Max => int.MaxValue;
+    public int Page => currentPage;
+    public int PageCount => Mathf.Max(1, Mathf.CeilToInt(photos.Count / (float)PhotosPerPage));
+
+    public void TurnPage(int dir)
+    {
+        int target = Mathf.Clamp(currentPage + dir, 0, PageCount - 1);
+        if (target == currentPage || AlbumFx.Turning)
+        {
+            if (target == currentPage) UiSound.Play(UiSound.Kind.Denied, 0.4f);
+            return;
+        }
+        int keep = selectedIndex - currentPage * PhotosPerPage;
+        int sel = Mathf.Clamp(target * PhotosPerPage + (dir > 0 ? 0 : Mathf.Max(0, keep)), 0, photos.Count - 1);
+        if (dir < 0) sel = Mathf.Min(target * PhotosPerPage + PhotosPerPage - 1, photos.Count - 1);
+        RectTransform panelRect = albumPanel != null ? albumPanel.transform as RectTransform : null;
+        if (panelRect != null && albumPanel.activeInHierarchy)
+            AlbumFx.PageTurn(panelRect, dir > 0, () => SelectPhoto(sel));
+        else
+            SelectPhoto(sel);
+    }
 
     public bool AddPhoto(Texture2D texture)
     {
         if (texture == null)
-            return false;
-
-        if (photos.Count >= maxPhotos)
             return false;
 
         AlbumPhoto photo =

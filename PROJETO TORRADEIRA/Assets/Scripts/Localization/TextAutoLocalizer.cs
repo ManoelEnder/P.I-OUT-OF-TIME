@@ -45,12 +45,12 @@ public class TextAutoLocalizer : MonoBehaviour
         string current = t.text;
         if (!texts.TryGetValue(t, out Entry e))
         {
-            e = new Entry { original = current, shown = current };
+            e = new Entry { original = Localization.Source(current), shown = current };
             texts[t] = e;
         }
         else if (current != e.shown)
         {
-            e.original = current;
+            e.original = Localization.Source(current);
         }
 
         string translated = Localization.T(e.original);

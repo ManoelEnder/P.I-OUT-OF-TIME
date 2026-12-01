@@ -93,7 +93,7 @@ public class CutsceneSubtitles : MonoBehaviour
         SubtitleSystem.End(line);
         line = null;
         if (index >= 0)
-            line = SubtitleSystem.ShowTimed(Speaker.Narrator, Localization.T(cues[index].key), cues[index].dur + 0.3f);
+            line = SubtitleSystem.ShowTimed(Speaker.Narrator, Localization.T(cues[index].key), cues[index].dur + 0.3f, true);
     }
 
     private void OnDestroy() => SubtitleSystem.End(line);

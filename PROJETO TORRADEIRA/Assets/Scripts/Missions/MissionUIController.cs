@@ -52,23 +52,17 @@ public class MissionUIController : MonoBehaviour
         UpdateCameraVisibility();
         WatchProgress();
 
-        if (hiddenByCamera || PauseMenu.IsPaused)
-            return;
-
-        if (GameInput.Pressed(GameInput.Missions) && album != null && !album.IsAlbumOpen)
-            album.OpenMissions();
+        // a tecla de missões agora é da MissionBoard (prancheta separada do álbum)
     }
 
     public void ShowMissions()
     {
-        if (album != null && !album.IsAlbumOpen)
-            album.OpenMissions();
+        if (MissionBoard.Instance != null && !MissionBoard.Instance.IsOpen) MissionBoard.Instance.Toggle();
     }
 
     public void HideMissions()
     {
-        if (album != null && album.IsAlbumOpen)
-            album.CloseAlbum();
+        if (MissionBoard.Instance != null && MissionBoard.Instance.IsOpen) MissionBoard.Instance.Toggle();
     }
 
     private void WatchProgress()
@@ -83,7 +77,8 @@ public class MissionUIController : MonoBehaviour
         string changed = FirstChangedLine(lastText, current);
         lastText = current;
 
-        if (!string.IsNullOrEmpty(changed))
+        // a prancheta já aparece sozinha quando algo avança; o aviso antigo só fica sem ela
+        if (!string.IsNullOrEmpty(changed) && MissionBoard.Instance == null)
             ShowToast(changed);
     }
 

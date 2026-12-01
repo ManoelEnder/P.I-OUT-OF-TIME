@@ -63,6 +63,23 @@ public static class Localization
     {
         if (string.IsNullOrEmpty(pt) || table.ContainsKey(pt)) return;
         table[pt] = new[] { pt, en, es };
+        if (!string.IsNullOrEmpty(en) && en != pt && !reverse.ContainsKey(en)) reverse[en] = pt;
+        if (!string.IsNullOrEmpty(es) && es != pt && !reverse.ContainsKey(es)) reverse[es] = pt;
+    }
+
+    private static readonly Dictionary<string, string> reverse = new Dictionary<string, string>();
+
+    // Texto que já foi escrito traduzido (EN/ES) volta para a chave em português,
+    // assim ele acompanha a troca de idioma no meio da partida.
+    public static string Source(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        Build();
+        if (table.ContainsKey(text)) return text;
+        if (reverse.TryGetValue(text, out string pt)) return pt;
+        string trimmed = text.Trim();
+        if (trimmed != text && reverse.TryGetValue(trimmed, out pt)) return text.Replace(trimmed, pt);
+        return text;
     }
 
     public static bool PseudoMode

@@ -102,9 +102,73 @@ public class SubtitleSystem : MonoBehaviour
         return line;
     }
 
+    // ---------- Fila: uma fala por vez, ninguém corta ninguém ----------
+    private static readonly System.Collections.Generic.List<object> turn = new System.Collections.Generic.List<object>();
+    private static float freeAt;
+
+    public static bool Busy => instance != null && instance.current != null && instance.current.Root != null;
+    public static int Waiting { get { Prune(); return turn.Count; } }
+
+    public static void Enqueue(object owner)
+    {
+        Get();
+        if (!turn.Contains(owner)) turn.Add(owner);
+    }
+
+    public static bool IsTurn(object owner)
+    {
+        Prune();
+        return turn.Count > 0 && ReferenceEquals(turn[0], owner) && !Busy && Time.unscaledTime >= freeAt;
+    }
+
+    public static void Release(object owner)
+    {
+        if (turn.Remove(owner)) freeAt = Time.unscaledTime + 0.3f;
+    }
+
+    public static bool IsQueuedOrShowing(string text)
+    {
+        if (Busy && instance.current.Text != null && instance.current.Text.text == text) return true;
+        foreach (object o in turn) if (o is Pending p && p.text == text) return true;
+        return false;
+    }
+
+    private static void Prune()
+    {
+        for (int i = turn.Count - 1; i >= 0; i--)
+            if (turn[i] == null || (turn[i] is Object u && u == null)) turn.RemoveAt(i);
+    }
+
+    private class Pending { public Speaker speaker; public string text; public float seconds; }
+
+    private System.Collections.IEnumerator RunPending(Pending p)
+    {
+        float waited = 0f;
+        while (!IsTurn(p))
+        {
+            waited += Time.unscaledDeltaTime;
+            if (waited > 30f) { Release(p); yield break; }
+            yield return null;
+        }
+        Line line = Show(p.speaker, p.text, p.seconds);
+        while (line.Root != null) yield return null;
+        Release(p);
+    }
+
     private void LateUpdate()
     {
-        if (current != null && current.Root != null && current.Text != null) Fit(current);
+        if (current == null || current.Root == null || current.Text == null) return;
+        Fit(current);
+        // No visor da câmera a parte de baixo é do HUD: a legenda sobe e ganha fundo.
+        bool cam = RadioMessageUI.CameraOpen;
+        Vector2 target = current.BasePos + (cam ? new Vector2(0f, 150f) : Vector2.zero);
+        current.Root.anchoredPosition = Vector2.Lerp(current.Root.anchoredPosition, target, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+        if (current.Background != null)
+        {
+            bool bg = current.UseBackground || cam;
+            current.Background.enabled = bg;
+            current.Background.gameObject.SetActive(bg && !string.IsNullOrEmpty(current.Text.text));
+        }
     }
 
     private static void Fit(Line l)
@@ -129,7 +193,20 @@ public class SubtitleSystem : MonoBehaviour
         current = null;
     }
 
-    public static Line ShowTimed(Speaker speaker, string text, float seconds)
+    // Fala de jogo: entra na fila e espera a anterior terminar. Retorna null.
+    // immediate = true (cutscene em vídeo): mostra na hora.
+    public static Line ShowTimed(Speaker speaker, string text, float seconds, bool immediate = false)
+    {
+        if (immediate) return Show(speaker, text, seconds);
+        if (string.IsNullOrEmpty(text) || IsQueuedOrShowing(text)) return null;
+        if (speaker == Speaker.Player && Waiting >= 3) return null;
+        Pending p = new Pending { speaker = speaker, text = text, seconds = seconds };
+        Enqueue(p);
+        Get().StartCoroutine(Get().RunPending(p));
+        return null;
+    }
+
+    private static Line Show(Speaker speaker, string text, float seconds)
     {
         Line line = Begin(speaker, new Color(0.95f, 0.95f, 0.92f));
         line.Text.text = text;

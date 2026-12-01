@@ -20,16 +20,20 @@ public class RadarDevice : MonoBehaviour
     private const int TexW = 108, TexH = 80;
     private const float CellSize = 0.5f;
 
-    private static readonly Color32 Black = new Color32(6, 7, 8, 255);
-    private static readonly Color32 Floor = new Color32(48, 52, 54, 255);
-    private static readonly Color32 FloorUnknown = new Color32(18, 20, 21, 255);
-    private static readonly Color32 Wall = new Color32(190, 196, 196, 255);
-    private static readonly Color32 WallUnknown = new Color32(52, 56, 58, 255);
-    private static readonly Color32 Sweep = new Color32(120, 128, 130, 255);
-    private static readonly Color32 PieceColor = new Color32(255, 255, 255, 255);
-    private static readonly Color32 EnemyColor = new Color32(235, 40, 36, 255);
-    private static readonly Color32 LostCameraColor = new Color32(70, 140, 255, 255);
-    private static readonly Color32 PhotoSpotColor = new Color32(60, 220, 100, 255);
+    // Tela de fósforo verde, norte sempre para cima (o mapa não gira, só a seta do jogador).
+    private static readonly Color32 Black = new Color32(3, 8, 5, 255);
+    private static readonly Color32 Bezel = new Color32(10, 14, 12, 255);
+    private static readonly Color32 Floor = new Color32(14, 36, 21, 255);
+    private static readonly Color32 GridLine = new Color32(20, 48, 29, 255);
+    private static readonly Color32 Wall = new Color32(96, 224, 132, 255);
+    private static readonly Color32 WallUnknown = new Color32(22, 50, 32, 255);
+    private static readonly Color32 Ring = new Color32(26, 70, 40, 255);
+    private static readonly Color32 Sweep = new Color32(70, 200, 110, 255);
+    private static readonly Color32 PieceColor = new Color32(240, 255, 240, 255);
+    private static readonly Color32 EnemyColor = new Color32(255, 50, 40, 255);
+    private static readonly Color32 LostCameraColor = new Color32(90, 160, 255, 255);
+    private static readonly Color32 PhotoSpotColor = new Color32(80, 230, 255, 255);
+    private static readonly Color32 TapeColor = new Color32(255, 160, 30, 255);
 
     private Transform player;
     private PlayerMovement movement;
@@ -37,6 +41,7 @@ public class RadarDevice : MonoBehaviour
     private Transform enemy;
     private CameraOverheat overheat;
     private readonly List<Transform> pieces = new List<Transform>();
+    private readonly List<Transform> tapes = new List<Transform>();
     private float nextRefresh;
 
     [SerializeField] private float beepRange = 12f;
@@ -275,8 +280,11 @@ public class RadarDevice : MonoBehaviour
         if (Time.unscaledTime >= nextRefresh)
             RefreshTargets();
 
-        if (float.IsNaN(floorY) || Mathf.Abs(player.position.y - floorY) > 2f)
+        if (float.IsNaN(floorY) || Mathf.Abs(player.position.y - floorY) > 1.2f)
             BuildMap(player.position.y);
+
+        if (!TapeQuestion.Asked && raise > 0.85f && TapeOnScreen())
+            TapeQuestion.Ask();
 
         if (Time.time >= nextReveal)
         {
@@ -291,9 +299,27 @@ public class RadarDevice : MonoBehaviour
         }
     }
 
+    private bool wasUp;
+
+    private bool TapeOnScreen()
+    {
+        foreach (Transform t in tapes)
+        {
+            if (t == null || !t.gameObject.activeInHierarchy) continue;
+            Vector3 d = t.position - player.position;
+            if (Mathf.Abs(d.y) < 3f && new Vector2(d.x, d.z).magnitude < rangeMeters * 0.9f) return true;
+        }
+        return false;
+    }
+
     private void UpdateHand()
     {
         bool up = GameInput.Held(GameInput.Radar) && Time.timeScale > 0f;
+        if (up != wasUp)
+        {
+            wasUp = up;
+            UiSound.Play(up ? UiSound.Kind.RadarUp : UiSound.Kind.RadarDown, 0.6f);
+        }
         raise = Mathf.MoveTowards(raise, up ? 1f : 0f, Time.unscaledDeltaTime * 5f);
         float e = raise * raise * (3f - 2f * raise);
 
@@ -326,7 +352,10 @@ public class RadarDevice : MonoBehaviour
 
     private void UpdateLed()
     {
-        float distance = enemy != null && enemy.gameObject.activeInHierarchy ? Vector3.Distance(enemy.position, player.position) : 999f;
+        TemporalEraserPresence presence = enemy != null ? enemy.GetComponent<TemporalEraserPresence>() : null;
+        float distance = enemy != null && enemy.gameObject.activeInHierarchy
+            ? (presence != null ? (presence.SameFloor ? presence.EffectiveDistance : 999f) : Vector3.Distance(enemy.position, player.position))
+            : 999f;
         float rate = Mathf.Lerp(8f, 0.8f, Mathf.InverseLerp(4f, 30f, distance));
         bool on = distance < 30f && Mathf.Repeat(Time.time * rate, 1f) < 0.5f;
 
@@ -345,6 +374,10 @@ public class RadarDevice : MonoBehaviour
                 pieces.Add(piece.transform);
         }
 
+        tapes.Clear();
+        foreach (VhsTape tape in FindObjectsByType<VhsTape>(FindObjectsSortMode.None))
+            tapes.Add(tape.transform);
+
         if (overheat == null)
             overheat = FindFirstObjectByType<CameraOverheat>();
 
@@ -352,33 +385,40 @@ public class RadarDevice : MonoBehaviour
         enemy = e != null ? e.transform : null;
     }
 
+    // ---------- mapa (grade global, uma memória de exploração por andar) ----------
+    private NavMeshTriangulation cachedTri;
+    private bool triReady;
+    private readonly Dictionary<int, bool[]> exploredByFloor = new Dictionary<int, bool[]>();
+
     private void BuildMap(float y)
     {
         floorY = y;
-        NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
-
-        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
-        foreach (Vector3 v in tri.vertices)
+        if (!triReady)
         {
-            if (Mathf.Abs(v.y - y) > 1.6f)
-                continue;
-            min = Vector2.Min(min, new Vector2(v.x, v.z));
-            max = Vector2.Max(max, new Vector2(v.x, v.z));
+            cachedTri = NavMesh.CalculateTriangulation();
+            triReady = cachedTri.vertices.Length > 0;
+            if (!triReady) { walk = null; return; }
+            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+            foreach (Vector3 v in cachedTri.vertices)
+            {
+                min = Vector2.Min(min, new Vector2(v.x, v.z));
+                max = Vector2.Max(max, new Vector2(v.x, v.z));
+            }
+            gridMin = min - Vector2.one * 2f;
+            gridW = Mathf.CeilToInt((max.x - min.x + 4f) / CellSize);
+            gridH = Mathf.CeilToInt((max.y - min.y + 4f) / CellSize);
         }
 
-        if (min.x > max.x)
-        {
-            walk = null;
-            return;
-        }
-
-        gridMin = min - Vector2.one * 2f;
-        gridW = Mathf.CeilToInt((max.x - min.x + 4f) / CellSize);
-        gridH = Mathf.CeilToInt((max.y - min.y + 4f) / CellSize);
         walk = new bool[gridW * gridH];
         edge = new bool[gridW * gridH];
-        explored = new bool[gridW * gridH];
+        int key = Mathf.RoundToInt(y / 2.5f);
+        if (!exploredByFloor.TryGetValue(key, out explored))
+        {
+            explored = new bool[gridW * gridH];
+            exploredByFloor[key] = explored;
+        }
 
+        NavMeshTriangulation tri = cachedTri;
         for (int t = 0; t < tri.indices.Length; t += 3)
         {
             Vector3 a = tri.vertices[tri.indices[t]], b = tri.vertices[tri.indices[t + 1]], c = tri.vertices[tri.indices[t + 2]];
@@ -430,7 +470,7 @@ public class RadarDevice : MonoBehaviour
 
     private void Reveal(Vector3 position)
     {
-        if (walk == null)
+        if (walk == null || explored == null)
             return;
 
         Vector2 c = ToCell(position);
@@ -446,23 +486,33 @@ public class RadarDevice : MonoBehaviour
             }
     }
 
+    // ---------- desenho ----------
+    private float Radius => TexH * 0.5f - 2f;
+    private float PixelsPerMeter => Radius / rangeMeters;
+    private Vector2 Center => new Vector2(TexW * 0.5f, TexH * 0.5f);
+
     private void DrawScreen()
     {
-        float ppm = TexW / (rangeMeters * 2f);
-        Vector3 fwd = player.forward;
-        float yaw = Mathf.Atan2(fwd.x, fwd.z);
-        float cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
-        Vector2 center = new Vector2(TexW * 0.5f, TexH * 0.42f);
+        float ppm = PixelsPerMeter;
+        Vector2 center = Center;
+        float radius = Radius;
+        float r2 = radius * radius;
+        float ring = rangeMeters * 0.5f * ppm;
 
         for (int y = 0; y < TexH; y++)
         {
-            bool dimRow = (y & 1) == 1;
             for (int x = 0; x < TexW; x++)
             {
-                float sx = (x - center.x) / ppm, sy = (y - center.y) / ppm;
-                float wx = player.position.x + sx * cos + sy * sin;
-                float wz = player.position.z - sx * sin + sy * cos;
+                float dx = x + 0.5f - center.x, dy = y + 0.5f - center.y;
+                float d2 = dx * dx + dy * dy;
+                if (d2 > r2)
+                {
+                    pixels[y * TexW + x] = d2 < (radius + 1.2f) * (radius + 1.2f) ? Ring : Bezel;
+                    continue;
+                }
 
+                float wx = player.position.x + dx / ppm;
+                float wz = player.position.z + dy / ppm;
                 Color32 c = Black;
                 if (walk != null)
                 {
@@ -473,85 +523,114 @@ public class RadarDevice : MonoBehaviour
                         if (walk[i])
                         {
                             bool known = explored[i];
-                            c = edge[i] ? (known ? Wall : WallUnknown) : (known ? Floor : (((x + y) & 1) == 0 ? FloorUnknown : Black));
+                            if (edge[i]) c = known ? Wall : WallUnknown;
+                            else if (known)
+                            {
+                                bool grid = Mathf.Repeat(wx, 4f) < 1f / ppm || Mathf.Repeat(wz, 4f) < 1f / ppm;
+                                c = grid ? GridLine : Floor;
+                            }
                         }
                     }
                 }
 
-                if (dimRow)
-                    c = new Color32((byte)(c.r * 0.72f), (byte)(c.g * 0.72f), (byte)(c.b * 0.72f), 255);
-
-                pixels[y * TexW + x] = c;
+                float dist = Mathf.Sqrt(d2);
+                if (Mathf.Abs(dist - ring) < 0.5f && c.g < Ring.g) c = Ring;
+                // brilho cai suave para a borda, como um tubo de fósforo
+                float edgeFade = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01((dist / radius - 0.7f) / 0.3f));
+                if ((y & 1) == 1) edgeFade *= 0.86f;
+                pixels[y * TexW + x] = new Color32((byte)(c.r * edgeFade), (byte)(c.g * edgeFade), (byte)(c.b * edgeFade), 255);
             }
         }
 
-        DrawSweepAndBlips(center, ppm, cos, sin);
+        DrawSweepAndBlips(center, ppm);
         DrawPlayer(center);
 
         screenTex.SetPixels32(pixels);
         screenTex.Apply(false);
     }
 
-    private void DrawSweepAndBlips(Vector2 center, float ppm, float cos, float sin)
+    private void DrawSweepAndBlips(Vector2 center, float ppm)
     {
         float angle = Mathf.Repeat(Time.time / sweepSeconds, 1f) * Mathf.PI * 2f;
-        float radius = Mathf.Max(TexW, TexH);
+        float radius = Radius;
 
-        for (int k = 0; k < 6; k++)
+        for (int k = 0; k < 8; k++)
         {
-            float a = angle - k * 0.05f;
-            Color32 col = k == 0 ? Sweep : new Color32((byte)(Sweep.r / (k + 1)), (byte)(Sweep.g / (k + 1)), (byte)(Sweep.b / (k + 1)), 255);
-            for (float r = 2f; r < radius; r += 1f)
-                Blend(Mathf.RoundToInt(center.x + Mathf.Sin(a) * r), Mathf.RoundToInt(center.y + Mathf.Cos(a) * r), col, 0.35f);
+            float a = angle - k * 0.045f;
+            float alpha = 0.5f * (1f - k / 8f);
+            for (float r = 2f; r < radius; r += 0.8f)
+                Blend(Mathf.RoundToInt(center.x + Mathf.Sin(a) * r), Mathf.RoundToInt(center.y + Mathf.Cos(a) * r), Sweep, alpha * 0.6f);
         }
 
         foreach (Transform target in Targets())
         {
             Vector3 d = target.position - player.position;
-            float lx = d.x * cos - d.z * sin;
-            float ly = d.x * sin + d.z * cos;
-            float bearing = Mathf.Atan2(lx, ly);
+            float bearing = Mathf.Atan2(d.x, d.z);
             if (bearing < 0f)
                 bearing += Mathf.PI * 2f;
 
             if (Crossed(lastSweepAngle, angle, bearing))
                 pulses[target] = Time.time;
 
-            if (!pulses.TryGetValue(target, out float start))
-                continue;
-
-            float age = Time.time - start;
-            if (age > 1.6f)
-                continue;
-
             bool isEnemy = target == enemy;
             bool isLost = overheat != null && target == overheat.LostCamera;
             bool isGoal = DeliveryPoint.Instance != null && target == DeliveryPoint.Instance.transform;
-            bool isPhoto = target.GetComponent<PhotoLocation>() != null;
-            Vector2 p = center + new Vector2(lx, ly) * ppm;
+            bool isPc = LorePC.Instance != null && target == LorePC.Instance.transform && LorePC.ShowOnRadar;
+            bool isTape = !isPc && tapes.Contains(target);
+            bool isPhoto = !isPc && target.GetComponent<PhotoLocation>() != null;
+            bool persistent = isGoal || isPc || isLost;
 
-            p.x = Mathf.Clamp(p.x, 2f, TexW - 3f);
-            p.y = Mathf.Clamp(p.y, 2f, TexH - 3f);
+            float age = pulses.TryGetValue(target, out float start) ? Time.time - start : 99f;
+            float fade = age < 1.8f ? 1f - age / 1.8f : 0f;
+            if (persistent) fade = Mathf.Max(fade, 0.45f + 0.15f * Mathf.Sin(Time.time * 4f));
+            if (fade <= 0.01f) continue;
 
-            Color32 color = isEnemy ? EnemyColor : isLost ? LostCameraColor : isPhoto ? PhotoSpotColor : PieceColor;
-            float fade = 1f - age / 1.6f;
-            int dot = isEnemy || isLost || isGoal ? 2 : 1;
+            Vector2 p = center + new Vector2(d.x, d.z) * ppm;
+            Vector2 off = p - center;
+            bool outside = off.magnitude > radius - 2f;
+            if (outside)
+            {
+                if (!persistent && !isTape) continue;
+                p = center + off.normalized * (radius - 2.5f);
+            }
+
+            Color32 color = isEnemy ? EnemyColor : isLost ? LostCameraColor : isPc || isTape ? TapeColor : isPhoto ? PhotoSpotColor : PieceColor;
+            if (outside)
+            {
+                DrawArrow(p, off.normalized, color, fade);
+                continue;
+            }
+
+            int dot = isEnemy || isLost || isGoal || isPc ? 2 : 1;
             for (int y = -dot; y <= dot; y++)
                 for (int x = -dot; x <= dot; x++)
-                    Blend((int)p.x + x, (int)p.y + y, color, fade);
+                    if (x * x + y * y <= dot * dot + 1)
+                        Blend((int)p.x + x, (int)p.y + y, color, fade);
 
-            float ring = (isEnemy || isGoal ? 9f : 6f) * Mathf.Clamp01(age / 0.7f);
             if (age < 0.7f)
             {
-                for (int s = 0; s < 32; s++)
+                float ringR = (isEnemy || isGoal || isPc ? 8f : 5f) * Mathf.Clamp01(age / 0.7f);
+                for (int s = 0; s < 28; s++)
                 {
-                    float a = s / 32f * Mathf.PI * 2f;
-                    Blend(Mathf.RoundToInt(p.x + Mathf.Cos(a) * ring), Mathf.RoundToInt(p.y + Mathf.Sin(a) * ring), color, (1f - age / 0.7f) * 0.9f);
+                    float a = s / 28f * Mathf.PI * 2f;
+                    Blend(Mathf.RoundToInt(p.x + Mathf.Cos(a) * ringR), Mathf.RoundToInt(p.y + Mathf.Sin(a) * ringR), color, (1f - age / 0.7f) * 0.8f);
                 }
             }
         }
 
         lastSweepAngle = angle;
+    }
+
+    // Seta na borda: o alvo está fora do alcance, nessa direção.
+    private void DrawArrow(Vector2 p, Vector2 dir, Color32 color, float alpha)
+    {
+        Vector2 side = new Vector2(-dir.y, dir.x);
+        for (int i = 0; i < 3; i++)
+            for (int j = -i; j <= i; j++)
+            {
+                Vector2 q = p - dir * i + side * j * 0.8f;
+                Blend(Mathf.RoundToInt(q.x), Mathf.RoundToInt(q.y), color, alpha);
+            }
     }
 
     private IEnumerable<Transform> Targets()
@@ -573,6 +652,13 @@ public class RadarDevice : MonoBehaviour
         foreach (PhotoLocation loc in PhotoLocation.All)
             if (loc != null && !loc.Photographed && Mathf.Abs(loc.transform.position.y - player.position.y) < 3.5f)
                 yield return loc.transform;
+
+        foreach (Transform tape in tapes)
+            if (tape != null && tape.gameObject.activeInHierarchy && Mathf.Abs(tape.position.y - player.position.y) < 3f)
+                yield return tape;
+
+        if (LorePC.ShowOnRadar && Mathf.Abs(LorePC.Instance.transform.position.y - player.position.y) < 3.5f)
+            yield return LorePC.Instance.transform;
     }
 
     private static bool Crossed(float from, float to, float bearing)
@@ -582,12 +668,38 @@ public class RadarDevice : MonoBehaviour
         return bearing > from || bearing <= to;
     }
 
+    // Seta do jogador apontando para onde ele olha.
     private void DrawPlayer(Vector2 center)
     {
-        int cx = (int)center.x, cy = (int)center.y;
-        for (int y = 0; y < 5; y++)
-            for (int x = -y / 2; x <= y / 2; x++)
-                Blend(cx + x, cy + 2 - y, PieceColor, 1f);
+        Vector3 f = player.forward;
+        Vector2 dir = new Vector2(f.x, f.z);
+        if (dir.sqrMagnitude < 0.001f) dir = Vector2.up;
+        dir.Normalize();
+        Vector2 side = new Vector2(-dir.y, dir.x);
+        Vector2 tip = center + dir * 3.5f, l = center - dir * 2.5f + side * 2.5f, r = center - dir * 2.5f - side * 2.5f, notch = center - dir * 1f;
+        for (int y = -5; y <= 5; y++)
+            for (int x = -5; x <= 5; x++)
+            {
+                Vector2 p = new Vector2(center.x + x + 0.5f, center.y + y + 0.5f);
+                if (InTri(p, tip, l, notch) || InTri(p, tip, notch, r))
+                    Blend((int)center.x + x, (int)center.y + y, PieceColor, 1f);
+            }
+        // cone de visão bem fraco
+        for (float a = -0.5f; a <= 0.5f; a += 0.08f)
+        {
+            Vector2 d = new Vector2(dir.x * Mathf.Cos(a) - dir.y * Mathf.Sin(a), dir.x * Mathf.Sin(a) + dir.y * Mathf.Cos(a));
+            for (float r2 = 5f; r2 < 14f; r2 += 1f)
+                Blend(Mathf.RoundToInt(center.x + d.x * r2), Mathf.RoundToInt(center.y + d.y * r2), Sweep, 0.07f);
+        }
+    }
+
+    private static bool InTri(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float d1 = (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
+        float d2 = (p.x - c.x) * (b.y - c.y) - (b.x - c.x) * (p.y - c.y);
+        float d3 = (p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y);
+        bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+        return !(neg && pos);
     }
 
     private void Blend(int x, int y, Color32 color, float alpha)

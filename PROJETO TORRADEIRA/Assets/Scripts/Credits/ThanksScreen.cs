@@ -16,7 +16,18 @@ public class ThanksScreen : MonoBehaviour
     [SerializeField, HideInInspector] private TextMeshProUGUI body;
     [SerializeField, HideInInspector] private RawImage noise;
     [SerializeField, HideInInspector] private Image fade;
-    private Texture2D noiseTex;
+    [Header("Música")]
+    public string musicTrack = "music_credits";
+    [Tooltip("Espera depois que o texto começa a aparecer.")]
+    public float musicDelay = 0.6f;
+    public float musicFadeIn = 3f;
+    public float musicFadeOut = 2.2f;
+    [Tooltip("Segundos parado no fim antes de fechar sozinho.")]
+    public float holdAtEnd = 3.5f;
+
+    private Texture2D noiseTex, edgeTex;
+    private AudioSource music;
+    private float musicLevel;
     private bool leaving;
 
     private const string Accent = "#D23A32";
@@ -79,7 +90,70 @@ public class ThanksScreen : MonoBehaviour
         noise.texture = noiseTex;
         content.anchoredPosition = new Vector2(0f, -760f);
         fade.color = Color.black;
+        BuildEdgeFades();
+
+        music = gameObject.AddComponent<AudioSource>();
+        music.playOnAwake = false;
+        music.loop = true;
+        music.spatialBlend = 0f;
+        music.ignoreListenerVolume = true;
+        music.ignoreListenerPause = true;
+        music.volume = 0f;
+        music.clip = Resources.Load<AudioClip>("Music/" + musicTrack);
+
         StartCoroutine(Run());
+    }
+
+    // Faixas escuras em cima e embaixo: o texto aparece e some suave nas bordas.
+    private void BuildEdgeFades()
+    {
+        RectTransform mask = content.parent as RectTransform;
+        if (mask == null || mask.Find("BordaCima") != null) return;
+        Image bg = canvasRoot != null ? canvasRoot.transform.Find("Fundo")?.GetComponent<Image>() : null;
+        Color c = bg != null ? bg.color : new Color(0.035f, 0.04f, 0.04f, 1f);
+        edgeTex = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "BordaFade" };
+        for (int y = 0; y < 64; y++)
+        {
+            float a = Mathf.SmoothStep(1f, 0f, y / 63f);
+            edgeTex.SetPixel(0, y, new Color(c.r, c.g, c.b, a));
+        }
+        edgeTex.Apply(false);
+        Edge(mask, "BordaBaixo", new Vector2(0f, 0f), false);
+        Edge(mask, "BordaCima", new Vector2(0f, 1f), true);
+    }
+
+    private void Edge(RectTransform mask, string name, Vector2 anchorY, bool flip)
+    {
+        RawImage r = new GameObject(name, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+        r.transform.SetParent(mask, false);
+        r.texture = edgeTex;
+        r.raycastTarget = false;
+        r.uvRect = flip ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f);
+        RectTransform rt = r.rectTransform;
+        rt.anchorMin = new Vector2(0f, anchorY.y);
+        rt.anchorMax = new Vector2(1f, anchorY.y);
+        rt.pivot = new Vector2(0.5f, anchorY.y);
+        rt.sizeDelta = new Vector2(0f, 150f);
+        rt.anchoredPosition = Vector2.zero;
+    }
+
+    private IEnumerator MusicIn()
+    {
+        if (music.clip == null) yield break;
+        for (float t = 0f; t < musicDelay && !leaving; t += Time.unscaledDeltaTime) yield return null;
+        if (leaving) yield break;
+        music.Play();
+        for (float t = 0f; t < musicFadeIn && !leaving; t += Time.unscaledDeltaTime)
+        {
+            musicLevel = Mathf.SmoothStep(0f, 1f, t / musicFadeIn);
+            music.volume = MusicManager.Target * musicLevel;
+            yield return null;
+        }
+        if (!leaving)
+        {
+            musicLevel = 1f;
+            music.volume = MusicManager.Target;
+        }
     }
 
     public void Build()
@@ -168,15 +242,25 @@ public class ThanksScreen : MonoBehaviour
         }
         fade.color = Color.clear;
 
+        RectTransform mask = content.parent as RectTransform;
+        float firstVisible = mask != null ? -mask.rect.height + 40f : -640f;
+        bool musicStarted = false;
         float end = body.rectTransform.sizeDelta.y - 260f;
         while (!leaving && content.anchoredPosition.y < end)
         {
             content.anchoredPosition += Vector2.up * scrollSpeed * Time.deltaTime;
+            if (!musicStarted && content.anchoredPosition.y >= firstVisible)
+            {
+                musicStarted = true;
+                StartCoroutine(MusicIn());
+            }
             yield return null;
         }
 
-        while (!leaving)
+        for (float t = 0f; t < holdAtEnd && !leaving; t += Time.unscaledDeltaTime)
             yield return null;
+        if (!leaving)
+            StartCoroutine(Leave());
     }
 
     private void Update()
@@ -204,18 +288,25 @@ public class ThanksScreen : MonoBehaviour
 
     private IEnumerator Leave()
     {
+        if (leaving) yield break;
         leaving = true;
-        for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+        float from = music != null ? music.volume : 0f;
+        float dur = Mathf.Max(0.8f, musicFadeOut);
+        for (float t = 0f; t < dur; t += Time.unscaledDeltaTime)
         {
-            fade.color = new Color(0f, 0f, 0f, t / 0.8f);
+            float k = t / dur;
+            fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(t / 0.8f));
+            if (music != null) music.volume = from * (1f - Mathf.SmoothStep(0f, 1f, k));
             yield return null;
         }
+        if (music != null) music.Stop();
         LoadingScreen.Load(menuScene);
     }
 
     private void OnDestroy()
     {
         if (noiseTex != null) Destroy(noiseTex);
+        if (edgeTex != null) Destroy(edgeTex);
     }
 
     private static Image Full(Transform parent, string name, Color color)

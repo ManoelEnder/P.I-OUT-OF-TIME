@@ -17,7 +17,7 @@ public class ScientistBarks : MonoBehaviour
     private float nextIdle, stillSince, lastGlobal = -100f;
     private Vector3 lastPos;
     private int lastPieces, lastLocations, lastTapes;
-    private bool firstPieceDone, almostDoneDone;
+    private bool firstPieceDone, almostDoneDone, eggDone;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -64,14 +64,15 @@ public class ScientistBarks : MonoBehaviour
         WatchStill();
         if (Time.time >= nextIdle)
         {
-            nextIdle = Time.time + UnityEngine.Random.Range(160f, 260f);
+            nextIdle = Time.time + UnityEngine.Random.Range(110f, 180f);
             string egg = "egg_" + LanguageEggs.Code;
-            if (UnityEngine.Random.value < 0.3f && groups.ContainsKey(egg) && Time.time >= NextAllowed(egg)) Bark(egg);
+            bool firstEgg = !eggDone;
+            if ((firstEgg || UnityEngine.Random.value < 0.6f) && groups.ContainsKey(egg) && Time.time >= NextAllowed(egg)) { eggDone = true; Bark(egg); }
             else Bark(lastTapes >= 2 && UnityEngine.Random.value < 0.4f ? "lore" : "idle");
         }
         NearEnemy();
 
-        if (pending == null || !CanTalk()) return;
+        if (string.IsNullOrEmpty(pending) || !CanTalk()) return;
         Say(pending);
         pending = null;
         pendingPriority = -1;
@@ -80,6 +81,7 @@ public class ScientistBarks : MonoBehaviour
     private bool CanTalk()
     {
         if (ScientistRadio.IsTalking || Time.time - lastGlobal < 30f) return false;
+        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying) return false;
         if (PauseMenu.IsPaused || DefeatController.IsDefeated || LoadingScreen.IsLoading || Time.timeScale <= 0f) return false;
         if (AssemblyStation.Instance != null && AssemblyStation.Instance.Running) return false;
         TemporalEraserController e = FindEnemy();
@@ -88,8 +90,7 @@ public class ScientistBarks : MonoBehaviour
 
     private void Say(string id)
     {
-        Group g = groups[id];
-        if (g.lines == null || g.lines.Length == 0) return;
+        if (!groups.TryGetValue(id, out Group g) || g.lines == null || g.lines.Length == 0) return;
         if (!bags.TryGetValue(id, out List<int> bag) || bag.Count == 0)
         {
             bag = new List<int>();

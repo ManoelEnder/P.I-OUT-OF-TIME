@@ -142,7 +142,7 @@ public class OptionsMenu : MonoBehaviour
                 Choice("TAMANHO", new[] { "PEQUENO", "MÉDIO", "GRANDE", "ENORME" },
                     () => (int)GameSettings.SubtitleSize, i => GameSettings.SubtitleSize = (SubtitleSize)i);
                 Toggle("FUNDO ESCURO", () => GameSettings.SubtitleBackground, v => GameSettings.SubtitleBackground = v);
-                Action("TESTAR LEGENDA", () => SubtitleSystem.ShowTimed(Speaker.Scientist, Localization.T("Dica importante: não morra. De nada."), 3f));
+                Action("TESTAR LEGENDA", () => SubtitleSystem.ShowTimed(Speaker.Scientist, Localization.T("Dica importante: não morra. De nada."), 3f, true));
                 break;
             case 3:
                 Slider("SENSIBILIDADE", () => PlayerPrefs.GetFloat("MouseSensitivity", 1f), SetSensitivity);

@@ -20,7 +20,7 @@ public static class GameTips
 
     public static string Random()
     {
-        if (UnityEngine.Random.value < 0.15f) return LanguageEggs.Tip;
+        if (UnityEngine.Random.value < 0.35f) return LanguageEggs.Tip;
         if (All.Length == 0) return string.Empty;
         int i = UnityEngine.Random.Range(0, All.Length);
         if (All.Length > 1 && i == last) i = (i + 1) % All.Length;

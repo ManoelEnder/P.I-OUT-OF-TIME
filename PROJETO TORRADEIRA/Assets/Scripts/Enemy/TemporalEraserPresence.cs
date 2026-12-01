@@ -34,6 +34,23 @@ public class TemporalEraserPresence : MonoBehaviour
 
     private const float Loudness = 0.4f;
 
+    [Header("Audição (distância pelo caminho, paredes e andares)")]
+    [SerializeField] private float stepAudibleMeters = 16f;
+    [SerializeField] private float droneAudibleMeters = 12f;
+    [SerializeField] private float otherFloorHeight = 2.4f;
+    [SerializeField, Range(0f, 1f)] private float wallMuffle = 0.5f;
+
+    // Distância "de ouvido": comprimento do caminho no NavMesh até o jogador.
+    public float EffectiveDistance { get; private set; } = 999f;
+    public bool SameFloor { get; private set; }
+    public bool Occluded { get; private set; }
+
+    private Transform listener;
+    private NavMeshPath path;
+    private float nextHearing, stepGain, droneGain, lastStep;
+    private AudioLowPassFilter stepFilter, droneFilter;
+    private Vector3 lastPos;
+
     private static AudioClip droneClip;
     private static AudioClip stepClip;
 
@@ -69,19 +86,83 @@ public class TemporalEraserPresence : MonoBehaviour
 
             droneSource.clip = droneClip;
             droneSource.loop = true;
-            droneSource.volume = roamingVolume * Loudness;
+            droneSource.volume = 0f;
             Make3D(droneSource);
+            droneFilter = Filter(droneSource);
             droneSource.Play();
         }
         if (stepSource != null)
-            Make3D(stepSource);
         {
+            Make3D(stepSource);
+            stepFilter = Filter(stepSource);
         }
 
         if (stepClip == null)
             stepClip = BuildStep();
 
+        path = new NavMeshPath();
+        lastPos = transform.position;
         ScheduleGlitch();
+    }
+
+    private static AudioLowPassFilter Filter(AudioSource s)
+    {
+        AudioLowPassFilter f = s.GetComponent<AudioLowPassFilter>();
+        if (f == null) f = s.gameObject.AddComponent<AudioLowPassFilter>();
+        f.cutoffFrequency = 22000f;
+        return f;
+    }
+
+    // Quanto o jogador consegue ouvir: caminho real (portas, escadas), parede no meio e andar diferente.
+    private void UpdateHearing()
+    {
+        if (Time.time < nextHearing) return;
+        nextHearing = Time.time + 0.25f;
+        if (listener == null)
+        {
+            AudioListener l = FindFirstObjectByType<AudioListener>();
+            listener = l != null ? l.transform : null;
+            if (listener == null) return;
+        }
+        Vector3 ear = listener.position;
+        Vector3 me = transform.position;
+        float straight = Vector3.Distance(me, ear);
+        float floorGap = Mathf.Abs(me.y + 1.2f - ear.y);
+        SameFloor = floorGap < otherFloorHeight;
+
+        float walk = straight;
+        if (straight < 40f && NavMesh.SamplePosition(ear, out NavMeshHit to, 2.5f, NavMesh.AllAreas) &&
+            NavMesh.SamplePosition(me, out NavMeshHit from, 1.5f, NavMesh.AllAreas) &&
+            NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path))
+        {
+            if (path.status == NavMeshPathStatus.PathComplete)
+            {
+                walk = 0f;
+                for (int i = 1; i < path.corners.Length; i++) walk += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+            }
+            else walk = straight * 2f;
+        }
+        else if (straight >= 40f) walk = straight;
+        EffectiveDistance = Mathf.Max(straight, walk);
+
+        Vector3 head = me + Vector3.up * 1.4f;
+        Occluded = Physics.Linecast(head, ear, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) &&
+                   !hit.transform.IsChildOf(transform) && hit.collider.GetComponentInParent<CharacterController>() == null;
+
+        float floor = SameFloor ? 1f : 0.06f;
+        float wall = Occluded ? wallMuffle : 1f;
+        stepGain = Fall(EffectiveDistance, stepAudibleMeters) * floor * wall;
+        droneGain = Fall(EffectiveDistance, droneAudibleMeters) * floor * wall;
+        float cutoff = !SameFloor ? 600f : Occluded ? 1400f : Mathf.Lerp(22000f, 5000f, Mathf.InverseLerp(4f, stepAudibleMeters, EffectiveDistance));
+        if (stepFilter != null) stepFilter.cutoffFrequency = cutoff;
+        if (droneFilter != null) droneFilter.cutoffFrequency = cutoff;
+    }
+
+    private static float Fall(float d, float max)
+    {
+        if (d >= max) return 0f;
+        float k = Mathf.Clamp01((d - 1.5f) / (max - 1.5f));
+        return Mathf.Pow(1f - k, 2f);
     }
 
     private void Update()
@@ -102,39 +183,51 @@ public class TemporalEraserPresence : MonoBehaviour
             }
         }
 
+        UpdateHearing();
+
         if (droneSource != null)
         {
-            float target = (chasing ? chasingVolume : roamingVolume) * Loudness;
-            droneSource.volume = Mathf.MoveTowards(droneSource.volume, target, Time.deltaTime * 0.8f);
+            float target = (chasing ? chasingVolume : roamingVolume) * Loudness * droneGain;
+            droneSource.volume = Mathf.MoveTowards(droneSource.volume, target, Time.deltaTime * 0.6f);
             droneSource.pitch = Mathf.MoveTowards(droneSource.pitch, chasing ? 1.15f : 1f, Time.deltaTime * 0.5f);
         }
 
-        UpdateSteps(speed, chasing);
+        // velocidade pelo deslocamento real: teleporte (respawn, jumpscare) não vira rajada de passos
+        Vector3 moved = transform.position - lastPos;
+        lastPos = transform.position;
+        float realSpeed = Time.deltaTime > 0f ? new Vector3(moved.x, 0f, moved.z).magnitude / Time.deltaTime : 0f;
+        UpdateSteps(Mathf.Min(speed, realSpeed > 12f ? 0f : realSpeed + 0.01f), chasing);
         UpdateGlitch(chasing);
     }
 
     private void UpdateSteps(float speed, bool chasing)
     {
-        if (stepSource == null || speed < 0.6f)
+        if (stepSource == null || speed < 0.6f || !enabled)
             return;
 
         stepDistance += speed * Time.deltaTime;
 
-        if (stepDistance < strideLength)
+        if (stepDistance < strideLength || Time.time - lastStep < 0.28f)
             return;
 
         stepDistance = 0f;
+        lastStep = Time.time;
+        if (stepGain <= 0.01f) return;
         stepSource.pitch = Random.Range(0.85f, 1.05f);
-        stepSource.PlayOneShot(stepClip, (chasing ? 0.9f : 0.55f) * Loudness * 1.5f);
+        stepSource.PlayOneShot(stepClip, (chasing ? 0.75f : 0.45f) * Loudness * stepGain);
     }
 
+    // O volume pela distância é calculado aqui (caminho real), então a fonte não atenua sozinha:
+    // ela só posiciona o som no espaço (esquerda/direita).
     private static void Make3D(AudioSource s)
     {
         s.spatialBlend = 1f;
-        s.rolloffMode = AudioRolloffMode.Linear;
-        s.minDistance = 2f;
-        s.maxDistance = 22f;
+        s.rolloffMode = AudioRolloffMode.Custom;
+        s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Constant(0f, 1f, 1f));
+        s.minDistance = 1f;
+        s.maxDistance = 60f;
         s.dopplerLevel = 0f;
+        s.spread = 60f;
     }
 
     private void UpdateGlitch(bool chasing)

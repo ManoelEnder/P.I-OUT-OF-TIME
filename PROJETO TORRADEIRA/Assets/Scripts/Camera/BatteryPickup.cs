@@ -51,10 +51,12 @@ public class BatteryPickup : MonoBehaviour, IInteractable
 
         if (playerCamera.IsBatteryFull())
         {
+            UiSound.Play(UiSound.Kind.Denied, 0.5f);
             return;
         }
 
         playerCamera.AddBattery(amount);
+        UiSound.Play(UiSound.Kind.Battery);
 
         if (InteractionUI.Instance != null)
         {

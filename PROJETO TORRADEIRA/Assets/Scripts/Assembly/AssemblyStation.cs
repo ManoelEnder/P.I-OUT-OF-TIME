@@ -215,9 +215,8 @@ public class AssemblyStation : MonoBehaviour
             yield return null;
         }
         Finished = true;
-        cine.End();
-        if (missions != null)
-            missions.LoadFinalScene(nextScene);
+        yield return cine.Outro(protoLens.transform, -prototype.forward);
+        LoadingScreen.Load(nextScene, fadeIn: true, showScreen: false);
     }
 
     private void BuildPedestal(Vector3 pos)

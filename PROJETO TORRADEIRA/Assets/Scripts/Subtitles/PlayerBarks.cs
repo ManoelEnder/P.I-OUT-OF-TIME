@@ -22,13 +22,14 @@ public static class PlayerBarks
     public static void OnScientistSpoke(int scientistTier)
     {
         heard++;
+        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying) return;
         if (Time.time - lastBark < 50f) return;
 
         int level = Mathf.Clamp(Mathf.Max(heard / 4, scientistTier), 0, Reactions.Length - 1);
         if (Random.value > Mathf.Lerp(0.2f, 0.5f, level / 3f)) return;
         lastBark = Time.time;
         string[] eggs = LanguageEggs.PlayerLines;
-        if (eggs.Length > 0 && Random.value < 0.2f)
+        if (eggs.Length > 0 && Random.value < 0.5f)
         {
             SubtitleSystem.ShowTimed(Speaker.Player, eggs[Random.Range(0, eggs.Length)], 2.2f);
             return;
