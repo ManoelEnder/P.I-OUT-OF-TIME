@@ -10702,8 +10702,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 297535913}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.0000087072885, w: 1}
-  m_LocalPosition: {x: -42.757156, y: 6.712779, z: -140.87793}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.82332975, y: 13.911799, z: -148.82903}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41508,23 +41508,10 @@ MonoBehaviour:
   - {fileID: 1385445668}
   - {fileID: 1368514675}
   audioSource: {fileID: 978134656}
-  countdownSound: {fileID: 8300000, guid: 3268f9fd768d8ad4ab85c7d5ffe2de60, type: 3}
-  glitchSound: {fileID: 8300000, guid: bb2590fe0ddb16c44a98cc539e05ddbd, type: 3}
-  finalSound: {fileID: 0}
-  countdownVolume: 0.05
-  glitchVolume: 0.05
-  finalVolume: 0.08
-  startYear: 2026
-  targetYear: 1975
-  countdownDuration: 2.2
-  countdownSoundInterval: 0.035
-  glitchDuration: 1.4
-  glitchInterval: 0.06
-  finalPause: 0.7
-  fadeDuration: 1
-  glitchPosition: 4
-  flickerAmount: 0.65
-  duplicateChance: 0.45
+  sfxVolume: 0.55
+  typeSpeed: 55
+  readoutDuration: 3.2
+  expandDuration: 1.6
 --- !u!82 &978134656
 AudioSource:
   m_ObjectHideFlags: 0
@@ -105344,7 +105331,7 @@ Transform:
   m_GameObject: {fileID: 2137393033}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -42.743126, y: 4.8809795, z: -140.84692}
+  m_LocalPosition: {x: -0.8093298, y: 12.08, z: -148.79802}
   m_LocalScale: {x: 1, y: 0.71, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

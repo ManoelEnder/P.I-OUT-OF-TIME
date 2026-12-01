@@ -16,7 +16,7 @@ O jogador é o **viajante nº 8**. O cientista sabe de tudo isso e esconde até 
 |---|---|---|
 | Sasson e o protótipo de 1975 | Cutscene de abertura (legenda) e fita 1 | `CutsceneSubtitles.cs`, `VhsTape.cs` |
 | "Se vir alguém nas gravações, preste atenção" | Fim da cutscene de abertura | `CutsceneSubtitles.cs` |
-| Viagens anteriores (nº 1, nº 4 Pamplona, nº 7, nº 8 você) | Intro: os anos voltando mostram os registros | `TimeTravelIntro.cs` (`Waypoints`) |
+| Viagens anteriores (nº 1, nº 4 Pamplona, nº 7, nº 8 você) | Intro: o registro de viagens é apagado na tela; a chegada vira a primeira foto (100×100) com a silhueta "ruído" | `TimeTravelIntro.cs` |
 | Primeira viagem, sinal perdido, ninguém lembra o nome | Fita 2 | `VhsTape.cs` |
 | Pamplona fotografado por "ele mesmo sem rosto" | Fita 3 + fala do cientista "Devia ter mandado o Pamplona" | `VhsTape.cs`, `ScientistRadio.cs` |
 | Figura de jaleco sem sombra | Fita 4 (câmera de segurança) | `VhsTape.cs` |
