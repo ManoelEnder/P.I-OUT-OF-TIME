@@ -25,7 +25,7 @@ public class MenuOptionsButton : MonoBehaviour
         GameObject go = Instantiate(credits.gameObject, credits.parent);
         go.name = "Options";
         go.transform.SetSiblingIndex(quit.GetSiblingIndex());
-        string text = Localization.T("OPTIONS");
+        string text = Localization.T("OPÇÕES");
         foreach (TMP_Text t in go.GetComponentsInChildren<TMP_Text>(true)) t.text = text;
         ButtonHoverEffect hover = go.GetComponent<ButtonHoverEffect>();
         if (hover != null) hover.SetBaseText(text);

@@ -20,7 +20,7 @@ public static class MenuPlayButton
         foreach (Button b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
-            if (label != null && label.text.Trim().ToUpperInvariant() is "PLAY" or "JUGAR") { play = b; break; }
+            if (label != null && label.text.Trim().ToUpperInvariant() is "PLAY" or "JUGAR" or "JOGAR") { play = b; break; }
         }
         if (play == null) return;
 

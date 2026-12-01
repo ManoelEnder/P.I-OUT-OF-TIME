@@ -1,6 +1,6 @@
 public static class Translations
 {
-    public static readonly string[] ExactOnly = { "PLAY", "CREDITS", "QUIT", "OPTIONS", "Menu" };
+    public static readonly string[] ExactOnly = { "PLAY", "CREDITS", "QUIT", "OPTIONS", "JOGAR", "SAIR", "Menu" };
 
     public static readonly string[][] Entries =
     {
@@ -419,5 +419,7 @@ public static class Translations
         new[] { "CREDITS", "CREDITS", "CRÉDITOS" },
         new[] { "QUIT", "QUIT", "SALIR" },
         new[] { "OPTIONS", "OPTIONS", "OPCIONES" },
+        new[] { "JOGAR", "PLAY", "JUGAR" },
+        new[] { "SAIR", "QUIT", "SALIR" },
     };
 }
