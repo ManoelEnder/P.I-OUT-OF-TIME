@@ -262,7 +262,7 @@ public class RadarDevice : MonoBehaviour
             hideGroup = GetComponent<CanvasGroup>();
             if (hideGroup == null) hideGroup = gameObject.AddComponent<CanvasGroup>();
         }
-        bool hidden = Time.timeScale <= 0f || VhsViewer.IsOpen;
+        bool hidden = Time.timeScale <= 0f || LoreCutscenePlayer.IsPlaying;
         hideGroup.alpha = Mathf.MoveTowards(hideGroup.alpha, hidden ? 0f : 1f, Time.unscaledDeltaTime * 10f);
 
         if (player == null)

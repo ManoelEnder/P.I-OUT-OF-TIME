@@ -7,7 +7,6 @@ Tudo abaixo hoje funciona com uma versão procedural ou placeholder feita em có
 | O quê | Onde hoje | Sugestão |
 |---|---|---|
 | Fita VHS colecionável | Dois cubos (preto e etiqueta clara) em `VhsTape.cs` | Modelo low-poly de fita com etiqueta escrita à mão |
-| TV do visualizador de fitas | Retângulo verde-escuro em `VhsTape.cs` (`VhsViewer`) | Sprite de TV de tubo em pixel art |
 | Papel do álbum, cantoneiras, lixeira e carimbo | Texturas geradas em `AlbumFx.cs` | Sprites de papel envelhecido, cantoneiras, lixeira e carimbo em pixel art |
 | Peça de metal arremessável | Cubo cinza em `NoiseThrower.cs` | Modelo de parafuso ou porca |
 | Ícone de mouse (interação) | `Resources/Icons/mouse_left_*.png` | Já está em pixel art; revisar a cor |

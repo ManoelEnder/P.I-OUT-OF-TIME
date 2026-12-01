@@ -175,7 +175,7 @@ public class FieldJournal : MonoBehaviour
         for (int i = 0; i < rows.Length; i++)
             rows[i] = BuildRow(missionsPage, i, 168f - i * 88f);
 
-        TextMeshProUGUI footer = Label(panel, "JournalHint", "[←→] trocar foto   [X] descartar   [SCROLL] missões   [V] fitas   [TAB] fechar", 28f, Ink, TextAlignmentOptions.Center);
+        TextMeshProUGUI footer = Label(panel, "JournalHint", "[←→] trocar foto   [X] descartar   [SCROLL] missões   [TAB] fechar", 28f, Ink, TextAlignmentOptions.Center);
         albumCounter = Label(panel, "AlbumCounter", "", 28f, Ink, TextAlignmentOptions.Right);
         RectTransform ac = albumCounter.rectTransform;
         ac.anchorMin = ac.anchorMax = new Vector2(1f, 1f);

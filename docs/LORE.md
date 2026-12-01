@@ -28,8 +28,8 @@ O jogador é o **viajante nº 8**. O cientista sabe de tudo isso e esconde até 
 ## Fitas VHS (colecionáveis)
 
 - **6 fitas** espalhadas pela cena Principal. As posições são sorteadas sempre iguais (semente 1975) a partir do NavMesh, a pelo menos 15 m uma da outra. Cada fita gira devagar e tem uma luz fraca.
-- **Pegar:** clique (ícone de mouse). A fita toca numa TV de tubo: título, linhas digitadas, chiado. ENTER acelera e fecha.
-- **Rever:** no álbum, **V** abre a lista de fitas encontradas.
+- **Pegar:** clique (ícone de mouse). A fita só é guardada ("FITAS 3/6").
+- **Assistir:** com as 6 fitas, clique no computador do ponto de foto `first_pc`. Toca a cutscene da lore (`Resources/Video/lore_cutscene.mp4`, 55 s, feita no Remotion: composição `LoreCutscene` em `Cutscene-Remotion/src/Lore.tsx`, trilha em `scripts/lore_score.py`). Legendas traduzidas e murmúrio vêm do jogo (`CutsceneSubtitles.cs`, grupo `lore`). ESC duas vezes pula. Pode ser revista no mesmo PC.
 - **Save:** as fitas pegas ficam no slot (`tapes` no `progresso_N.json`).
 
-Arte final pendente: o modelo da fita e a TV do visualizador são procedurais (ver `docs/ASSETS_PENDENTES.md`).
+Arte final pendente: o modelo da fita é procedural (ver `docs/ASSETS_PENDENTES.md`).

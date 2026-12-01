@@ -36,6 +36,28 @@ public class CutsceneSubtitles : MonoBehaviour
         new Cue(40.0f, 4.0f, "Obrigado. A gravação termina aqui."),
     };
 
+    private static readonly Cue[] Lore =
+    {
+        new Cue(1.0f, 4.0f, "Fita de segurança. Laboratório, 2026."),
+        new Cue(9.0f, 4.5f, "Mandamos sete pessoas para 1975. Nenhuma voltou."),
+        new Cue(14.0f, 3.5f, "E ninguém lembra o nome delas. Nem eu."),
+        new Cue(19.0f, 4.2f, "O Pamplona foi o quarto. Ele dizia que alguém o fotografava."),
+        new Cue(23.8f, 3.6f, "A última foto dele mostrava dois Pamplonas. Um sem rosto."),
+        new Cue(29.0f, 4.2f, "Quem é apagado do tempo não morre. Alguma coisa sobra."),
+        new Cue(33.8f, 3.8f, "O que sobrou deles se juntou. E anda pelo laboratório."),
+        new Cue(39.0f, 3.6f, "Ele não te caça. Ele quer ser lembrado."),
+        new Cue(43.5f, 4.2f, "Monte o protótipo. Talvez eles voltem. Talvez o Pamplona volte."),
+        new Cue(50.0f, 2.4f, "Fim da fita."),
+    };
+
+    public static void Attach(VideoPlayer vp, string set)
+    {
+        if (vp == null) return;
+        CutsceneSubtitles c = vp.gameObject.AddComponent<CutsceneSubtitles>();
+        c.player = vp;
+        c.cues = set == "lore" ? Lore : Intro;
+    }
+
     private VideoPlayer player;
     private Cue[] cues;
     private int shown = -1;
