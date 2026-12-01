@@ -47,6 +47,14 @@ public class PlayerStamina : MonoBehaviour
         if (pant == null) pant = BuildPant();
         if (fill == null)
             BuildBar();
+        PlaceBar();
+    }
+
+    private void PlaceBar()
+    {
+        if (barRoot == null) return;
+        barRoot.anchorMin = barRoot.anchorMax = barRoot.pivot = new Vector2(0f, 0f);
+        barRoot.anchoredPosition = new Vector2(44f, 40f);
     }
 
     private void Update()
@@ -93,10 +101,8 @@ public class PlayerStamina : MonoBehaviour
         root.layer = hud.layer;
         barRoot = root.GetComponent<RectTransform>();
         barRoot.SetParent(hud.transform, false);
-        barRoot.anchorMin = barRoot.anchorMax = new Vector2(0.5f, 0f);
-        barRoot.pivot = new Vector2(0.5f, 0f);
         barRoot.sizeDelta = new Vector2(244f, 14f);
-        barRoot.anchoredPosition = new Vector2(0f, 26f);
+        PlaceBar();
         group = root.GetComponent<CanvasGroup>();
         group.alpha = 0f;
         group.blocksRaycasts = false;
