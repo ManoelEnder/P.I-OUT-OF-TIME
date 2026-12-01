@@ -232,35 +232,38 @@ public class PhotoCamera : MonoBehaviour
         }
     }
 
+    private const float ZoomStepPerNotch = 5f;
+    private const float ZoomHoldSpeed = 70f;
+    private const float ZoomSmoothTime = 0.07f;
+    private float zoomVelocity;
+
     private void HandleZoom()
     {
         float raw = GameInput.ZoomValue;
-        float scroll = Mathf.Abs(raw) > 2f ? raw / 120f : raw * Time.deltaTime * 6f;
+        UnityEngine.InputSystem.InputControl control = GameInput.Zoom != null ? GameInput.Zoom.activeControl : null;
+        bool wheel = control != null && control.device is UnityEngine.InputSystem.Mouse;
+        float delta = 0f;
+        if (wheel)
+        {
+            float notches = Mathf.Abs(raw) >= 30f ? raw / 120f : Mathf.Sign(raw) * Mathf.Max(1f, Mathf.Abs(raw));
+            delta = raw == 0f ? 0f : notches * ZoomStepPerNotch;
+        }
+        else if (Mathf.Abs(raw) > 0.05f)
+        {
+            delta = raw * ZoomHoldSpeed * Time.unscaledDeltaTime;
+        }
 
-        if (scroll != 0f)
+        if (delta != 0f)
         {
             float before = targetFOV;
-            targetFOV -= scroll * zoomSpeed;
-
-            targetFOV = Mathf.Clamp(
-                targetFOV,
-                minZoomFOV,
-                maxZoomFOV
-            );
-
+            targetFOV = Mathf.Clamp(targetFOV - delta, minZoomFOV, maxZoomFOV);
             if (!Mathf.Approximately(before, targetFOV))
                 PlayZoomSound(targetFOV < before);
         }
         UpdateZoomSound();
 
         if (playerCam != null)
-        {
-            playerCam.fieldOfView = Mathf.Lerp(
-                playerCam.fieldOfView,
-                targetFOV,
-                Time.deltaTime * 10f
-            );
-        }
+            playerCam.fieldOfView = Mathf.SmoothDamp(playerCam.fieldOfView, targetFOV, ref zoomVelocity, ZoomSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
         UpdateZoomHUD();
     }
