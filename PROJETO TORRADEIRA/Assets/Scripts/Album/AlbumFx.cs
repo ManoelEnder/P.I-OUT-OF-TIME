@@ -47,7 +47,14 @@ public class AlbumFx : MonoBehaviour
 
     public static float Snap(float v) => Mathf.Round(v / P) * P;
 
-    public static bool Turning { get; private set; }
+    // Se o álbum fechar no meio de uma animação, a flag não pode ficar presa para sempre.
+    private static bool turning;
+    private static float turningSince;
+    public static bool Turning
+    {
+        get => turning && Time.unscaledTime - turningSince < 1.5f;
+        private set { turning = value; if (value) turningSince = Time.unscaledTime; }
+    }
 
     public static void PlayOpen(GameObject panel)
     {

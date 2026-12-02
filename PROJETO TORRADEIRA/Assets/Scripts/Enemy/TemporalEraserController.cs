@@ -304,8 +304,9 @@ public class TemporalEraserController : MonoBehaviour
 
         if (currentState == State.Roaming && Time.time >= nextHunt)
         {
-            nextHunt = Time.time + huntInterval * Random.Range(0.7f, 1.3f);
-            if (Time.time > activateAt + 5f && Time.time - lastSeenTime > 45f)
+            nextHunt = Time.time + Mathf.Max(90f, huntInterval) * Random.Range(0.8f, 1.3f);
+            // só "caça" quando o jogador está longe: perto ele já patrulha naturalmente
+            if (Time.time > activateAt + 5f && Time.time - lastSeenTime > 45f && Vector3.Distance(player.position, transform.position) > 25f)
             {
                 lastKnownPlayerPosition = player.position + Random.insideUnitSphere * huntRadius;
                 lastSeenTime = Time.time;
@@ -330,6 +331,7 @@ public class TemporalEraserController : MonoBehaviour
 
         UpdateRotation();
         UpdateStuck();
+        UpdateIdleWatchdog();
     }
 
     private void LateUpdate()
@@ -421,7 +423,7 @@ public class TemporalEraserController : MonoBehaviour
         if (HasReachedDestination())
         {
             agent.isStopped = true;
-            pauseUntil = Time.time + Random.Range(roamPause.x, roamPause.y);
+            pauseUntil = Time.time + Random.Range(roamPause.x, roamPause.y) * 0.6f;
         }
     }
 
@@ -446,6 +448,13 @@ public class TemporalEraserController : MonoBehaviour
     private void UpdateSearching(bool sees)
     {
         searchTimer -= Time.deltaTime;
+        if (Time.time - searchStartedAt > maxSearchSeconds && !sees)
+        {
+            leaving = true;
+            leaveFrom = lastKnownPlayerPosition;
+            ReturnToRoaming();
+            return;
+        }
 
         if (Notice(sees, reactionTime * 0.4f))
         {
@@ -469,18 +478,90 @@ public class TemporalEraserController : MonoBehaviour
             }
             else
             {
+                leaving = true;
+                leaveFrom = lastKnownPlayerPosition;
                 ReturnToRoaming();
             }
         }
 
         if (searchTimer <= 0f)
+        {
+            leaving = true;
+            leaveFrom = lastKnownPlayerPosition;
             ReturnToRoaming();
+        }
     }
 
     private bool Notice(bool sees, float time)
     {
-        sightTimer = sees ? sightTimer + Time.deltaTime : Mathf.Max(0f, sightTimer - Time.deltaTime * 0.5f);
+        sightTimer = sees ? sightTimer + Time.deltaTime : Mathf.Max(0f, sightTimer - Time.deltaTime * 1.5f);
         return sightTimer >= time;
+    }
+
+    // ---------- anti "campeiro": circula pelo laboratório inteiro ----------
+    [Header("Circular pelo mapa (não ficar campeando)")]
+    [SerializeField, Range(0f, 1f)] private float farRoamChance = 0.7f;
+    [SerializeField] private Vector2 farRoamDistance = new Vector2(15f, 40f);
+    [SerializeField] private float maxSearchSeconds = 14f;
+    private readonly System.Collections.Generic.List<Vector3> recentGoals = new System.Collections.Generic.List<Vector3>();
+    private NavMeshTriangulation navTri;
+    private bool navTriReady;
+    private float searchStartedAt, nextIdleCheck;
+    private Vector3 idleCheckPos;
+    private Vector3 leaveFrom;
+    private bool leaving;
+
+    private bool TryFarPoint(Vector3 awayFrom, float minDist, float maxDist, out Vector3 result)
+    {
+        result = Vector3.zero;
+        if (!navTriReady)
+        {
+            navTri = NavMesh.CalculateTriangulation();
+            navTriReady = navTri.indices.Length > 0;
+            if (!navTriReady) return false;
+        }
+        NavMeshPath path = new NavMeshPath();
+        for (int i = 0; i < 14; i++)
+        {
+            int t = Random.Range(0, navTri.indices.Length / 3) * 3;
+            Vector3 a = navTri.vertices[navTri.indices[t]], b = navTri.vertices[navTri.indices[t + 1]], c = navTri.vertices[navTri.indices[t + 2]];
+            Vector3 p = (a + b + c) / 3f;
+            float d = Vector3.Distance(p, awayFrom);
+            if (d < minDist || d > maxDist) continue;
+            bool recent = false;
+            foreach (Vector3 g in recentGoals) if ((g - p).sqrMagnitude < 64f) { recent = true; break; }
+            if (recent) continue;
+            if (ForbiddenArea.Contains(p)) continue;
+            if (!agent.CalculatePath(p, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            result = p;
+            return true;
+        }
+        return false;
+    }
+
+    private void RememberGoal(Vector3 p)
+    {
+        recentGoals.Add(p);
+        if (recentGoals.Count > 5) recentGoals.RemoveAt(0);
+    }
+
+    // Parado tempo demais sem estar perseguindo: força ir para longe.
+    private void UpdateIdleWatchdog()
+    {
+        if (Time.time < nextIdleCheck) return;
+        bool idle = currentState != State.Chasing && !IsStunned && !IsFleeing &&
+                    (transform.position - idleCheckPos).sqrMagnitude < 4f;
+        idleCheckPos = transform.position;
+        nextIdleCheck = Time.time + 6f;
+        if (!idle) return;
+        if (currentState == State.Searching) { leaving = true; leaveFrom = lastKnownPlayerPosition; ReturnToRoaming(); return; }
+        if (TryFarPoint(transform.position, farRoamDistance.x, farRoamDistance.y, out Vector3 far))
+        {
+            pauseUntil = 0f;
+            agent.isStopped = false;
+            agent.SetDestination(far);
+            RememberGoal(far);
+        }
     }
 
     private void StartChasing()
@@ -497,6 +578,7 @@ public class TemporalEraserController : MonoBehaviour
 
     private void StartSearching()
     {
+        if (currentState != State.Searching) searchStartedAt = Time.time;
         currentState = State.Searching;
 
         searchTimer = searchDuration;
@@ -677,13 +759,32 @@ public class TemporalEraserController : MonoBehaviour
 
     private void SetRoamingDestination()
     {
-        if (trail.Count > 4 && Random.value < trailRoamChance)
+        // depois de uma busca: vai embora para longe de onde perdeu o jogador
+        if (leaving)
+        {
+            leaving = false;
+            if (TryFarPoint(leaveFrom, 18f, 45f, out Vector3 away))
+            {
+                agent.SetDestination(away);
+                RememberGoal(away);
+                return;
+            }
+        }
+
+        if (Random.value < farRoamChance && TryFarPoint(transform.position, farRoamDistance.x, farRoamDistance.y, out Vector3 far))
+        {
+            agent.SetDestination(far);
+            RememberGoal(far);
+            return;
+        }
+
+        if (trail.Count > 4 && Random.value < Mathf.Min(trailRoamChance, 0.25f))
         {
             for (int i = 0; i < 6; i++)
             {
                 int k = Random.Range(0, trail.Count);
                 float age = Time.time - trailTime[k];
-                if (age < 8f || age > trailMemory)
+                if (age < 30f || age > trailMemory)
                     continue;
                 if (Vector3.Distance(trail[k], transform.position) < minRoamDistance)
                     continue;

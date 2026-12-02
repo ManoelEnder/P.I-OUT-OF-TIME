@@ -3,6 +3,7 @@ import { interpolate, useCurrentFrame, Easing } from "remotion";
 import { C, Camera, clamp, rnd, W, H, Drop, Sway, Fade, Show } from "../px";
 import { f, SCENES } from "../timeline";
 import { Hand, LabSet, Figure } from "./LabSet";
+import { t as tr } from "../i18n";
 
 // retrato de 0,01 megapixel no CRT: 25x18 células, 5 tons de cinza
 const FACE = [
@@ -87,7 +88,7 @@ export const LabScene: React.FC = () => {
           <rect x={196} y={20} width={248} height={22} fill={C.ink} opacity={0.75} />
         </svg>
         <div style={{ position: "absolute", top: 23, width: W, textAlign: "center", fontFamily: "VCR", fontSize: 16, color: C.amberHi }}>
-          1975 · LABORATÓRIOS KODAK
+          {tr("1975 · LABORATÓRIOS KODAK")}
         </div>
       </Fade>
       <BlackIn frames={18} />

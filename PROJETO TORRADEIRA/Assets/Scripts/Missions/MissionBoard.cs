@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Prancheta de objetivos, separada do álbum. Desliza da esquerda sem pausar o jogo.
-// Abre/fecha com a tecla de Missões (M). Aparece sozinha por alguns segundos quando algo avança.
+// Abre/fecha só com a tecla de Missões (M).
 public class MissionBoard : MonoBehaviour
 {
     private static readonly Color Ink = new Color(0.93f, 0.93f, 0.9f, 1f);
@@ -92,13 +92,12 @@ public class MissionBoard : MonoBehaviour
         if (!blocked && GameInput.Pressed(GameInput.Missions)) Toggle();
         if (open && GameInput.Pressed(GameInput.Pause)) open = false;
 
+        // só atualiza o conteúdo; a prancheta aparece apenas quando o jogador aperta a tecla
         string sig = Signature();
         if (sig != lastSignature)
         {
-            bool first = lastSignature == null;
             lastSignature = sig;
             Refresh();
-            if (!first) Peek();
         }
 
         if (peeking && Time.unscaledTime > peekUntil) peeking = false;

@@ -5,6 +5,7 @@ import { loadFont } from "@remotion/fonts";
 import { C, Camera, clamp, Drop, Show, W, H } from "./px";
 import { BlackIn, FloorScatter, LabScene } from "./scenes/Flashback";
 import { LabSet } from "./scenes/LabSet";
+import { t as tr } from "./i18n";
 
 loadFont({ family: "VCR", url: staticFile("VCR_OSD_MONO.ttf") });
 
@@ -137,7 +138,7 @@ const EndScene: React.FC = () => {
       </Camera>
       <AbsoluteFill style={{ background: "#000", opacity: 0.35 * title }} />
       <div style={{ position: "absolute", top: 120, width: W, textAlign: "center", fontFamily: "VCR", fontSize: 26, color: C.amberHi, opacity: title }}>
-        LINHA DO TEMPO RESTAURADA
+        {tr("LINHA DO TEMPO RESTAURADA")}
       </div>
       <div style={{ position: "absolute", top: 160, width: W, textAlign: "center", fontFamily: "VCR", fontSize: 16, color: C.paper, opacity: sub }}>
         OUT OF TIME
