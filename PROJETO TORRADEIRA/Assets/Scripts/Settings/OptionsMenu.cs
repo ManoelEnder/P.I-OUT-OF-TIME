@@ -27,8 +27,12 @@ public class OptionsMenu : MonoBehaviour
     private static OptionsMenu instance;
 
     private static readonly string[] Tabs = { "ÁUDIO", "VÍDEO E EFEITOS", "LEGENDAS", "CONTROLES", "JOGO" };
-    private const float RowHeight = 44f;
-    private const int VisibleRows = 13;
+    private const float MaxRowHeight = 44f;
+    // Altura da lista: cabe tudo entre as abas e o aviso no rodape.
+    private const float ListHeight = 616f;
+    // Linhas encolhem quando a aba tem muitas opcoes (ex.: CONTROLES), para nenhuma ficar escondida.
+    private float RowHeight = MaxRowHeight;
+    private int VisibleRows => Mathf.Max(1, Mathf.FloorToInt(ListHeight / RowHeight + 0.01f));
 
     private Action onClose;
     private int tab, selected, scroll;
@@ -100,7 +104,7 @@ public class OptionsMenu : MonoBehaviour
         Image line = Img(panel, "Row", new Color(1f, 1f, 1f, 0.15f));
         Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(1460f, 2f));
 
-        RectTransform mask = Rect(panel, "List", new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1460f, RowHeight * VisibleRows));
+        RectTransform mask = Rect(panel, "List", new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1460f, ListHeight));
         mask.gameObject.AddComponent<RectMask2D>();
         listRoot = Rect(mask, "Linhas", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1460f, 10f));
 
@@ -208,6 +212,7 @@ public class OptionsMenu : MonoBehaviour
 
     private void BuildRows()
     {
+        RowHeight = Mathf.Min(MaxRowHeight, ListHeight / Mathf.Max(1, rows.Count));
         for (int i = 0; i < rows.Count; i++)
         {
             Row r = rows[i];

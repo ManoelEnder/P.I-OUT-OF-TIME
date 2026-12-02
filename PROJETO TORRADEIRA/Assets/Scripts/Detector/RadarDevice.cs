@@ -64,6 +64,9 @@ public class RadarDevice : MonoBehaviour
     private int gridW, gridH;
     private Vector2 gridMin;
     private float floorY = float.NaN;
+    private CharacterController playerController;
+    private const float SameFloorBelow = 0.8f;
+    private const float SameFloorAbove = 2.3f;
     private float nextReveal;
 
     private readonly Dictionary<Transform, float> pulses = new Dictionary<Transform, float>();
@@ -135,7 +138,7 @@ public class RadarDevice : MonoBehaviour
         float nearest = beepRange;
         foreach (Transform piece in pieces)
         {
-            if (piece == null || !piece.gameObject.activeInHierarchy)
+            if (piece == null || !piece.gameObject.activeInHierarchy || !OnMyFloor(piece.position))
                 continue;
             float d = Vector3.Distance(piece.position, player.position);
             if (d < nearest)
@@ -307,7 +310,7 @@ public class RadarDevice : MonoBehaviour
         {
             if (t == null || !t.gameObject.activeInHierarchy) continue;
             Vector3 d = t.position - player.position;
-            if (Mathf.Abs(d.y) < 3f && new Vector2(d.x, d.z).magnitude < rangeMeters * 0.9f) return true;
+            if (OnMyFloor(t.position) && new Vector2(d.x, d.z).magnitude < rangeMeters * 0.9f) return true;
         }
         return false;
     }
@@ -679,16 +682,37 @@ public class RadarDevice : MonoBehaviour
                 Blend(Mathf.RoundToInt(q.x), Mathf.RoundToInt(q.y), color, alpha);
             }
     }
+    // Altura dos pés do jogador (base do CharacterController), não o pivô.
+    private float FeetY()
+    {
+        if (playerController == null && player != null)
+        {
+            playerController = player.GetComponentInParent<CharacterController>();
+            if (playerController == null)
+                playerController = player.GetComponentInChildren<CharacterController>();
+        }
+        return playerController != null ? playerController.bounds.min.y : player.position.y - 1f;
+    }
+
+    // Mesmo andar: do chão onde o jogador pisa até pouco abaixo do teto.
+    // A faixa antiga (±3 m do pivô) pegava objetos em cima de mesas do andar de baixo.
+    private bool OnMyFloor(Vector3 world)
+    {
+        float dy = world.y - FeetY();
+        return dy > -SameFloorBelow && dy < SameFloorAbove;
+    }
+
     private IEnumerable<Transform> Targets()
     {
         foreach (Transform piece in pieces)
-            if (piece != null && piece.gameObject.activeInHierarchy && Mathf.Abs(piece.position.y - player.position.y) < 3f)
+            if (piece != null && piece.gameObject.activeInHierarchy && OnMyFloor(piece.position))
                 yield return piece;
 
-        if (enemy != null && enemy.gameObject.activeInHierarchy && Mathf.Abs(enemy.position.y - player.position.y) < 3f)
+        if (enemy != null && enemy.gameObject.activeInHierarchy && OnMyFloor(enemy.position))
             yield return enemy;
 
         Transform lost = overheat != null ? overheat.LostCamera : null;
+        // câmera perdida e ponto de entrega são guias de caminho: aparecem de qualquer andar
         if (lost != null)
             yield return lost;
 
@@ -696,14 +720,14 @@ public class RadarDevice : MonoBehaviour
             yield return DeliveryPoint.Instance.transform;
 
         foreach (PhotoLocation loc in PhotoLocation.All)
-            if (loc != null && !loc.Photographed && Mathf.Abs(loc.transform.position.y - player.position.y) < 3.5f)
+            if (loc != null && !loc.Photographed && OnMyFloor(loc.transform.position))
                 yield return loc.transform;
 
         foreach (Transform tape in tapes)
-            if (tape != null && tape.gameObject.activeInHierarchy && Mathf.Abs(tape.position.y - player.position.y) < 3f)
+            if (tape != null && tape.gameObject.activeInHierarchy && OnMyFloor(tape.position))
                 yield return tape;
 
-        if (LorePC.ShowOnRadar && Mathf.Abs(LorePC.Instance.transform.position.y - player.position.y) < 3.5f)
+        if (LorePC.ShowOnRadar && OnMyFloor(LorePC.Instance.transform.position))
             yield return LorePC.Instance.transform;
     }
 
