@@ -25,6 +25,16 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("Apertar espaco um pouco antes de pousar ainda pula.")]
     public float jumpBuffer = 0.12f;
 
+    [Header("Agachar")]
+    [Tooltip("Altura do CharacterController agachado, em fracao da altura em pe.")]
+    [Range(0.3f, 0.9f)] public float crouchHeightFactor = 0.55f;
+    public float crouchSpeed = 1.8f;
+    [Tooltip("Velocidade da transicao em pe <-> agachado.")]
+    public float crouchTransitionSpeed = 7f;
+    [Range(0f, 1f)] public float volumePassoAgachado = 0.3f;
+    [Tooltip("Multiplica o alcance em que o inimigo ouve os passos.")]
+    [Range(0f, 1f)] public float crouchHearFactor = 0.35f;
+
     [Header("Mouse")]
     public float mouseSensitivity = 2f;
 
@@ -57,6 +67,7 @@ public class PlayerMovement : MonoBehaviour
     public float MoveBlend { get; private set; }
 
     public bool IsSprinting { get; private set; }
+    public bool IsCrouching { get; private set; }
     public Vector2 LookDelta { get; private set; }
     public float LandingOffset => landOffset;
 
@@ -82,6 +93,10 @@ public class PlayerMovement : MonoBehaviour
     private float sensitivityFactor = 1f;
 
     private Vector3 cameraStartPosition;
+    private float standHeight;
+    private Vector3 standCenter;
+    private float crouchBlend;
+    private readonly RaycastHit[] headHits = new RaycastHit[8];
     private ItemColetavel itemPerto;
 
     private void Start()
@@ -94,6 +109,12 @@ public class PlayerMovement : MonoBehaviour
 
         if (cameraTransform != null)
             cameraStartPosition = cameraTransform.localPosition;
+
+        if (controller != null)
+        {
+            standHeight = controller.height;
+            standCenter = controller.center;
+        }
 
         RefreshSensitivity();
     }
@@ -121,9 +142,11 @@ public class PlayerMovement : MonoBehaviour
         if (grounded)
             lastGroundedTime = Time.time;
 
-        bool sprinting = GameInput.Held(GameInput.Sprint) && input.y > 0.1f && grounded && PlayerStamina.CanSprint;
+        UpdateCrouch(dt);
+
+        bool sprinting = !IsCrouching && GameInput.Held(GameInput.Sprint) && input.y > 0.1f && grounded && PlayerStamina.CanSprint;
         IsSprinting = sprinting;
-        float targetSpeed = sprinting ? sprintSpeed : moveSpeed;
+        float targetSpeed = sprinting ? sprintSpeed : Mathf.Lerp(moveSpeed, crouchSpeed, crouchBlend);
 
         if (!grounded && wasGrounded && airSpeed <= 0f)
             airSpeed = new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
@@ -140,7 +163,7 @@ public class PlayerMovement : MonoBehaviour
         if (grounded && yVelocity < 0f)
             yVelocity = -2f;
 
-        if (GameInput.Pressed(GameInput.Jump))
+        if (GameInput.Pressed(GameInput.Jump) && !IsCrouching)
             jumpPressedTime = Time.time;
 
         if (Time.time - jumpPressedTime <= jumpBuffer && Time.time - lastGroundedTime <= coyoteTime)
@@ -194,6 +217,55 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // Segurar a tecla agacha; ao soltar so levanta se tiver espaco em cima da cabeca.
+    private void UpdateCrouch(float dt)
+    {
+        if (controller == null || standHeight <= 0f)
+            return;
+
+        bool want = GameInput.Held(GameInput.Crouch);
+        if (want)
+            IsCrouching = true;
+        else if (IsCrouching && CanStand())
+            IsCrouching = false;
+
+        float target = IsCrouching ? 1f : 0f;
+        if (Mathf.Approximately(crouchBlend, target))
+            return;
+
+        float next = Mathf.MoveTowards(crouchBlend, target, crouchTransitionSpeed * dt);
+        float crouchHeight = Mathf.Max(standHeight * crouchHeightFactor, controller.radius * 2f + 0.01f);
+        float height = Mathf.Lerp(standHeight, crouchHeight, Mathf.SmoothStep(0f, 1f, next));
+        if (height > controller.height && !CanGrowTo(height))
+            return;
+
+        crouchBlend = next;
+        controller.height = height;
+        // Mantem os pes no chao: o centro desce metade do que a capsula encolheu.
+        controller.center = standCenter - Vector3.up * ((standHeight - height) * 0.5f);
+    }
+
+    private bool CanStand() => CanGrowTo(standHeight);
+
+    private bool CanGrowTo(float height)
+    {
+        float grow = height - controller.height;
+        if (grow <= 0.001f)
+            return true;
+
+        float scale = Mathf.Abs(transform.lossyScale.y);
+        float radius = controller.radius * 0.95f * scale;
+        Vector3 top = transform.TransformPoint(controller.center + Vector3.up * (controller.height * 0.5f - controller.radius));
+        int n = Physics.SphereCastNonAlloc(top, radius, Vector3.up, headHits, (grow + controller.skinWidth) * scale, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            if (headHits[i].collider.transform.IsChildOf(transform))
+                continue;
+            return false;
+        }
+        return true;
+    }
+
     public void ResetMotion()
     {
         yVelocity = 0f;
@@ -240,7 +312,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        float stride = sprinting ? sprintStride : walkStride;
+        float stride = sprinting ? sprintStride : Mathf.Lerp(walkStride, walkStride * 0.8f, crouchBlend);
         stepDistance += speed * dt;
         StepPhase += speed * dt / stride;
 
@@ -248,7 +320,7 @@ public class PlayerMovement : MonoBehaviour
         if (step != stepCount)
         {
             stepCount = step;
-            PlayFootstep(sprinting ? volumePassoCorrendo : volumePassoAndando);
+            PlayFootstep(sprinting ? volumePassoCorrendo : IsCrouching ? volumePassoAgachado : volumePassoAndando);
         }
     }
 
@@ -293,6 +365,8 @@ public class PlayerMovement : MonoBehaviour
 
         bobWeight = Mathf.MoveTowards(bobWeight, MoveBlend, dt * 3f);
         float amount = Mathf.Lerp(bobWalk, bobSprint, sprinting ? 1f : 0f) * bobWeight * GameSettings.BobScale;
+        amount *= Mathf.Lerp(1f, 0.6f, crouchBlend);
+        float crouchDrop = controller != null && standHeight > 0f ? standHeight - controller.height : 0f;
 
         float phase = StepPhase - Mathf.Floor(StepPhase);
         float vertical = -amount * (0.5f + 0.5f * Mathf.Cos(phase * Mathf.PI * 2f));
@@ -313,7 +387,7 @@ public class PlayerMovement : MonoBehaviour
         if (float.IsNaN(landOffset) || float.IsInfinity(landOffset))
             landOffset = landVelocity = 0f;
 
-        cameraTransform.localPosition = cameraStartPosition + new Vector3(lateral, vertical + breath + landOffset, 0f);
+        cameraTransform.localPosition = cameraStartPosition + new Vector3(lateral, vertical + breath + landOffset - crouchDrop, 0f);
 
         float rollTarget = -input.x * strafeRoll + side * stepRoll * bobWeight;
         rollCurrent = Mathf.Lerp(rollCurrent, rollTarget, 1f - Mathf.Exp(-8f * dt));

@@ -90,8 +90,8 @@ public class TemporalEraserController : MonoBehaviour
     private float fleeUntil, rageUntil, nextFleePath;
     public bool IsFleeing => Time.time < fleeUntil;
     public bool IsEnraged => Time.time < rageUntil;
-    public void Flee(float seconds) { fleeUntil = Time.time + seconds; nextFleePath = 0f; }
-    public void Enrage(float seconds) { rageUntil = Time.time + seconds; fleeUntil = 0f; }
+    public void Flee(float seconds) { StopAdmiring(); fleeUntil = Time.time + seconds; nextFleePath = 0f; }
+    public void Enrage(float seconds) { StopAdmiring(); rageUntil = Time.time + seconds; fleeUntil = 0f; }
     public void ClearPeeStates() { fleeUntil = 0f; rageUntil = 0f; wasFleeing = false; }
 
     private bool FindFleePoint(out Vector3 best)
@@ -158,6 +158,7 @@ public class TemporalEraserController : MonoBehaviour
 
     public void Stun(float seconds)
     {
+        StopAdmiring();
         stunnedUntil = Time.time + seconds;
         sightTimer = 0f;
         if (player != null)
@@ -206,11 +207,110 @@ public class TemporalEraserController : MonoBehaviour
 
     public void HearNoise(Vector3 position, float radius)
     {
-        if (!isActiveAndEnabled || IsFleeing || currentState == State.Chasing) return;
+        if (!isActiveAndEnabled || IsFleeing || currentState == State.Chasing || admiring) return;
         if (Vector3.Distance(transform.position, position) > radius) return;
         lastKnownPlayerPosition = position;
         lastSeenTime = Time.time;
         StartSearching();
+    }
+
+    // ---------- easter egg: para e fica admirando o Miguel depois da foto ----------
+    [Header("Admirar o Miguel")]
+    [SerializeField] private float admireRange = 22f;
+    [SerializeField] private Vector2 admireSeconds = new Vector2(7f, 11f);
+    [SerializeField, Range(0f, 1f)] private float admireChance = 0.6f;
+    [SerializeField] private float admireCooldown = 240f;
+    [Tooltip("Distraído, demora mais para notar o jogador.")]
+    [SerializeField] private float admireReactionMultiplier = 2.5f;
+    private bool admiring, admireArrived;
+    private Vector3 admireTarget;
+    private float admireDuration, admireUntil, admireGiveUpAt, nextAdmireAllowed;
+
+    public bool IsAdmiring => admiring;
+
+    // Chamado quando o jogador fotografa o Miguel. Só acontece se ele estiver perto, sem
+    // perseguir, e não toda vez (chance + cooldown). force = ignora chance/cooldown/distância (debug).
+    public bool TryAdmire(Vector3 target, bool force = false)
+    {
+        if (!isActiveAndEnabled || agent == null || !agent.isOnNavMesh) return false;
+        if (admiring || currentState == State.Chasing || IsStunned || IsFleeing || IsEnraged || Time.time < activateAt) return false;
+        if (!force)
+        {
+            if (Time.time < nextAdmireAllowed) return false;
+            if (Vector3.Distance(transform.position, target) > admireRange) return false;
+            nextAdmireAllowed = Time.time + admireCooldown * 0.25f; // falhou na sorte: espera um pouco
+            if (Random.value > admireChance) return false;
+        }
+
+        // um ponto no chão perto do Miguel, de onde dá para olhar para ele
+        Vector3 toEnemy = transform.position - target;
+        toEnemy.y = 0f;
+        Vector3 stand = target + (toEnemy.sqrMagnitude > 0.01f ? toEnemy.normalized : -transform.forward) * 2.2f;
+        if (!NavMesh.SamplePosition(stand, out NavMeshHit hit, 3f, NavMesh.AllAreas) &&
+            !NavMesh.SamplePosition(target, out hit, 4f, NavMesh.AllAreas))
+            return false;
+
+        admiring = true;
+        admireArrived = false;
+        admireTarget = target;
+        admireDuration = Random.Range(admireSeconds.x, admireSeconds.y);
+        admireGiveUpAt = Time.time + 20f;
+        nextAdmireAllowed = Time.time + admireCooldown;
+        sightTimer = 0f;
+        currentState = State.Roaming;
+        agent.speed = roamingSpeed;
+        agent.isStopped = false;
+        agent.SetDestination(hit.position);
+        return true;
+    }
+
+    private void StopAdmiring()
+    {
+        admiring = false;
+        admireArrived = false;
+    }
+
+    // true = cuidou do frame inteiro.
+    private bool UpdateAdmiring(bool sees)
+    {
+        if (!admiring) return false;
+
+        if (Notice(sees, reactionTime * admireReactionMultiplier))
+        {
+            StopAdmiring();
+            StartChasing();
+            return true;
+        }
+
+        if (!admireArrived)
+        {
+            if (HasReachedDestination() || Time.time > admireGiveUpAt)
+            {
+                admireArrived = true;
+                admireUntil = Time.time + admireDuration;
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero;
+            }
+            else
+            {
+                UpdateRotation();
+                UpdateStuck();
+                return true;
+            }
+        }
+
+        // parado, virado para o Miguel
+        Vector3 look = admireTarget - transform.position;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look.normalized, Vector3.up), turnSpeed * 0.5f * Time.deltaTime);
+
+        if (Time.time >= admireUntil)
+        {
+            StopAdmiring();
+            ReturnToRoaming();
+        }
+        return true;
     }
 
     [Header("Caca")]
@@ -288,6 +388,10 @@ public class TemporalEraserController : MonoBehaviour
             return;
 
         bool sees = vision.CanSeePlayer() || IsEnraged;
+
+        // admirando o Miguel: não ouve passos, e demora mais para notar o jogador
+        if (UpdateAdmiring(sees))
+            return;
 
         if (!sees && currentState != State.Chasing && Hears())
         {
@@ -627,6 +731,7 @@ public class TemporalEraserController : MonoBehaviour
         activateAt = Time.time + wakeDelay;
         sightTimer = 0f;
         stunnedUntil = 0f;
+        StopAdmiring();
 
         if (agent.isOnNavMesh)
         {
@@ -753,6 +858,8 @@ public class TemporalEraserController : MonoBehaviour
             return false;
 
         float range = playerMovement.IsSprinting ? hearSprint : hearWalk;
+        // Agachado o passo quase nao faz barulho: so ouve bem de perto.
+        if (playerMovement.IsCrouching) range *= playerMovement.crouchHearFactor;
         Vector3 d = player.position - transform.position;
         return Mathf.Abs(d.y) < 2.5f && d.sqrMagnitude < range * range;
     }

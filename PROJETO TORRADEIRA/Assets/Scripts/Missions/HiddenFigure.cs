@@ -18,6 +18,8 @@ public class HiddenFigure : MonoBehaviour
             Vector3 v = cam.WorldToViewportPoint(f.rend.bounds.center);
             if (v.z <= 0f || v.x < 0.05f || v.x > 0.95f || v.y < 0.05f || v.y > 0.95f) continue;
             Achievements.Unlock("photo_miguel", "Olá, Miguel");
+            TemporalEraserController enemy = FindFirstObjectByType<TemporalEraserController>();
+            if (enemy != null) enemy.TryAdmire(f.transform.position);
             return;
         }
     }
@@ -73,9 +75,31 @@ public class HiddenFigure : MonoBehaviour
                 new Conversation.Line(Speaker.Scientist, "Como ele foi parar aí?!", 2) },
     };
 
+    // Fala rara: o jogador reconhece o Miguel e o cientista confirma (a Fernanda contou).
+    private const float RareTakeChance = 0.12f;
+    private static readonly Conversation.Line[] RareTake =
+    {
+        new Conversation.Line(Speaker.Player, "Peraí... esse é o Miguel do lovebombing?"),
+        new Conversation.Line(Speaker.Scientist, "Ele mesmo. A Fernanda contou tudo pra gente.", 1),
+        new Conversation.Line(Speaker.Scientist, "Não elogia ele. Ele começa a mandar flores.", 2),
+    };
+
+    // Debug: toca direto a fala rara do lovebombing.
+    public static void PlayRareTake()
+    {
+        var script = new Conversation.Line[RareTake.Length + 1];
+        script[0] = new Conversation.Line(Speaker.Player, "MIGUEL?!");
+        RareTake.CopyTo(script, 1);
+        Conversation.Play(script, 0.1f);
+    }
+
+    public static HiddenFigure First => all.Count > 0 ? all[0] : null;
+
     private static void React()
     {
-        Conversation.Line[] take = ScientistTakes[Random.Range(0, ScientistTakes.Length)];
+        Conversation.Line[] take = Random.value < RareTakeChance
+            ? RareTake
+            : ScientistTakes[Random.Range(0, ScientistTakes.Length)];
         var script = new Conversation.Line[take.Length + 1];
         script[0] = new Conversation.Line(Speaker.Player, "MIGUEL?!");
         take.CopyTo(script, 1);

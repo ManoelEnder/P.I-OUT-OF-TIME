@@ -7,14 +7,14 @@ public static class GameInput
     private const string SaveKey = "Opt_Bindings";
     private static InputActionMap map;
 
-    public static InputAction Move, Look, Sprint, Jump, Interact, CameraToggle, Shoot, Zoom, Album, Throw, Tapes,
+    public static InputAction Move, Look, Sprint, Jump, Crouch, Interact, CameraToggle, Shoot, Zoom, Album, Throw, Tapes,
                                Missions, Flashlight, Radar, Pause, Pee, Delete, Confirm, Cancel;
 
     public static readonly (string label, string action)[] Rebindable =
     {
         ("Interagir", "Interact"), ("Abrir/fechar visor", "Camera"), ("Tirar foto", "Shoot"), ("Álbum", "Album"), ("Missões", "Missions"),
         ("Lanterna", "Flashlight"), ("Levantar radar", "Radar"), ("Correr", "Sprint"),
-        ("Pular", "Jump"), ("Arremessar", "Throw"),
+        ("Pular", "Jump"), ("Agachar", "Crouch"), ("Arremessar", "Throw"),
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -36,6 +36,7 @@ public static class GameInput
 
         Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
         Jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
+        Crouch = Button("Crouch", "<Keyboard>/leftCtrl", "<Gamepad>/buttonEast");
         Interact = Button("Interact", "<Mouse>/leftButton", "<Gamepad>/buttonWest");
         CameraToggle = Button("Camera", "<Keyboard>/c", "<Gamepad>/leftShoulder");
         Shoot = Button("Shoot", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
@@ -185,6 +186,7 @@ public static class GameInput
         Add("WASD", "Mover");
         Add(BindingText("Sprint", false), "Correr");
         Add(BindingText("Jump", false), "Pular");
+        Add(BindingText("Crouch", false), "Agachar");
         Add("MOUSE", "Olhar");
         Add(BindingText("Camera", false), "Abrir/fechar visor");
         Add(BindingText("Shoot", false), "Tirar foto (visor)");

@@ -26,6 +26,8 @@ public class DebugCheats : MonoBehaviour
         if (k.f8Key.wasPressedThisFrame) EnemyBehindPlayer();
         if (k.f9Key.wasPressedThisFrame) KillPlayer();
         if (k.f10Key.wasPressedThisFrame) SkipIntro();
+        if (k.f11Key.wasPressedThisFrame) TestLovebombing();
+        if (k.f12Key.wasPressedThisFrame) EnemyAdmireMiguel();
     }
 
     private void Say(string s)
@@ -78,6 +80,29 @@ public class DebugCheats : MonoBehaviour
         DefeatController d = FindFirstObjectByType<DefeatController>();
         if (d != null) d.TriggerDefeat();
         Say("derrota forcada");
+    }
+
+    private void TestLovebombing()
+    {
+        if (Conversation.Running) { Say("conversa ja rodando"); return; }
+        HiddenFigure.PlayRareTake();
+        Say("falas do lovebombing");
+    }
+
+    // Leva o inimigo para perto do Miguel e força ele a ficar admirando (sem chance/cooldown).
+    private void EnemyAdmireMiguel()
+    {
+        TemporalEraserController e = FindFirstObjectByType<TemporalEraserController>();
+        HiddenFigure miguel = HiddenFigure.First;
+        if (e == null || miguel == null) { Say("sem inimigo ou sem Miguel na cena"); return; }
+        Vector3 near = miguel.transform.position + Random.insideUnitSphere * 8f;
+        if (NavMesh.SamplePosition(near, out NavMeshHit hit, 6f, NavMesh.AllAreas))
+        {
+            NavMeshAgent agent = e.GetComponent<NavMeshAgent>();
+            if (agent != null) agent.Warp(hit.position);
+        }
+        e.ActivateNow();
+        Say(e.TryAdmire(miguel.transform.position, true) ? "enemy admirando o Miguel" : "enemy ocupado (perseguindo/atordoado)");
     }
 
     private void SkipIntro()

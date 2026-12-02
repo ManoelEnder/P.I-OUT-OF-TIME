@@ -30,7 +30,20 @@ public class MusicManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
-        if (instance != null || !IsMusicScene(SceneManager.GetActiveScene().name)) return;
+        EnsureFor(SceneManager.GetActiveScene().name);
+        // Cria tambem quando o jogo comecou numa cena sem musica (ex.: Principal) e depois chega no menu.
+        SceneManager.sceneLoaded -= OnAnySceneLoaded;
+        SceneManager.sceneLoaded += OnAnySceneLoaded;
+    }
+
+    private static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Single) EnsureFor(scene.name);
+    }
+
+    private static void EnsureFor(string sceneName)
+    {
+        if (instance != null || !IsMusicScene(sceneName)) return;
         new GameObject("MusicManager").AddComponent<MusicManager>();
     }
 
@@ -83,7 +96,9 @@ public class MusicManager : MonoBehaviour
     private void PlayFor(string sceneName, float duration)
     {
         string track = TrackFor(sceneName);
-        if (track == currentTrack && (track == null || current.isPlaying)) return;
+        // Se o fade para essa faixa ja esta rodando (comecou no LoadingScreen), nao reinicia:
+        // reiniciar trocava para a fonte parada e o menu ficava mudo depois de uma cena sem musica.
+        if (track == currentTrack && (track == null || fadeCoroutine != null || current.isPlaying)) return;
         FadeTo(track, duration);
     }
 
@@ -114,6 +129,13 @@ public class MusicManager : MonoBehaviour
         {
             to = current;
             from = null;
+            if (!to.isPlaying)
+            {
+                to.clip = Load(track);
+                to.volume = 0f;
+                level = 0f;
+                if (to.clip != null) to.Play();
+            }
         }
         currentTrack = track;
         float fromStart = from != null ? from.volume : 0f;
