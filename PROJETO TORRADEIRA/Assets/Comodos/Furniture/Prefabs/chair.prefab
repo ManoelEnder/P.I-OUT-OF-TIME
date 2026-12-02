@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 6367500355248394995}
   - component: {fileID: 8066576142843125078}
   - component: {fileID: 5194562466207426972}
-  - component: {fileID: 8084959021468042000}
-  - component: {fileID: 1446260872198334098}
+  - component: {fileID: 3637726212346798758}
   m_Layer: 0
   m_Name: chair
   m_TagString: Untagged
@@ -91,8 +90,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &8084959021468042000
-MeshCollider:
+--- !u!65 &3637726212346798758
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,26 +108,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -6264831526926562434, guid: a65804b782e378e46a402e06983b7be4, type: 3}
---- !u!205 &1446260872198334098
-LODGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5987033754838845513}
-  serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 0.69066685, z: 0}
-  m_Size: 1.3854946
-  m_FadeMode: 0
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
-  m_LODs:
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 5194562466207426972}
-  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7078738, y: 1.3854946, z: 0.7843061}
+  m_Center: {x: 0, y: 0.69066685, z: 0}

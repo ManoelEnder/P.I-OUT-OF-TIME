@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 1157871478893653756}
   - component: {fileID: 2863812642928861529}
   - component: {fileID: 25536316990870931}
-  - component: {fileID: 4071246690780413727}
-  - component: {fileID: 8038384426818143450}
+  - component: {fileID: 9205132600780164256}
   m_Layer: 0
   m_Name: MetalTable
   m_TagString: Untagged
@@ -91,8 +90,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &4071246690780413727
-MeshCollider:
+--- !u!65 &9205132600780164256
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,26 +108,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4615220794530784993, guid: 1c77c68a06728d143a0320dfcc126c48, type: 3}
---- !u!205 &8038384426818143450
-LODGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1970964019002176582}
-  serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 0.31863022, z: 0}
-  m_Size: 1.4633789
-  m_FadeMode: 0
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
-  m_LODs:
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 25536316990870931}
-  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4633789, y: 0.6275253, z: 0.8931885}
+  m_Center: {x: 0, y: 0.31863022, z: 0}

@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 3107108606467818257}
   - component: {fileID: 2067558249285930164}
   - component: {fileID: 4275470807675517054}
-  - component: {fileID: 247916105608368882}
-  - component: {fileID: 3710345806543340432}
+  - component: {fileID: 3960472014620524552}
   m_Layer: 0
   m_Name: Fotel3
   m_TagString: Untagged
@@ -91,8 +90,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &247916105608368882
-MeshCollider:
+--- !u!65 &3960472014620524552
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,26 +108,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -4414309498750580773, guid: 89f0d4d8bf7c4b842a84a56a9f585be1, type: 3}
---- !u!205 &3710345806543340432
-LODGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2329903055860046251}
-  serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 0.7309765, z: 0}
-  m_Size: 1.4584786
-  m_FadeMode: 0
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
-  m_LODs:
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 4275470807675517054}
-  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.3767792, y: 1.4584786, z: 1.3530121}
+  m_Center: {x: 0, y: 0.7309765, z: 0}

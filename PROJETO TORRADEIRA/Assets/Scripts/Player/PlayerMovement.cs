@@ -396,6 +396,13 @@ public class PlayerMovement : MonoBehaviour
         cameraTransform.localRotation = Quaternion.Euler(xRotation + pitchDip, 0f, rollCurrent);
     }
 
+    // CharacterController não empurra Rigidbody sozinho: caixas e livros se mexem ao esbarrar/pisar.
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.rigidbody != null)
+            PhysicsProp.PushFromPlayer(hit, controller.velocity);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         ItemColetavel item = other.GetComponentInParent<ItemColetavel>();

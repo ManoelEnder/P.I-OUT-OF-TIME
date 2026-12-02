@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 9089259689788654273}
   - component: {fileID: 5299701101710167396}
   - component: {fileID: 7955790553172326830}
-  - component: {fileID: 6218878676915786530}
-  - component: {fileID: 8853520841020892227}
+  - component: {fileID: 8559028254384792646}
   m_Layer: 0
   m_Name: Closet3
   m_TagString: Untagged
@@ -91,8 +90,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &6218878676915786530
-MeshCollider:
+--- !u!65 &8559028254384792646
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,26 +108,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -395698937610538441, guid: 924fa25af5f31b14abb039f25dab6ec9, type: 3}
---- !u!205 &8853520841020892227
-LODGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8460109943172831355}
-  serializedVersion: 2
-  m_LocalReferencePoint: {x: 0.016544342, y: 0.56895465, z: 2.4855042}
-  m_Size: 1.154205
-  m_FadeMode: 0
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
-  m_LODs:
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 7955790553172326830}
-  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.66664886, y: 1.154205, z: 0.5248871}
+  m_Center: {x: 0.016544342, y: 0.56895465, z: 2.4855042}

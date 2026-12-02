@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 543925185382765141}
   - component: {fileID: 3468812427761540592}
   - component: {fileID: 1713414941538462010}
-  - component: {fileID: 3450326457003312054}
-  - component: {fileID: 1829159130034015848}
+  - component: {fileID: 5648064550118623814}
   m_Layer: 0
   m_Name: DoubleSeat
   m_TagString: Untagged
@@ -91,8 +90,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &3450326457003312054
-MeshCollider:
+--- !u!65 &5648064550118623814
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,26 +108,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 8194138360936654563, guid: ec9c5369886554146884f6bfca7662cc, type: 3}
---- !u!205 &1829159130034015848
-LODGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 920908881386834159}
-  serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 0.806242, z: 0}
-  m_Size: 2.527359
-  m_FadeMode: 0
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
-  m_LODs:
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 1713414941538462010}
-  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.527359, y: 1.6215248, z: 1.5042801}
+  m_Center: {x: 0, y: 0.806242, z: 0}
