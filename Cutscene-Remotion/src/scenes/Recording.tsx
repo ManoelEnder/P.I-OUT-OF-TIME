@@ -3,6 +3,7 @@ import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { C, Camera, clamp, rnd, talking, W, H } from "../px";
 import { f, LINES } from "../timeline";
 import { CrtScreen } from "./Flashback";
+import { t as tr } from "../i18n";
 
 type Pt = [number, number];
 type Pose = { at: number; l: Pt; r: Pt };
@@ -263,7 +264,7 @@ export const EndingScene: React.FC = () => {
         {t >= 14 && t < 20 && <rect x={W / 2 - 1} y={H / 2 - 1} width={2} height={2} fill={C.white} />}
       </svg>
       <div style={{ position: "absolute", top: 160, width: W, textAlign: "center", fontFamily: "VCR", fontSize: 20, color: C.paper, opacity: objective }}>
-        Recupere as peças e reconstrua o protótipo
+        {tr("Recupere as peças e reconstrua o protótipo")}
       </div>
     </>
   );

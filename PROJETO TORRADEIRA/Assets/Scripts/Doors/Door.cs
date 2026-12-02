@@ -226,17 +226,24 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
         }
     }
 
+    private static readonly Collider[] overlapBuffer = new Collider[16];
+
+    // A porta não pode entrar no jogador: se entrasse, o CharacterController o expulsaria com força.
+    // (ComputePenetration não funciona com CharacterController, então o teste é uma cápsula do tamanho dele.)
     private bool OverlapsPlayer()
     {
-        if (playerController == null || doorColliders == null) return false;
+        if (playerController == null || doorColliders == null || !playerController.enabled) return false;
         Transform pt = playerController.transform;
-        foreach (Collider c in doorColliders)
-        {
-            if (c == null || !c.enabled || c.isTrigger) continue;
-            if (Physics.ComputePenetration(c, c.transform.position, c.transform.rotation,
-                    playerController, pt.position, pt.rotation, out _, out float dist) && dist > 0.001f)
-                return true;
-        }
+        Vector3 scale = pt.lossyScale;
+        float radius = playerController.radius * Mathf.Max(scale.x, scale.z) + 0.06f;
+        float height = Mathf.Max(playerController.height * scale.y, radius * 2f);
+        Vector3 center = pt.TransformPoint(playerController.center);
+        Vector3 half = pt.up * (height * 0.5f - radius);
+        Physics.SyncTransforms();
+        int n = Physics.OverlapCapsuleNonAlloc(center + half, center - half, radius, overlapBuffer, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            foreach (Collider c in doorColliders)
+                if (c == overlapBuffer[i] && c.enabled && !c.isTrigger) return true;
         return false;
     }
 }

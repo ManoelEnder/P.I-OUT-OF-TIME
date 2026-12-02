@@ -17,7 +17,7 @@ public class RadarDevice : MonoBehaviour
 
     private const int DeviceW = 80, DeviceH = 96, Scale = 5;
     private const int ScreenX = 13, ScreenY = 37, ScreenW = 54, ScreenH = 40;
-    private const int TexW = 108, TexH = 80;
+    private const int TexW = 216, TexH = 160;
     private const float CellSize = 0.5f;
 
     // Tela de fósforo verde, norte sempre para cima (o mapa não gira, só a seta do jogador).
@@ -418,14 +418,38 @@ public class RadarDevice : MonoBehaviour
             exploredByFloor[key] = explored;
         }
 
+        stairs = new bool[gridW * gridH];
         NavMeshTriangulation tri = cachedTri;
         for (int t = 0; t < tri.indices.Length; t += 3)
         {
             Vector3 a = tri.vertices[tri.indices[t]], b = tri.vertices[tri.indices[t + 1]], c = tri.vertices[tri.indices[t + 2]];
-            if (Mathf.Abs((a.y + b.y + c.y) / 3f - y) > 1.6f)
+            Vector3 n = Vector3.Cross(b - a, c - a);
+            bool sloped = n.sqrMagnitude > 1e-8f && Mathf.Abs(n.normalized.y) < 0.95f;
+            if (sloped)
+            {
+                // rampa/escada: entra se encosta neste andar (desce ou sobe a partir dele)
+                float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
+                if (lo > y + 2.2f || hi < y - 2.2f) continue;
+            }
+            else if (Mathf.Abs((a.y + b.y + c.y) / 3f - y) > 1.6f)
                 continue;
-            FillTriangle(ToCell(a), ToCell(b), ToCell(c));
+            FillTriangle(ToCell(a), ToCell(b), ToCell(c), sloped);
         }
+
+        // fecha buracos de uma célula (triângulos finos de escada deixavam listras)
+        for (int pass = 0; pass < 2; pass++)
+            for (int gy = 1; gy < gridH - 1; gy++)
+                for (int gx = 1; gx < gridW - 1; gx++)
+                {
+                    int i = gy * gridW + gx;
+                    if (walk[i]) continue;
+                    int around = (walk[i + 1] ? 1 : 0) + (walk[i - 1] ? 1 : 0) + (walk[i + gridW] ? 1 : 0) + (walk[i - gridW] ? 1 : 0);
+                    if (around >= 3)
+                    {
+                        walk[i] = true;
+                        stairs[i] = stairs[i + 1] || stairs[i - 1] || stairs[i + gridW] || stairs[i - gridW];
+                    }
+                }
 
         for (int gy = 0; gy < gridH; gy++)
             for (int gx = 0; gx < gridW; gx++)
@@ -447,7 +471,10 @@ public class RadarDevice : MonoBehaviour
         return gx >= 0 && gy >= 0 && gx < gridW && gy < gridH && walk[gy * gridW + gx];
     }
 
-    private void FillTriangle(Vector2 a, Vector2 b, Vector2 c)
+    private bool[] stairs;
+    private static readonly Vector2[] CellSamples = { new Vector2(0.5f, 0.5f), new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.15f), new Vector2(0.15f, 0.85f), new Vector2(0.85f, 0.85f) };
+
+    private void FillTriangle(Vector2 a, Vector2 b, Vector2 c, bool sloped)
     {
         int minX = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x))));
         int maxX = Mathf.Min(gridW - 1, Mathf.CeilToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x))));
@@ -460,11 +487,21 @@ public class RadarDevice : MonoBehaviour
         for (int y = minY; y <= maxY; y++)
             for (int x = minX; x <= maxX; x++)
             {
-                Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
-                float w0 = ((b.x - p.x) * (c.y - p.y) - (b.y - p.y) * (c.x - p.x)) / area;
-                float w1 = ((c.x - p.x) * (a.y - p.y) - (c.y - p.y) * (a.x - p.x)) / area;
-                if (w0 >= -0.05f && w1 >= -0.05f && 1f - w0 - w1 >= -0.05f)
-                    walk[y * gridW + x] = true;
+                // a célula conta se qualquer um de 5 pontos dela cai no triângulo
+                foreach (Vector2 o in CellSamples)
+                {
+                    Vector2 p = new Vector2(x + o.x, y + o.y);
+                    float w0 = ((b.x - p.x) * (c.y - p.y) - (b.y - p.y) * (c.x - p.x)) / area;
+                    float w1 = ((c.x - p.x) * (a.y - p.y) - (c.y - p.y) * (a.x - p.x)) / area;
+                    if (w0 >= -0.02f && w1 >= -0.02f && 1f - w0 - w1 >= -0.02f)
+                    {
+                        int i = y * gridW + x;
+                        if (sloped && !walk[i]) stairs[i] = true;
+                        else if (!sloped) stairs[i] = false;
+                        walk[i] = true;
+                        break;
+                    }
+                }
             }
     }
 
@@ -487,32 +524,34 @@ public class RadarDevice : MonoBehaviour
     }
 
     // ---------- desenho ----------
-    private float Radius => TexH * 0.5f - 2f;
-    private float PixelsPerMeter => Radius / rangeMeters;
-    private Vector2 Center => new Vector2(TexW * 0.5f, TexH * 0.5f);
+    // Tela cheia, o mapa gira com a câmera: para onde o jogador olha é sempre "para cima".
+    private static readonly Color32 StairA = new Color32(40, 92, 56, 255);
+    private static readonly Color32 StairB = new Color32(20, 52, 31, 255);
+    private float PixelsPerMeter => TexW / (rangeMeters * 2f);
+    private Vector2 Center => new Vector2(TexW * 0.5f, TexH * 0.38f);
+    private float yawCos = 1f, yawSin;
 
     private void DrawScreen()
     {
         float ppm = PixelsPerMeter;
         Vector2 center = Center;
-        float radius = Radius;
-        float r2 = radius * radius;
+        Vector3 fwd = player.forward;
+        float yaw = Mathf.Atan2(fwd.x, fwd.z);
+        float cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
+        yawCos = cos;
+        yawSin = sin;
         float ring = rangeMeters * 0.5f * ppm;
+        float grid = 1f / ppm;
 
         for (int y = 0; y < TexH; y++)
         {
+            float sy = (y + 0.5f - center.y) / ppm;
             for (int x = 0; x < TexW; x++)
             {
-                float dx = x + 0.5f - center.x, dy = y + 0.5f - center.y;
-                float d2 = dx * dx + dy * dy;
-                if (d2 > r2)
-                {
-                    pixels[y * TexW + x] = d2 < (radius + 1.2f) * (radius + 1.2f) ? Ring : Bezel;
-                    continue;
-                }
+                float sx = (x + 0.5f - center.x) / ppm;
+                float wx = player.position.x + sx * cos + sy * sin;
+                float wz = player.position.z - sx * sin + sy * cos;
 
-                float wx = player.position.x + dx / ppm;
-                float wz = player.position.z + dy / ppm;
                 Color32 c = Black;
                 if (walk != null)
                 {
@@ -524,21 +563,23 @@ public class RadarDevice : MonoBehaviour
                         {
                             bool known = explored[i];
                             if (edge[i]) c = known ? Wall : WallUnknown;
+                            else if (known && stairs != null && stairs[i])
+                                c = (((int)Mathf.Floor((wx + wz) * 3f)) & 1) == 0 ? StairA : StairB;
                             else if (known)
-                            {
-                                bool grid = Mathf.Repeat(wx, 4f) < 1f / ppm || Mathf.Repeat(wz, 4f) < 1f / ppm;
-                                c = grid ? GridLine : Floor;
-                            }
+                                c = Mathf.Repeat(wx, 4f) < grid || Mathf.Repeat(wz, 4f) < grid ? GridLine : Floor;
                         }
                     }
                 }
 
-                float dist = Mathf.Sqrt(d2);
-                if (Mathf.Abs(dist - ring) < 0.5f && c.g < Ring.g) c = Ring;
-                // brilho cai suave para a borda, como um tubo de fósforo
-                float edgeFade = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01((dist / radius - 0.7f) / 0.3f));
-                if ((y & 1) == 1) edgeFade *= 0.86f;
-                pixels[y * TexW + x] = new Color32((byte)(c.r * edgeFade), (byte)(c.g * edgeFade), (byte)(c.b * edgeFade), 255);
+                float dx = x + 0.5f - center.x, dy = y + 0.5f - center.y;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                if (Mathf.Abs(dist - ring) < 0.55f && c.g < Ring.g) c = Ring;
+
+                // bordas escurecem um pouco, como um tubo de fósforo; linha sim, linha não mais fraca
+                float ex = Mathf.Min(x, TexW - 1 - x) / (TexW * 0.12f), ey = Mathf.Min(y, TexH - 1 - y) / (TexH * 0.12f);
+                float shade = Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(Mathf.Min(ex, ey)));
+                if ((y & 1) == 1) shade *= 0.88f;
+                pixels[y * TexW + x] = new Color32((byte)(c.r * shade), (byte)(c.g * shade), (byte)(c.b * shade), 255);
             }
         }
 
@@ -549,23 +590,32 @@ public class RadarDevice : MonoBehaviour
         screenTex.Apply(false);
     }
 
+    private Vector2 ToScreen(Vector3 world, Vector2 center, float ppm)
+    {
+        Vector3 d = world - player.position;
+        float lx = d.x * yawCos - d.z * yawSin;
+        float ly = d.x * yawSin + d.z * yawCos;
+        return center + new Vector2(lx, ly) * ppm;
+    }
+
     private void DrawSweepAndBlips(Vector2 center, float ppm)
     {
         float angle = Mathf.Repeat(Time.time / sweepSeconds, 1f) * Mathf.PI * 2f;
-        float radius = Radius;
+        float radius = Mathf.Sqrt(TexW * TexW + TexH * TexH);
 
         for (int k = 0; k < 8; k++)
         {
-            float a = angle - k * 0.045f;
-            float alpha = 0.5f * (1f - k / 8f);
-            for (float r = 2f; r < radius; r += 0.8f)
-                Blend(Mathf.RoundToInt(center.x + Mathf.Sin(a) * r), Mathf.RoundToInt(center.y + Mathf.Cos(a) * r), Sweep, alpha * 0.6f);
+            float a = angle - k * 0.04f;
+            float alpha = 0.45f * (1f - k / 8f);
+            for (float r = 3f; r < radius; r += 0.8f)
+                Blend(Mathf.RoundToInt(center.x + Mathf.Sin(a) * r), Mathf.RoundToInt(center.y + Mathf.Cos(a) * r), Sweep, alpha * 0.5f);
         }
 
         foreach (Transform target in Targets())
         {
-            Vector3 d = target.position - player.position;
-            float bearing = Mathf.Atan2(d.x, d.z);
+            Vector2 p = ToScreen(target.position, center, ppm);
+            Vector2 off = p - center;
+            float bearing = Mathf.Atan2(off.x, off.y);
             if (bearing < 0f)
                 bearing += Mathf.PI * 2f;
 
@@ -582,37 +632,34 @@ public class RadarDevice : MonoBehaviour
 
             float age = pulses.TryGetValue(target, out float start) ? Time.time - start : 99f;
             float fade = age < 1.8f ? 1f - age / 1.8f : 0f;
-            if (persistent) fade = Mathf.Max(fade, 0.45f + 0.15f * Mathf.Sin(Time.time * 4f));
+            if (persistent) fade = Mathf.Max(fade, 0.5f + 0.15f * Mathf.Sin(Time.time * 4f));
             if (fade <= 0.01f) continue;
 
-            Vector2 p = center + new Vector2(d.x, d.z) * ppm;
-            Vector2 off = p - center;
-            bool outside = off.magnitude > radius - 2f;
-            if (outside)
-            {
-                if (!persistent && !isTape) continue;
-                p = center + off.normalized * (radius - 2.5f);
-            }
-
+            bool outside = p.x < 3f || p.y < 3f || p.x > TexW - 4f || p.y > TexH - 4f;
             Color32 color = isEnemy ? EnemyColor : isLost ? LostCameraColor : isPc || isTape ? TapeColor : isPhoto ? PhotoSpotColor : PieceColor;
             if (outside)
             {
-                DrawArrow(p, off.normalized, color, fade);
+                if (!persistent && !isTape) continue;
+                // seta na borda da tela, na direção do alvo
+                Vector2 dir = off.normalized;
+                float tx = dir.x > 0f ? (TexW - 5f - center.x) / dir.x : dir.x < 0f ? (4f - center.x) / dir.x : float.MaxValue;
+                float ty = dir.y > 0f ? (TexH - 5f - center.y) / dir.y : dir.y < 0f ? (4f - center.y) / dir.y : float.MaxValue;
+                DrawArrow(center + dir * Mathf.Min(tx, ty), dir, color, fade);
                 continue;
             }
 
-            int dot = isEnemy || isLost || isGoal || isPc ? 2 : 1;
+            int dot = isEnemy || isLost || isGoal || isPc ? 3 : 2;
             for (int y = -dot; y <= dot; y++)
                 for (int x = -dot; x <= dot; x++)
-                    if (x * x + y * y <= dot * dot + 1)
+                    if (x * x + y * y <= dot * dot)
                         Blend((int)p.x + x, (int)p.y + y, color, fade);
 
             if (age < 0.7f)
             {
-                float ringR = (isEnemy || isGoal || isPc ? 8f : 5f) * Mathf.Clamp01(age / 0.7f);
-                for (int s = 0; s < 28; s++)
+                float ringR = (isEnemy || isGoal || isPc ? 14f : 9f) * Mathf.Clamp01(age / 0.7f);
+                for (int s = 0; s < 40; s++)
                 {
-                    float a = s / 28f * Mathf.PI * 2f;
+                    float a = s / 40f * Mathf.PI * 2f;
                     Blend(Mathf.RoundToInt(p.x + Mathf.Cos(a) * ringR), Mathf.RoundToInt(p.y + Mathf.Sin(a) * ringR), color, (1f - age / 0.7f) * 0.8f);
                 }
             }
@@ -625,14 +672,13 @@ public class RadarDevice : MonoBehaviour
     private void DrawArrow(Vector2 p, Vector2 dir, Color32 color, float alpha)
     {
         Vector2 side = new Vector2(-dir.y, dir.x);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 5; i++)
             for (int j = -i; j <= i; j++)
             {
-                Vector2 q = p - dir * i + side * j * 0.8f;
+                Vector2 q = p - dir * i + side * j * 0.7f;
                 Blend(Mathf.RoundToInt(q.x), Mathf.RoundToInt(q.y), color, alpha);
             }
     }
-
     private IEnumerable<Transform> Targets()
     {
         foreach (Transform piece in pieces)
@@ -668,31 +714,26 @@ public class RadarDevice : MonoBehaviour
         return bearing > from || bearing <= to;
     }
 
-    // Seta do jogador apontando para onde ele olha.
+    // Seta do jogador: fixa, sempre apontando para cima (o mapa é que gira).
     private void DrawPlayer(Vector2 center)
     {
-        Vector3 f = player.forward;
-        Vector2 dir = new Vector2(f.x, f.z);
-        if (dir.sqrMagnitude < 0.001f) dir = Vector2.up;
-        dir.Normalize();
-        Vector2 side = new Vector2(-dir.y, dir.x);
-        Vector2 tip = center + dir * 3.5f, l = center - dir * 2.5f + side * 2.5f, r = center - dir * 2.5f - side * 2.5f, notch = center - dir * 1f;
-        for (int y = -5; y <= 5; y++)
-            for (int x = -5; x <= 5; x++)
+        Vector2 dir = Vector2.up, side = Vector2.right;
+        Vector2 tip = center + dir * 6f, l = center - dir * 4f + side * 4.5f, r = center - dir * 4f - side * 4.5f, notch = center - dir * 1.5f;
+        for (int y = -7; y <= 7; y++)
+            for (int x = -7; x <= 7; x++)
             {
                 Vector2 p = new Vector2(center.x + x + 0.5f, center.y + y + 0.5f);
                 if (InTri(p, tip, l, notch) || InTri(p, tip, notch, r))
                     Blend((int)center.x + x, (int)center.y + y, PieceColor, 1f);
             }
         // cone de visão bem fraco
-        for (float a = -0.5f; a <= 0.5f; a += 0.08f)
+        for (float a = -0.5f; a <= 0.5f; a += 0.04f)
         {
-            Vector2 d = new Vector2(dir.x * Mathf.Cos(a) - dir.y * Mathf.Sin(a), dir.x * Mathf.Sin(a) + dir.y * Mathf.Cos(a));
-            for (float r2 = 5f; r2 < 14f; r2 += 1f)
-                Blend(Mathf.RoundToInt(center.x + d.x * r2), Mathf.RoundToInt(center.y + d.y * r2), Sweep, 0.07f);
+            Vector2 d = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            for (float r2 = 8f; r2 < 34f; r2 += 1f)
+                Blend(Mathf.RoundToInt(center.x + d.x * r2), Mathf.RoundToInt(center.y + d.y * r2), Sweep, 0.05f);
         }
     }
-
     private static bool InTri(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
     {
         float d1 = (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);

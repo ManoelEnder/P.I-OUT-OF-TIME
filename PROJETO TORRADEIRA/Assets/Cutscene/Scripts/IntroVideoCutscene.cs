@@ -42,8 +42,11 @@ public class IntroVideoCutscene : MonoBehaviour
             return;
         }
 
-        if (SceneManager.GetActiveScene().name == "IntroCutsceneVideo")
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName == "IntroCutsceneVideo")
             player.clip = LocalizedVideo.Load("intro", player.clip);
+        else if (sceneName == "OutroCutsceneVideo")
+            player.clip = LocalizedVideo.Load("outro", player.clip);
 
         renderTarget = new RenderTexture(640, 360, 0) { filterMode = FilterMode.Point };
         player.renderMode = VideoRenderMode.RenderTexture;

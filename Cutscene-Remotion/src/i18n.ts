@@ -23,6 +23,9 @@ const TABLE: Record<string, [string, string]> = {
   "CAM 5 · TETO · IR": ["CAM 5 · CEILING · IR", "CAM 5 · TECHO · IR"],
   "PROTÓTIPO · 1975": ["PROTOTYPE · 1975", "PROTOTIPO · 1975"],
   "Nº4": ["No.4", "Nº4"],
+  "1975 · LABORATÓRIOS KODAK": ["1975 · KODAK LABORATORIES", "1975 · LABORATORIOS KODAK"],
+  "LINHA DO TEMPO RESTAURADA": ["TIMELINE RESTORED", "LÍNEA DEL TIEMPO RESTAURADA"],
+  "Recupere as peças e reconstrua o protótipo": ["Recover the parts and rebuild the prototype", "Recupera las piezas y reconstruye el prototipo"],
 };
 
 export const LANG: "pt" | "en" | "es" = (() => {

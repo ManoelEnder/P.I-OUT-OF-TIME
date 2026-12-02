@@ -8,12 +8,28 @@ public static class Achievements
 
     public static bool IsUnlocked(string id) => PlayerPrefs.GetInt(Prefix + id, 0) == 1;
 
+    // Conquistas ficam salvas para sempre, mas o aviso volta a aparecer em cada partida nova
+    // (antes, depois da primeira vez, a missão parecia "não funcionar" porque nada aparecia).
+    private static readonly System.Collections.Generic.HashSet<string> doneThisRun = new System.Collections.Generic.HashSet<string>();
+    public static bool DoneThisRun(string id) => doneThisRun.Contains(id);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Init()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) =>
+        {
+            if (s.name == "Principal" && !GameSave.Continuing) { doneThisRun.Clear(); HiddenFigure.ResetRun(); }
+        };
+    }
+
     public static void Unlock(string id, string name)
     {
-        if (IsUnlocked(id)) return;
+        if (doneThisRun.Contains(id)) return;
+        doneThisRun.Add(id);
+        bool first = !IsUnlocked(id);
         PlayerPrefs.SetInt(Prefix + id, 1);
         PlayerPrefs.Save();
-        Show(Localization.T("CONQUISTA DESBLOQUEADA"), Localization.T(name));
+        Show(Localization.T(first ? "CONQUISTA DESBLOQUEADA" : "CONQUISTA"), Localization.T(name));
     }
 
     private static void Show(string title, string name)

@@ -492,14 +492,35 @@ const EraserScene: React.FC = () => {
                 <rect x={bx + bw / 2 - 12} y={by + bh + 6} width={24} height={20} fill={NV.obj} />
               </g>
             ))}
-            {/* o Apagador visto de cima: ombros, cabeça, faixas */}
+            {/* o Apagador visto de cima: uma pessoa feita de várias, andando para cima da tela */}
             <g transform={`translate(${x} ${y}) scale(2.2)`}>
-              <ellipse cx={0} cy={6} rx={34} ry={14} fill="#000" opacity={0.4} />
-              <rect x={-32} y={-14} width={64} height={26} fill={NV.hi} opacity={0.35} /><rect x={-14} y={-32} width={28} height={26} fill={NV.hi} opacity={0.35} />
-              <rect x={-30} y={-12} width={60} height={22} fill="#081008" />
-              {T.map((t, i) => <rect key={i} x={-30 + R((rnd(i + Math.floor(frame / 4)) - 0.5) * 6)} y={-12 + i * 3} width={60} height={1} fill={NV.obj} />)}
-              <rect x={-12} y={-30} width={24} height={22} fill="#040804" />
-              <rect x={step % 2 ? -22 : 10} y={10} width={12} height={10} fill="#040804" />
+              <ellipse cx={0} cy={8} rx={22} ry={10} fill="#000" opacity={0.45} />
+              {/* silhuetas das pessoas apagadas, desencontradas */}
+              {[[-5, 3], [6, -2], [-2, 6]].map(([gx, gy], i) => {
+                const j = R((rnd(i * 13 + Math.floor(frame / 3)) - 0.5) * 4);
+                return (
+                  <g key={i} transform={`translate(${gx + j} ${gy})`} opacity={0.22}>
+                    <ellipse cx={0} cy={0} rx={17} ry={7} fill={NV.hi} />
+                    <circle cx={0} cy={-2} r={6} fill={NV.hi} />
+                  </g>
+                );
+              })}
+              {/* braços balançando no passo */}
+              <ellipse cx={-17} cy={step % 2 ? -5 : 4} rx={4.5} ry={9} fill="#030603" /><ellipse cx={-17} cy={step % 2 ? -5 : 4} rx={3} ry={7.5} fill="#3f8a52" />
+              <ellipse cx={17} cy={step % 2 ? 4 : -5} rx={4.5} ry={9} fill="#030603" /><ellipse cx={17} cy={step % 2 ? 4 : -5} rx={3} ry={7.5} fill="#3f8a52" />
+              {/* pés */}
+              <rect x={-8} y={step % 2 ? -14 : 6} width={5} height={7} fill="#030603" />
+              <rect x={3} y={step % 2 ? 6 : -14} width={5} height={7} fill="#030603" />
+              {/* ombros e cabeça */}
+              <ellipse cx={0} cy={0} rx={16.5} ry={8} fill="#030603" />
+              <ellipse cx={0} cy={0} rx={15} ry={6.5} fill="#4a9a5e" />
+              <circle cx={0} cy={-1} r={7} fill="#030603" />
+              <circle cx={0} cy={-1} r={5.6} fill={NV.hi} />
+              <rect x={-3} y={-6} width={6} height={2} fill="#030603" opacity={0.5} />
+              {/* a imagem "apaga" em listras por cima do corpo */}
+              {T.map((t, i) => (
+                <rect key={i} x={-15 + R((rnd(i + Math.floor(frame / 4)) - 0.5) * 5)} y={-7 + i * 2} width={30} height={1} fill="#030603" opacity={rnd(i * 3 + Math.floor(frame / 2)) > 0.55 ? 0.55 : 0} />
+              ))}
             </g>
           </g>
         ) : (
@@ -507,13 +528,30 @@ const EraserScene: React.FC = () => {
             {/* ele olha para a câmera do teto */}
             <rect width={W} height={H} fill={NV.bg} />
             {Array.from({ length: 13 }, (_, i) => <ellipse key={i} cx={320} cy={180} rx={60 + i * 34} ry={40 + i * 24} fill="none" stroke={NV.line} strokeWidth={2} opacity={0.4} />)}
+            {/* close: o rosto vira para cima, encarando a lente */}
             <g transform={`translate(320 ${R(200 - interpolate(frame, [s(7.4), s(8)], [0, 30], clamp))})`}>
-              <rect x={-120} y={30} width={240} height={160} fill="#081008" />
-              {T.map((t, i) => <rect key={i} x={-120} y={40 + i * 12} width={240} height={4} fill={NV.obj} opacity={0.7} />)}
-              <rect x={-60} y={-110} width={120} height={140} fill="#030603" />
-              <rect x={-36} y={-60} width={20} height={10} fill={NV.hi} />
-              <rect x={16} y={-60} width={20} height={10} fill={NV.hi} />
-              <rect x={-30} y={-58} width={8} height={6} fill="#fff" /><rect x={22} y={-58} width={8} height={6} fill="#fff" />
+              {/* rostos fantasma atrás, tremendo */}
+              {[[-26, 8], [24, -6]].map(([gx, gy], i) => (
+                <ellipse key={i} cx={gx + R((rnd(i + Math.floor(frame / 3)) - 0.5) * 8)} cy={-30 + gy} rx={54} ry={70} fill={NV.hi} opacity={0.08} />
+              ))}
+              {/* ombros caídos */}
+              <polygon points="-150,200 -84,70 84,70 150,200" fill="#081008" />
+              {/* pescoço e cabeça */}
+              <rect x={-24} y={30} width={48} height={50} fill="#050a05" />
+              <ellipse cx={0} cy={-20} rx={56} ry={72} fill="#030603" />
+              {/* olhos acesos no infravermelho */}
+              <ellipse cx={-22} cy={-30} rx={11} ry={6} fill={NV.hi} />
+              <ellipse cx={22} cy={-30} rx={11} ry={6} fill={NV.hi} />
+              <rect x={-24} y={-32} width={5} height={4} fill="#fff" /><rect x={20} y={-32} width={5} height={4} fill="#fff" />
+              {/* boca: só um risco escuro */}
+              <rect x={-12} y={14} width={24} height={4} fill="#000" />
+              {/* mãos subindo em direção à câmera */}
+              <ellipse cx={-110} cy={R(150 - interpolate(frame, [s(7.6), s(8.6)], [0, 60], clamp))} rx={22} ry={30} fill="#050a05" />
+              <ellipse cx={110} cy={R(150 - interpolate(frame, [s(7.8), s(8.8)], [0, 60], clamp))} rx={22} ry={30} fill="#050a05" />
+              {/* a imagem dele "apaga" em listras */}
+              {T.map((t, i) => (
+                <rect key={i} x={-90 + R((rnd(i + Math.floor(frame / 3)) - 0.5) * 20)} y={-80 + i * 14} width={180} height={3} fill={NV.obj} opacity={rnd(i * 7 + Math.floor(frame / 2)) > 0.45 ? 0.6 : 0} />
+              ))}
             </g>
           </g>
         )}

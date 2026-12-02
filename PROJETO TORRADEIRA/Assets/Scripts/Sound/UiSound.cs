@@ -14,7 +14,7 @@ public static class UiSound
         Save, Denied, Objective, Discover,
         RadarUp, RadarDown,
         ChairScrape, ChairCreak, Cloth, Keyboard, CrtOn, CrtOff, Sit, Stand,
-        SquelchIn, SquelchOut,
+        SquelchIn, SquelchOut, PageBump,
     }
 
     private const int Rate = 44100;
@@ -104,15 +104,15 @@ public static class UiSound
             case Kind.PageTurn: return Swish(k, r, 0.34f, 0.1f, 0.5f, 0.6f);
             case Kind.Write: return Make(k, 0.45f, (t, n) => Noise(r) * (0.5f + 0.5f * Mathf.Sin(t * 70f)) * Win(t, 0.45f) * 0.35f);
             case Kind.Stamp: return Make(k, 0.2f, (t, n) => Tone(t, Mathf.Lerp(120f, 60f, t / 0.2f)) * Exp(t, 25f) + Noise(r) * Exp(t, 90f) * 0.6f);
-            case Kind.Pickup: return Make(k, 0.32f, (t, n) => Noise(r) * Exp(t, 120f) * 0.5f + (t > 0.05f ? Tone(t, 880f) * Exp(t - 0.05f, 9f) * 0.35f + Tone(t, 1320f) * Exp(t - 0.05f, 12f) * 0.2f : 0f));
-            case Kind.Battery: return Make(k, 0.55f, (t, n) => Noise(r) * Exp(t, 150f) * 0.6f + (t > 0.06f ? Square(t, Mathf.Lerp(300f, 1200f, (t - 0.06f) / 0.49f)) * Win(t - 0.06f, 0.49f) * 0.12f : 0f));
-            case Kind.Piece: return Make(k, 0.9f, (t, n) => (Tone(t, 660f) + Tone(t, 990f) * 0.6f + (t > 0.12f ? Tone(t, 1320f) * 0.6f : 0f)) * Exp(t, 4.5f) * 0.3f * Mathf.Clamp01(t / 0.01f));
+            case Kind.Pickup: return Make(k, 0.3f, (t, n) => Noise(r) * Exp(t, 140f) * 0.6f + Metal(t, 1700f, 40f) * 0.35f + Tone(t, 140f) * Exp(t, 35f) * 0.4f);
+            case Kind.Battery: return Make(k, 0.75f, (t, n) => Noise(r) * Exp(t, 160f) * 0.7f + Metal(t, 2300f, 55f) * 0.3f + (t > 0.13f ? Noise(r) * Exp(t - 0.13f, 260f) * 0.5f + Metal(t - 0.13f, 3400f, 90f) * 0.25f : 0f) + (t > 0.2f ? Tone(t, 50f + 900f * Mathf.Clamp01((t - 0.2f) / 0.5f)) * Win(t - 0.2f, 0.55f) * 0.05f : 0f));
+            case Kind.Piece: return Make(k, 1.1f, (t, n) => Tone(t, Mathf.Lerp(95f, 60f, Mathf.Clamp01(t / 0.3f))) * Exp(t, 9f) * 0.8f + Noise(r) * Exp(t, 70f) * 0.5f + Metal(t, 410f, 6f) * 0.35f + Noise(r) * Win(t - 0.15f, 0.8f) * 0.06f);
             case Kind.TapePiece: return Make(k, 0.4f, (t, n) => Noise(r) * Exp(t, 90f) * 0.7f + Tone(t, 160f) * Exp(t, 30f) * 0.5f + (t > 0.12f ? Noise(r) * Exp(t - 0.12f, 120f) * 0.5f : 0f));
-            case Kind.CameraBack: return Make(k, 0.6f, (t, n) => Noise(r) * Exp(t, 120f) * 0.6f + (t > 0.1f ? (Tone(t, 523f) + Tone(t, 784f)) * Exp(t - 0.1f, 6f) * 0.25f : 0f));
+            case Kind.CameraBack: return Make(k, 0.55f, (t, n) => Noise(r) * Exp(t, 150f) * 0.7f + Metal(t, 1900f, 45f) * 0.3f + (t > 0.18f ? Noise(r) * Exp(t - 0.18f, 200f) * 0.6f + Tone(t - 0.18f, 160f) * Exp(t - 0.18f, 30f) * 0.4f : 0f));
             case Kind.Save: return Make(k, 0.22f, (t, n) => Noise(r) * (Exp(t, 260f) + (t > 0.11f ? Exp(t - 0.11f, 260f) : 0f)) * 0.7f);
             case Kind.Denied: return Make(k, 0.28f, (t, n) => Square(t, 140f) * Win(t, 0.28f) * 0.25f + Square(t, 147f) * Win(t, 0.28f) * 0.2f);
-            case Kind.Objective: return Make(k, 0.7f, (t, n) => (t < 0.18f ? Tone(t, 784f) * Exp(t, 12f) : Tone(t, 1175f) * Exp(t - 0.18f, 6f)) * 0.4f);
-            case Kind.Discover: return Make(k, 0.9f, (t, n) => (Tone(t, 523f) * Exp(t, 5f) + (t > 0.1f ? Tone(t, 659f) * Exp(t - 0.1f, 5f) : 0f) + (t > 0.2f ? Tone(t, 988f) * Exp(t - 0.2f, 4f) : 0f)) * 0.25f);
+            case Kind.Objective: return Make(k, 0.5f, (t, n) => Noise(r) * Exp(t, 200f) * 0.5f + (t > 0.09f ? Noise(r) * Exp(t - 0.09f, 200f) * 0.4f : 0f) + Tone(t, 120f) * Exp(t, 20f) * 0.3f);
+            case Kind.Discover: return Make(k, 1.4f, (t, n) => (Tone(t, 55f) * 0.5f + Tone(t, 82.4f) * 0.25f + Noise(r) * 0.15f) * Win(t, 1.4f) * 0.6f);
             case Kind.RadarUp: return Make(k, 0.3f, (t, n) => Noise(r) * Mathf.Sin(t * 600f) * Win(t, 0.22f) * 0.25f + (t > 0.22f ? Tone(t, 1800f) * Exp(t - 0.22f, 40f) * 0.4f : 0f));
             case Kind.RadarDown: return Make(k, 0.22f, (t, n) => Noise(r) * Mathf.Sin(t * 500f) * Win(t, 0.22f) * 0.25f);
             case Kind.ChairScrape: return Make(k, 0.6f, (t, n) => Bandpass(r, t, 0.6f) * (0.6f + 0.4f * Mathf.Sin(t * 95f)) * Win(t, 0.6f) * 0.8f);
@@ -124,6 +124,7 @@ public static class UiSound
             case Kind.Sit: return Make(k, 0.45f, (t, n) => Tone(t, 90f) * Exp(t, 14f) * 0.6f + Bandpass(r, t, 0.45f) * Exp(t, 9f) * 0.4f);
             case Kind.Stand: return Make(k, 0.4f, (t, n) => Bandpass(r, t, 0.4f) * Win(t, 0.4f) * 0.4f + Tone(t, 120f) * Exp(t, 20f) * 0.3f);
             case Kind.SquelchIn: return Make(k, 0.14f, (t, n) => Noise(r) * Win(t, 0.14f) * 0.45f + (t < 0.05f ? Tone(t, 1400f) * 0.2f : 0f));
+            case Kind.PageBump: return Make(k, 0.25f, (t, n) => Tone(t, Mathf.Lerp(140f, 80f, t / 0.25f)) * Exp(t, 22f) * 0.7f + Noise(r) * Exp(t, 90f) * 0.35f);
             case Kind.SquelchOut: return Make(k, 0.18f, (t, n) => Noise(r) * Exp(t, 22f) * 0.45f + (t > 0.03f && t < 0.08f ? Tone(t, 1000f) * 0.2f : 0f));
         }
         return Make(k, 0.05f, (t, n) => 0f);
@@ -189,7 +190,9 @@ public static class UiSound
         return (bpLow - bpHigh) * 2f;
     }
 
-    private static float Tone(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
+    private static float Tone(float t, float f) => t < 0f ? 0f : Mathf.Sin(2f * Mathf.PI * f * t);
+    // parciais inarmônicos: metal/plástico batendo (nada de nota musical)
+    private static float Metal(float t, float f, float decay) => t < 0f ? 0f : (Mathf.Sin(6.2832f * f * t) + Mathf.Sin(6.2832f * f * 1.47f * t) * 0.6f + Mathf.Sin(6.2832f * f * 2.83f * t) * 0.35f) * Mathf.Exp(-t * decay) * 0.5f;
     private static float Square(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t) >= 0f ? 1f : -1f;
     private static float Saw(float t, float f) => 2f * Mathf.Repeat(f * t, 1f) - 1f;
     private static float Exp(float t, float k) => t < 0f ? 0f : Mathf.Exp(-t * k);

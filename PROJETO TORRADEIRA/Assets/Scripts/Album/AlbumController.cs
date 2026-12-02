@@ -79,7 +79,7 @@ public class AlbumController : MonoBehaviour
             Vector2 size = area.rect.size;
             if (size.x < 10f || size.y < 10f)
                 size = new Vector2(640f, 520f);
-            grid.padding = new RectOffset(0, 0, 104, 20);
+            grid.padding = new RectOffset(0, 0, 124, 64);
             Vector2 spacing = new Vector2(Mathf.Max(28f, size.x * 0.06f), Mathf.Max(24f, size.y * 0.06f));
             float w = (size.x - spacing.x - grid.padding.horizontal) / columns;
             float h = (size.y - spacing.y - grid.padding.vertical) / rows;
@@ -279,15 +279,15 @@ public class AlbumController : MonoBehaviour
         int newIndex = selectedIndex;
 
         // ←/→ andam foto a foto e, na borda da página, viram a página
-        if (Keyboard.current.rightArrowKey.wasPressedThisFrame && selectedIndex + 1 < photos.Count)
+        if (Keyboard.current.rightArrowKey.wasPressedThisFrame)
         {
-            if ((selectedIndex + 1) / PhotosPerPage != currentPage) { TurnPage(1); return; }
+            if (selectedIndex + 1 >= photos.Count || (selectedIndex + 1) / PhotosPerPage != currentPage) { TurnPage(1); return; }
             newIndex++;
         }
 
-        if (Keyboard.current.leftArrowKey.wasPressedThisFrame && selectedIndex > 0)
+        if (Keyboard.current.leftArrowKey.wasPressedThisFrame)
         {
-            if ((selectedIndex - 1) / PhotosPerPage != currentPage) { TurnPage(-1); return; }
+            if (selectedIndex <= 0 || (selectedIndex - 1) / PhotosPerPage != currentPage) { TurnPage(-1); return; }
             newIndex--;
         }
 
@@ -447,7 +447,13 @@ public class AlbumController : MonoBehaviour
         int target = Mathf.Clamp(currentPage + dir, 0, PageCount - 1);
         if (target == currentPage || AlbumFx.Turning)
         {
-            if (target == currentPage) UiSound.Play(UiSound.Kind.Denied, 0.4f);
+            if (target == currentPage && !AlbumFx.Turning)
+            {
+                // fim do álbum: batida de capa e o livro treme para o lado em que tentou ir
+                UiSound.Play(UiSound.Kind.PageBump, 0.8f);
+                if (shakeRoutine != null) StopCoroutine(shakeRoutine);
+                shakeRoutine = StartCoroutine(Shake(dir));
+            }
             return;
         }
         int keep = selectedIndex - currentPage * PhotosPerPage;
@@ -458,6 +464,32 @@ public class AlbumController : MonoBehaviour
             AlbumFx.PageTurn(panelRect, dir > 0, () => SelectPhoto(sel));
         else
             SelectPhoto(sel);
+    }
+
+    private Coroutine shakeRoutine;
+    private Vector2 shakeHome;
+    private bool shaking;
+
+    private IEnumerator Shake(int dir)
+    {
+        RectTransform rt = albumPanel != null ? albumPanel.transform as RectTransform : null;
+        if (rt == null) yield break;
+        if (!shaking) shakeHome = rt.anchoredPosition;
+        shaking = true;
+        const float duration = 0.38f;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float k = t / duration;
+            float decay = (1f - k) * (1f - k);
+            float x = (Mathf.Sin(k * Mathf.PI * 7f) * 16f + dir * 10f * Mathf.Sin(k * Mathf.PI)) * decay * GameSettings.ShakeScale;
+            rt.anchoredPosition = shakeHome + new Vector2(x, 0f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, -dir * 1.2f * decay * Mathf.Sin(k * Mathf.PI * 5f) * GameSettings.ShakeScale);
+            yield return null;
+        }
+        rt.anchoredPosition = shakeHome;
+        rt.localRotation = Quaternion.identity;
+        shaking = false;
+        shakeRoutine = null;
     }
 
     public bool AddPhoto(Texture2D texture)
