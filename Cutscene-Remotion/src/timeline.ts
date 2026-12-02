@@ -36,6 +36,23 @@ export const LINES: { at: number; dur: number; text: string }[] = [
   { at: 105.5, dur: 2.7, text: "Eu ainda não sei se aquela pessoa foi embora." },
 ];
 
+// O vídeo NÃO mostra a demonstração (51–100: localizar, medidores, ruptura): o jogo ensina isso jogando.
+// Depois da gravação entra uma janela de GAP s para a fala do radar e o final vem em seguida.
+// As cenas continuam no tempo "virtual" original por dentro (LINES/CUES/keys ficam como estão).
+export const CUT_FROM = 51;
+export const CUT_TO = 100;
+export const GAP = 6;
+export const inVideo = (t: number) => t < CUT_FROM || t >= CUT_TO;
+export const real = (t: number) => (t < CUT_FROM ? t : t >= CUT_TO ? t - (CUT_TO - CUT_FROM) + GAP : CUT_FROM + GAP);
+export const TOTAL_S = real(DURATION_S);
+export const RADAR_LINE = { at: 51.4, dur: 5.0, text: "Você também vai receber um radar. Ele mostra o mapa do andar e onde você está." };
+
+// Falas no tempo real do vídeo. A legenda do jogo (CutsceneSubtitles.cs) usa estes mesmos tempos.
+export const LINES_REAL: { at: number; dur: number; text: string }[] = [
+  ...LINES.filter((l) => inVideo(l.at)).map((l) => ({ ...l, at: real(l.at) })),
+  RADAR_LINE,
+].sort((a, b) => a.at - b.at);
+
 export const CUES: { at: number; sfx: string; vol: number }[] = [
   { at: 0.15, sfx: "sfx_tape_click", vol: 0.9 },
   { at: 1.9, sfx: "sfx_whoosh", vol: 0.3 }, { at: 2.4, sfx: "sfx_tool_click", vol: 0.55 },

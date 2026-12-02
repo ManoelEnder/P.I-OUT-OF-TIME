@@ -141,6 +141,8 @@ public class AlbumController : MonoBehaviour
             GameInput.Pressed(GameInput.Album)
         )
         {
+            if (!IsAlbumOpen && FirstRoomLock.Deny())
+                return;
             ToggleAlbum();
             return;
         }
@@ -769,6 +771,11 @@ public class AlbumController : MonoBehaviour
     {
         if (IsAlbumOpen)
             Time.timeScale = 1f;
+        if (GameInput.AlbumOnly)
+        {
+            GameInput.AlbumOnly = false;
+            AudioListener.pause = false;
+        }
 
         foreach (AlbumPhoto photo in photos)
             photo.Destroy();
@@ -784,6 +791,10 @@ public class AlbumController : MonoBehaviour
 
     void SetGameInputLocked(bool locked)
     {
+        // álbum aberto: só ele funciona e o mundo pausa (som do jogo e legendas param junto)
+        GameInput.AlbumOnly = locked;
+        AudioListener.pause = locked;
+
         if (playerMovement != null)
             playerMovement.enabled = !locked;
 

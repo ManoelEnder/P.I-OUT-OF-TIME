@@ -11,16 +11,18 @@ public class MissionBoard : MonoBehaviour
     private static readonly Color Dim = new Color(0.55f, 0.55f, 0.53f, 1f);
     private static readonly Color Done = new Color(0.5f, 0.5f, 0.48f, 1f);
     private static readonly Color Accent = new Color(0.85f, 0.12f, 0.12f, 1f);
-    private const float Width = 560f;
+    private const float Width = 660f;
 
     public static MissionBoard Instance { get; private set; }
     public bool IsOpen => open;
+    public bool Visible => show > 0.02f;
 
     private class Row
     {
         public RectTransform Root;
         public TextMeshProUGUI Check, Title, Count;
-        public Image[] Segments;
+        public Image[] Segments, BoxEdges;
+        public Image BoxFill;
         public bool WasDone;
     }
 
@@ -89,7 +91,7 @@ public class MissionBoard : MonoBehaviour
     {
         if (missions == null) missions = FindFirstObjectByType<MissionSystem>();
         bool blocked = Blocked;
-        if (!blocked && GameInput.Pressed(GameInput.Missions)) Toggle();
+        if (!blocked && GameInput.Pressed(GameInput.Missions) && (open || !FirstRoomLock.Deny())) Toggle();
         if (open && GameInput.Pressed(GameInput.Pause)) open = false;
 
         // só atualiza o conteúdo; a prancheta aparece apenas quando o jogador aperta a tecla
@@ -133,7 +135,39 @@ public class MissionBoard : MonoBehaviour
             : missions.GetLocationCount() < missions.LocationsRequired ? "Fotografe os lugares marcados no radar."
             : missions.GetPhotoCount() < missions.PhotosRequired ? "Tire mais fotos pelo laboratório."
             : "Leve as peças até o ponto de montagem.";
-        nextStep.text = "<color=#D23A32>►</color> " + Localization.T(next);
+        nextStep.text = Localization.T(next);
+        title.text = Localization.T("OBJETIVOS");
+        nextLabel.text = Localization.T("PRÓXIMO PASSO");
+        Layout();
+    }
+
+    // Empilha as linhas pela altura real do texto (título longo quebra em 2 linhas, nada encolhe).
+    private void Layout()
+    {
+        float y = -96f;
+        foreach (Row row in rows)
+        {
+            if (!row.Root.gameObject.activeSelf) continue;
+            row.Title.ForceMeshUpdate();
+            float th = Mathf.Max(30f, row.Title.GetPreferredValues(row.Title.text, TitleW, 0f).y);
+            row.Title.rectTransform.sizeDelta = new Vector2(TitleW, th);
+            foreach (Image seg in row.Segments)
+            {
+                RectTransform sr = seg.rectTransform;
+                sr.anchoredPosition = new Vector2(sr.anchoredPosition.x, -th - 12f);
+            }
+            float h = th + 30f;
+            Top(row.Root, 0f, y, Width, h);
+            y -= h + 10f;
+        }
+        nextLabel.rectTransform.anchoredPosition = new Vector2(36f, y - 8f);
+        nextStep.ForceMeshUpdate();
+        float nh = Mathf.Max(30f, nextStep.GetPreferredValues(nextStep.text, Width - 96f, 0f).y);
+        Top(nextStep.rectTransform, 62f, y - 40f, Width - 96f, nh);
+        y -= 40f + nh + 22f;
+        keyHint.rectTransform.anchoredPosition = new Vector2(36f, y);
+        card.sizeDelta = new Vector2(Width, -y + 30f);
+        rail.rectTransform.sizeDelta = new Vector2(3f, -y + 6f);
     }
 
     private void SetRow(Row row, string title, int value, int required)
@@ -143,16 +177,28 @@ public class MissionBoard : MonoBehaviour
         bool complete = value >= required;
         if (complete && !row.WasDone && lastSignature != null && show > 0.01f) UiSound.Play(UiSound.Kind.Write, 0.8f);
         row.WasDone = complete;
-        row.Check.text = complete ? "[X]" : "[ ]";
-        row.Check.color = complete ? Accent : Ink;
+
+        // caixinha desenhada: vazia, ou cheia de vermelho com o ✓
+        row.BoxFill.enabled = complete;
+        foreach (Image e in row.BoxEdges) e.color = complete ? Accent : Ink;
+        row.Check.text = complete ? "X" : "";
+
         string t = Localization.T(title);
         row.Title.text = complete ? "<s>" + t + "</s>" : t;
         row.Title.color = complete ? Done : Ink;
-        row.Count.text = value + "/" + required;
-        float filled = (float)value / required * row.Segments.Length;
-        for (int i = 0; i < row.Segments.Length; i++)
-            row.Segments[i].color = i < Mathf.RoundToInt(filled) ? (complete ? Done : Ink) : new Color(0.22f, 0.22f, 0.22f, 1f);
+        row.Count.text = value + "<color=#C8C8C0>/" + required + "</color>";
+        row.Count.color = complete ? Accent : Ink;
+
+        // barra fina: trilho claro + preenchimento (vermelho quando completa)
+        int n = row.Segments.Length;
+        int filled = Mathf.RoundToInt((float)value / required * n);
+        for (int i = 0; i < n; i++)
+            row.Segments[i].color = i < filled ? (complete ? Accent : Ink) : new Color(1f, 1f, 1f, 0.18f);
     }
+
+    private const float TitleW = Width - 210f;
+    private Image rail;
+    private TextMeshProUGUI nextLabel, title;
 
     private void Build()
     {
@@ -172,57 +218,79 @@ public class MissionBoard : MonoBehaviour
         group.alpha = 0f;
         group.blocksRaycasts = false;
 
-        Image bg = NewImage("Fundo", card, new Color(0.03f, 0.035f, 0.035f, 0.88f));
-        Stretch(bg.rectTransform);
-        Image bar = NewImage("Faixa", card, Accent);
-        bar.rectTransform.anchorMin = new Vector2(0f, 0f);
-        bar.rectTransform.anchorMax = new Vector2(0f, 1f);
-        bar.rectTransform.pivot = new Vector2(0f, 0.5f);
-        bar.rectTransform.sizeDelta = new Vector2(6f, 0f);
-        bar.rectTransform.anchoredPosition = Vector2.zero;
+        // sem fundo: só um trilho vermelho fino à esquerda, como marcação de prancheta
+        rail = NewImage("Trilho", card, Accent);
+        Top(rail.rectTransform, 12f, -12f, 3f, 540f);
 
-        TextMeshProUGUI title = Label(card, "Titulo", "OBJETIVOS", 34f, Ink, TextAlignmentOptions.TopLeft);
-        Top(title.rectTransform, 26f, -20f, 300f, 40f);
-        TextMeshProUGUI lab = Label(card, "Sub", "LAB 1975", 20f, Accent, TextAlignmentOptions.TopRight);
-        Top(lab.rectTransform, Width - 226f, -28f, 200f, 30f);
-        Image line = NewImage("Linha", card, new Color(1f, 1f, 1f, 0.12f));
-        Top(line.rectTransform, 26f, -68f, Width - 52f, 2f);
+        title = Label(card, "Titulo", Localization.T("OBJETIVOS"), 40f, Ink, TextAlignmentOptions.TopLeft);
+        title.characterSpacing = 6f;
+        Top(title.rectTransform, 34f, -10f, 360f, 48f);
+        TextMeshProUGUI lab = Label(card, "Sub", "LAB · 1975", 20f, Accent, TextAlignmentOptions.TopRight);
+        Top(lab.rectTransform, Width - 230f, -24f, 200f, 30f);
+        Image line = NewImage("Linha", card, new Color(1f, 1f, 1f, 0.55f));
+        Top(line.rectTransform, 36f, -64f, 120f, 3f);
+        Image line2 = NewImage("Linha2", card, new Color(1f, 1f, 1f, 0.18f));
+        Top(line2.rectTransform, 160f, -65f, Width - 196f, 1f);
 
         rows = new Row[6];
-        for (int i = 0; i < rows.Length; i++) rows[i] = BuildRow(card, -84f - i * 66f);
+        for (int i = 0; i < rows.Length; i++) rows[i] = BuildRow(card);
 
-        nextStep = Label(card, "Proximo", "", 22f, Ink, TextAlignmentOptions.TopLeft);
+        nextLabel = Label(card, "ProximoTitulo", Localization.T("PRÓXIMO PASSO"), 18f, Accent, TextAlignmentOptions.TopLeft);
+        nextLabel.characterSpacing = 4f;
+        nextLabel.rectTransform.anchorMin = nextLabel.rectTransform.anchorMax = nextLabel.rectTransform.pivot = new Vector2(0f, 1f);
+        nextLabel.rectTransform.sizeDelta = new Vector2(Width - 72f, 26f);
+        Image arrow = NewImage("Seta", nextLabel.rectTransform, Accent);
+        arrow.rectTransform.anchorMin = arrow.rectTransform.anchorMax = arrow.rectTransform.pivot = new Vector2(0f, 1f);
+        arrow.rectTransform.anchoredPosition = new Vector2(0f, -34f);
+        arrow.rectTransform.sizeDelta = new Vector2(14f, 14f);
+
+        nextStep = Label(card, "Proximo", "", 24f, Ink, TextAlignmentOptions.TopLeft);
         nextStep.textWrappingMode = TextWrappingModes.Normal;
-        Top(nextStep.rectTransform, 26f, -488f, Width - 52f, 50f);
-        keyHint = Label(card, "Tecla", "", 18f, Dim, TextAlignmentOptions.BottomRight);
-        keyHint.rectTransform.anchorMin = keyHint.rectTransform.anchorMax = keyHint.rectTransform.pivot = new Vector2(1f, 0f);
-        keyHint.rectTransform.anchoredPosition = new Vector2(-18f, 10f);
+        keyHint = Label(card, "Tecla", "", 18f, Dim, TextAlignmentOptions.TopLeft);
+        keyHint.rectTransform.anchorMin = keyHint.rectTransform.anchorMax = keyHint.rectTransform.pivot = new Vector2(0f, 1f);
         keyHint.rectTransform.sizeDelta = new Vector2(300f, 24f);
     }
 
-    private Row BuildRow(RectTransform parent, float y)
+    private Row BuildRow(RectTransform parent)
     {
         RectTransform r = NewRect("Linha", parent);
-        Top(r, 0f, y, Width, 60f);
+        Top(r, 0f, 0f, Width, 60f);
         Row row = new Row
         {
             Root = r,
-            Check = Label(r, "Check", "[ ]", 24f, Ink, TextAlignmentOptions.TopLeft),
+            Check = Label(r, "Check", "", 22f, Ink, TextAlignmentOptions.Center),
             Title = Label(r, "Titulo", "", 24f, Ink, TextAlignmentOptions.TopLeft),
-            Count = Label(r, "Conta", "", 22f, Dim, TextAlignmentOptions.TopRight),
+            Count = Label(r, "Conta", "", 24f, Ink, TextAlignmentOptions.TopRight),
         };
-        Top(row.Check.rectTransform, 26f, -6f, 60f, 30f);
-        Top(row.Title.rectTransform, 80f, -6f, Width - 200f, 30f);
-        row.Title.enableAutoSizing = true;
-        row.Title.fontSizeMin = 16f;
-        row.Title.fontSizeMax = 24f;
-        Top(row.Count.rectTransform, Width - 126f, -6f, 100f, 30f);
+
+        // caixinha 22x22: sombra, preenchimento e 4 bordas
+        Image shadow = NewImage("Sombra", r, new Color(0f, 0f, 0f, 0.55f));
+        Top(shadow.rectTransform, 38f, -6f, 24f, 24f);
+        row.BoxFill = NewImage("Caixa", r, Accent);
+        Top(row.BoxFill.rectTransform, 36f, -4f, 22f, 22f);
+        row.BoxEdges = new[]
+        {
+            NewImage("Borda", r, Ink), NewImage("Borda", r, Ink), NewImage("Borda", r, Ink), NewImage("Borda", r, Ink),
+        };
+        Top(row.BoxEdges[0].rectTransform, 36f, -4f, 22f, 3f);
+        Top(row.BoxEdges[1].rectTransform, 36f, -23f, 22f, 3f);
+        Top(row.BoxEdges[2].rectTransform, 36f, -4f, 3f, 22f);
+        Top(row.BoxEdges[3].rectTransform, 55f, -4f, 3f, 22f);
+        row.Check.transform.SetAsLastSibling();
+        Top(row.Check.rectTransform, 36f, -2f, 22f, 24f);
+
+        Top(row.Title.rectTransform, 76f, 0f, TitleW, 30f);
+        row.Title.textWrappingMode = TextWrappingModes.Normal;
+        row.Title.lineSpacing = -8f;
+        Top(row.Count.rectTransform, Width - 130f, 0f, 96f, 30f);
+
         row.Segments = new Image[10];
-        float segW = (Width - 106f) / 10f;
+        float barW = Width - 76f - 34f;
+        float segW = barW / 10f;
         for (int s = 0; s < 10; s++)
         {
             Image seg = NewImage("Seg", r, Dim);
-            Top(seg.rectTransform, 80f + s * segW, -40f, segW - 5f, 6f);
+            Top(seg.rectTransform, 76f + s * segW, -40f, segW - 4f, 5f);
             row.Segments[s] = seg;
         }
         return row;
@@ -268,8 +336,16 @@ public class MissionBoard : MonoBehaviour
         t.alignment = align;
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.NoWrap;
-        t.outlineWidth = 0.1f;
-        t.outlineColor = new Color32(0, 0, 0, 200);
+        // sem painel atrás: contorno + sombra para ler em cima de qualquer parede
+        t.outlineWidth = 0.18f;
+        t.outlineColor = new Color32(0, 0, 0, 235);
+        Material m = t.fontMaterial;
+        m.EnableKeyword("UNDERLAY_ON");
+        m.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.8f));
+        m.SetFloat("_UnderlayOffsetX", 0.7f);
+        m.SetFloat("_UnderlayOffsetY", -0.7f);
+        m.SetFloat("_UnderlayDilate", 0.5f);
+        m.SetFloat("_UnderlaySoftness", 0.25f);
         return t;
     }
 }

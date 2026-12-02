@@ -158,6 +158,7 @@ public class SubtitleSystem : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (canvas != null) canvas.enabled = !GameInput.AlbumOnly;
         if (current == null || current.Root == null || current.Text == null) return;
         Fit(current);
         // No visor da câmera a parte de baixo é do HUD: a legenda sobe e ganha fundo.
@@ -223,7 +224,7 @@ public class SubtitleSystem : MonoBehaviour
         // não conta o tempo com o jogo pausado: a legenda não pode sumir antes de ser lida
         for (float t = 0f; t < seconds && line.Root != null; )
         {
-            if (!pausable || !PauseMenu.IsPaused) t += Time.unscaledDeltaTime;
+            if (!pausable || !(PauseMenu.IsPaused || GameInput.AlbumOnly)) t += Time.unscaledDeltaTime;
             yield return null;
         }
         for (float t = 0f; t < 0.25f && line.Root != null; t += Time.unscaledDeltaTime)

@@ -197,6 +197,12 @@ public class AlbumFx : MonoBehaviour
     public static void DressBook(RectTransform panel)
     {
         if (panel == null) return;
+        // tira o painel escuro que ficava atrás do livro (o próprio painel e a camada "Background")
+        Graphic self = panel.GetComponent<Graphic>();
+        if (self != null) self.color = Color.clear;
+        Transform bg = panel.Find("Background");
+        Graphic bgGraphic = bg != null ? bg.GetComponent<Graphic>() : null;
+        if (bgGraphic != null) bgGraphic.color = Color.clear;
         Transform old = panel.Find("PaperBook");
         if (old != null) return;
         Canvas.ForceUpdateCanvases();

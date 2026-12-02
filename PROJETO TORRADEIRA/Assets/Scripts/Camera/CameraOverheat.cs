@@ -264,8 +264,27 @@ public class CameraOverheat : MonoBehaviour
 
     private bool anyOutsideRoom = true;
 
+    // Se a cena foi recriada e as referências se perderam, usa os filhos de "CameraTeleportPoints".
+    private bool searchedPoints;
+
+    private void EnsureTeleportPoints()
+    {
+        if (teleportPoints != null)
+            foreach (Transform point in teleportPoints)
+                if (point != null) return;
+
+        if (searchedPoints) return;
+        searchedPoints = true;
+        GameObject root = GameObject.Find("CameraTeleportPoints");
+        if (root == null) return;
+        teleportPoints = new Transform[root.transform.childCount];
+        for (int i = 0; i < teleportPoints.Length; i++)
+            teleportPoints[i] = root.transform.GetChild(i);
+    }
+
     private Transform GetRandomPoint()
     {
+        EnsureTeleportPoints();
         if (teleportPoints == null || teleportPoints.Length == 0)
             return null;
 

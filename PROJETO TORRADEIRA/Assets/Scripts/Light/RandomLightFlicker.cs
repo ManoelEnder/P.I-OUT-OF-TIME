@@ -31,6 +31,19 @@ public class RandomLightFlicker : MonoBehaviour
         if (targetLight != null)
             originalIntensity = targetLight.intensity;
 
+        // referência perdida (cena recriada): pega a lâmpada mais perto da luz
+        if (lampRenderer == null)
+        {
+            Vector3 at = targetLight != null ? targetLight.transform.position : transform.position;
+            float best = 1.5f;
+            foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (r.name.IndexOf("lamp", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                float d = Vector3.Distance(r.bounds.center, at);
+                if (d < best) { best = d; lampRenderer = r; }
+            }
+        }
+
         if (lampRenderer != null)
         {
             lampMaterial = lampRenderer.material;

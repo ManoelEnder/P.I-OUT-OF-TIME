@@ -68,12 +68,15 @@ public class ControlsTutorial : MonoBehaviour
     // Jogador tentando abrir a porta antes de terminar: o cientista trancou daqui.
     private static readonly string[] LockedLines =
     {
-        "Ah, não. Eu tranquei essa porta daqui. Primeiro aperta {0}.",
-        "Trancada. E vai continuar trancada até você apertar {0}.",
-        "Pode puxar o quanto quiser, eu controlo as fechaduras. {0}!",
-        "Você vai arrancar a maçaneta! {0} primeiro, DEPOIS a porta!",
-        "Isso é o que você ganha por não me ouvir. {0}. Agora.",
+        "Ah, não. Eu tranquei essa porta daqui. Primeiro: {0}.",
+        "Trancada. E vai continuar trancada até você fazer o que eu pedi: {0}.",
+        "Pode puxar o quanto quiser, eu controlo as fechaduras. Antes: {0}!",
+        "Você vai arrancar a maçaneta! Primeiro {0}, DEPOIS a porta!",
+        "Isso é o que você ganha por não me ouvir. Agora: {0}.",
     };
+
+    // O que fazer em cada passo, dito por extenso na bronca da porta (correr precisa andar segurando).
+    private static readonly string[] HowTo = { "aperta {0}", "segura {0} e anda", "segura {0}" };
     private static readonly int[] LockedTier = { 1, 1, 2, 3, 3 };
     private static readonly int[] NagTier = { 1, 1, 2, 3 };
 
@@ -81,6 +84,7 @@ public class ControlsTutorial : MonoBehaviour
     private float quiet, sprintTime;
     private bool finalSaid;
     private ScientistRadio speaking;
+    private static readonly System.Collections.Generic.List<ScientistRadio> mine = new System.Collections.Generic.List<ScientistRadio>();
     private Step speakingStep;
     private Door lockedDoor;
     private int lockedTries;
@@ -185,9 +189,10 @@ public class ControlsTutorial : MonoBehaviour
     {
         if (photo == null) photo = PhotoCamera.Current;
         bool cam = (photo != null && (photo.IsCameraMode || photo.IsTransitioning)) || GameInput.Pressed(GameInput.CameraToggle);
-        sprintTime = player != null && player.IsSprinting ? sprintTime + Time.deltaTime : 0f;
+        bool sprintHeld = (player != null && player.IsSprinting) || GameInput.Held(GameInput.Sprint);
+        sprintTime = sprintHeld ? sprintTime + Time.deltaTime : 0f;
         Complete(0, cam);
-        Complete(1, sprintTime > 0.5f);
+        Complete(1, sprintTime > 0.4f);
         Complete(2, player != null && player.IsCrouching);
     }
 
@@ -232,15 +237,23 @@ public class ControlsTutorial : MonoBehaviour
     {
         string text = Localization.T(line);
         if (key != null) text = string.Format(text, key);
-        return ScientistRadio.SayLine("@" + text, tier, delay, 8f);
+        ScientistRadio r = ScientistRadio.SayLine("@" + text, tier, delay, 8f);
+        if (r != null) mine.Add(r);
+        return r;
     }
 
     // ---------------------------------------------------------------- porta trancada
+
+    private CameraOverheat overheat;
 
     private bool BlockDoor(Door door)
     {
         Step s = Next();
         if (s == null) return false;
+
+        // A câmera superaqueceu e caiu fora da sala: a porta não pode prender o jogador longe dela.
+        if (overheat == null) overheat = FindFirstObjectByType<CameraOverheat>();
+        if (overheat != null && overheat.IsCameraLost) return false;
 
         lockedDoor = door;
         door.RattleLocked();
@@ -256,7 +269,10 @@ public class ControlsTutorial : MonoBehaviour
             int tier = LockedTier[Mathf.Min(lockedTries, LockedTier.Length - 1)];
             lockedTries++;
             s.asked = true;
-            Speak(s, LockedLines[i], tier, 0.15f);
+            string how = string.Format(Localization.T(HowTo[System.Array.IndexOf(steps, s)]), Key(s.action));
+            ScientistRadio r = ScientistRadio.SayLine("@" + string.Format(Localization.T(LockedLines[i]), how), tier, 0.15f, 8f);
+            if (r != null) mine.Add(r);
+            if (r != null) { speaking = r; speakingStep = s; }
             quiet = Mathf.Min(quiet, 0f);
         }
         return true;
@@ -306,10 +322,17 @@ public class ControlsTutorial : MonoBehaviour
     private bool hintLeaving;
     private float hintShown, nextLabel;
 
+    // Saiu da primeira sala: o tutorial acaba na hora e as falas dele param (sem cobrança atrasada lá fora).
     private void OnDoorOpened()
     {
         Door.PlayerOpened -= OnDoorOpened;
         hintLeaving = true;
+        foreach (Step st in steps) { st.completed = true; st.thanked = true; }
+        finalSaid = true;
+        Active = false;
+        if (Door.BlockPlayer == BlockDoor) Door.BlockPlayer = null;
+        foreach (ScientistRadio r in mine) if (r != null) r.Cancel();
+        mine.Clear();
     }
 
     private void BuildKeyHint()
@@ -362,6 +385,7 @@ public class ControlsTutorial : MonoBehaviour
         if (hintGroup == null) return;
 
         bool hidden = (photo != null && photo.IsCameraMode) || PauseMenu.IsPaused || Time.timeScale <= 0f
+                      || (MissionBoard.Instance != null && MissionBoard.Instance.Visible)
                       || LoadingScreen.IsLoading || LoreCutscenePlayer.IsPlaying || DefeatController.IsDefeated;
         float target = hintLeaving || hidden ? 0f : 1f;
         float speed = hintLeaving ? 2.2f : 4f;

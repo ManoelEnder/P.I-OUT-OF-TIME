@@ -11,6 +11,7 @@ public class CutsceneSubtitles : MonoBehaviour
         public Cue(float at, float dur, string key) { this.at = at; this.dur = dur; this.key = key; }
     }
 
+    // Mesmos tempos do vídeo (Cutscene-Remotion/src/timeline.ts, LINES_REAL). Sem a demonstração: o jogo ensina jogando.
     private static readonly Cue[] Intro =
     {
         new Cue(1.0f, 9.4f, "Em 1975, Steve Sasson montou, num laboratório da Kodak, um protótipo capaz de gravar uma foto em fita magnética."),
@@ -20,9 +21,10 @@ public class CutsceneSubtitles : MonoBehaviour
         new Cue(33.3f, 2.7f, "Algumas peças ficaram presas no tempo."),
         new Cue(38.4f, 5.4f, "Se você está ouvindo esta gravação, a câmera que deixei no laboratório chegou até você."),
         new Cue(44.4f, 3.9f, "Use-a para encontrar essas peças e reconstruir o protótipo."),
-        new Cue(51.2f, 1.7f, "Traga as peças de volta."),
-        new Cue(52.9f, 3.4f, "E, se vir alguém nas gravações, preste atenção."),
-        new Cue(56.5f, 2.7f, "Eu ainda não sei se aquela pessoa foi embora."),
+        new Cue(51.4f, 5.0f, "Você também vai receber um radar. Ele mostra o mapa do andar e onde você está."),
+        new Cue(57.2f, 1.7f, "Traga as peças de volta."),
+        new Cue(58.9f, 3.4f, "E, se vir alguém nas gravações, preste atenção."),
+        new Cue(62.5f, 2.7f, "Eu ainda não sei se aquela pessoa foi embora."),
     };
 
     private static readonly Cue[] Outro =

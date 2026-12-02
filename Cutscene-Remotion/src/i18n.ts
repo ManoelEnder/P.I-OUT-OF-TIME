@@ -6,6 +6,7 @@ const TABLE: Record<string, [string, string]> = {
   "Localize": ["Locate", "Localiza"],
   "> Fotografe": ["> Photograph", "> Fotografía"],
   "> Colete": ["> Collect", "> Recoge"],
+  "Coletar peças": ["Collect parts", "Recoger piezas"],
   "Clique esquerdo": ["Left click", "Clic izquierdo"],
   "E para coletar": ["E to collect", "E para recoger"],
   "CALOR": ["HEAT", "CALOR"],

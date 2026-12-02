@@ -1,7 +1,7 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { C, Camera, clamp, rnd, talking, W, H } from "../px";
-import { f, LINES } from "../timeline";
+import { f, LINES, RADAR_LINE } from "../timeline";
 import { CrtScreen } from "./Flashback";
 import { t as tr } from "../i18n";
 
@@ -18,6 +18,8 @@ const POSES: Pose[] = [
   { at: 45.0, l: REST_L, r: REST_R },
   { at: 46.6, l: [168, 104], r: REST_R },
   { at: 49.6, l: REST_L, r: REST_R },
+  { at: 52.2, l: REST_L, r: [436, 244] }, // mostra o radar
+  { at: 55.8, l: REST_L, r: REST_R },
   { at: 68.3, l: REST_L, r: [474, 104] },
   { at: 70.6, l: REST_L, r: REST_R },
   { at: 107.9, l: [212, 288], r: REST_R },
@@ -67,7 +69,7 @@ const Monitor: React.FC<{ x: number; y: number; w: number; h: number; children: 
 );
 
 export const RecordSet: React.FC<{ abs: number; gauges?: boolean; saboteur?: boolean }> = ({ abs, gauges, saboteur }) => {
-  const speaking = LINES.some((l) => abs >= f(l.at) && abs < f(l.at + l.dur));
+  const speaking = [...LINES, RADAR_LINE].some((l) => abs >= f(l.at) && abs < f(l.at + l.dur));
   const mouth = talking(abs, speaking);
   const blink = rnd(Math.floor(abs / 4) + 3) > 0.93;
   const turn = interpolate(abs, [f(104.2), f(104.6)], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -209,7 +211,7 @@ export const RecordScene: React.FC = () => {
   const abs = frame + f(37);
   return (
     <>
-      <Camera end={f(14)} shots={[
+      <Camera end={f(20)} shots={[
         { from: 0, x0: 115, y0: 74, z0: 4.4, x1: 320, y1: 180, z1: 1 },
         { from: f(3), x0: 320, y0: 180, z0: 1, x1: 320, y1: 168, z1: 1.12 },
       ]}>

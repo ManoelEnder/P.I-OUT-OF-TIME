@@ -10,7 +10,7 @@ public class MissionSystem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI missionText;
 
     [SerializeField] private int photosRequired = 10;
-    [SerializeField] private int piecesRequired = 5;
+    [SerializeField] private int piecesRequired = 4;
     [SerializeField] private int locationsRequired = 3;
 
     [SerializeField] private string finalSceneName = "Final";
@@ -119,15 +119,11 @@ public class MissionSystem : MonoBehaviour
             locationIds.Add(location.Id);
         }
 
+        // A meta de peças é quantas peças existem na cena (hoje 4). Só avisa se não tiver nenhuma.
         if (availablePieces < piecesRequired)
         {
-            Debug.LogWarning(
-                "MissionSystem: a missao pede " + piecesRequired +
-                " pecas, mas a cena tem " + availablePieces +
-                ". Ajustando para " + availablePieces + ".",
-                this
-            );
-
+            if (availablePieces == 0)
+                Debug.LogWarning("MissionSystem: a cena não tem nenhuma peça (TemporalObjectPickup).", this);
             piecesRequired = availablePieces;
         }
 

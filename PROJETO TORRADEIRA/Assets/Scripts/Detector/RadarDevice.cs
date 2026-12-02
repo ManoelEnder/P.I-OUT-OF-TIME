@@ -640,6 +640,8 @@ public class RadarDevice : MonoBehaviour
 
             bool outside = p.x < 3f || p.y < 3f || p.x > TexW - 4f || p.y > TexH - 4f;
             Color32 color = isEnemy ? EnemyColor : isLost ? LostCameraColor : isPc || isTape ? TapeColor : isPhoto ? PhotoSpotColor : PieceColor;
+            // Outro andar (só guias de caminho chegam aqui): não é ponto "no chão", é ▲ em cima / ▼ embaixo.
+            int level = OnMyFloor(target.position) ? 0 : (target.position.y > FeetY() ? 1 : -1);
             if (outside)
             {
                 if (!persistent && !isTape) continue;
@@ -647,7 +649,16 @@ public class RadarDevice : MonoBehaviour
                 Vector2 dir = off.normalized;
                 float tx = dir.x > 0f ? (TexW - 5f - center.x) / dir.x : dir.x < 0f ? (4f - center.x) / dir.x : float.MaxValue;
                 float ty = dir.y > 0f ? (TexH - 5f - center.y) / dir.y : dir.y < 0f ? (4f - center.y) / dir.y : float.MaxValue;
-                DrawArrow(center + dir * Mathf.Min(tx, ty), dir, color, fade);
+                Vector2 edge = center + dir * Mathf.Min(tx, ty);
+                DrawArrow(edge, dir, color, fade);
+                if (level != 0) DrawChevron(edge - dir * 9f, level > 0, color, fade);
+                continue;
+            }
+
+            if (level != 0)
+            {
+                DrawRing(p, 4f, color, fade);
+                DrawChevron(p + new Vector2(0f, level > 0 ? 9f : -9f), level > 0, color, fade);
                 continue;
             }
 
@@ -669,6 +680,26 @@ public class RadarDevice : MonoBehaviour
         }
 
         lastSweepAngle = angle;
+    }
+
+    // Alvo em outro andar: círculo vazado no lugar (não é ali no chão).
+    private void DrawRing(Vector2 p, float r, Color32 color, float alpha)
+    {
+        for (int s = 0; s < 28; s++)
+        {
+            float a = s / 28f * Mathf.PI * 2f;
+            Blend(Mathf.RoundToInt(p.x + Mathf.Cos(a) * r), Mathf.RoundToInt(p.y + Mathf.Sin(a) * r), color, alpha);
+        }
+    }
+
+    // ▲ andar de cima / ▼ andar de baixo, piscando de leve para chamar atenção.
+    private void DrawChevron(Vector2 p, bool up, Color32 color, float alpha)
+    {
+        float blink = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * 3f));
+        float sign = up ? 1f : -1f;
+        for (int row = 0; row < 4; row++)
+            for (int x = -row; x <= row; x++)
+                Blend(Mathf.RoundToInt(p.x + x), Mathf.RoundToInt(p.y + sign * (2 - row)), color, alpha * blink);
     }
 
     // Seta na borda: o alvo está fora do alcance, nessa direção.

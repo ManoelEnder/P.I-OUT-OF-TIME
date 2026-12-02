@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class FieldJournal : MonoBehaviour
 {
     private static readonly Color Ink = new Color(0.93f, 0.93f, 0.9f, 1f);
-    private static readonly Color Dim = new Color(0.6f, 0.6f, 0.57f, 1f);
+    private static readonly Color Dim = new Color(0.8f, 0.8f, 0.76f, 1f);
     private static readonly Color Accent = new Color(0.82f, 0.23f, 0.2f, 1f);
     private const float Margin = 100f;
 
@@ -68,10 +68,17 @@ public class FieldJournal : MonoBehaviour
             if (t != null) Destroy(t.gameObject);
         }
 
-        title = Label("Titulo", Localization.T("ÁLBUM DE CAMPO"), 30f, Ink, TextAlignmentOptions.TopLeft);
-        Corner(title.rectTransform, new Vector2(0f, 1f), new Vector2(Margin, -44f), new Vector2(520f, 40f));
+        title = Label("Titulo", Localization.T("ÁLBUM DE CAMPO"), 40f, Ink, TextAlignmentOptions.TopLeft);
+        title.characterSpacing = 6f;
+        Corner(title.rectTransform, new Vector2(0f, 1f), new Vector2(Margin, -36f), new Vector2(620f, 50f));
+        // traço vermelho curto embaixo do título (mesmo estilo do painel de objetivos)
+        Image rule = new GameObject("Traco", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        rule.transform.SetParent(panel, false);
+        rule.color = Accent;
+        rule.raycastTarget = false;
+        Corner(rule.rectTransform, new Vector2(0f, 1f), new Vector2(Margin + 2f, -86f), new Vector2(120f, 3f));
         count = Label("Fotos", "", 22f, Dim, TextAlignmentOptions.TopLeft);
-        Corner(count.rectTransform, new Vector2(0f, 1f), new Vector2(Margin + 2f, -84f), new Vector2(420f, 30f));
+        Corner(count.rectTransform, new Vector2(0f, 1f), new Vector2(Margin + 2f, -98f), new Vector2(420f, 30f));
 
         page = Label("Pagina", "", 24f, Ink, TextAlignmentOptions.TopRight);
         Corner(page.rectTransform, new Vector2(1f, 1f), new Vector2(-Margin, -48f), new Vector2(420f, 34f));
@@ -106,6 +113,16 @@ public class FieldJournal : MonoBehaviour
         label.alignment = align;
         label.raycastTarget = false;
         label.textWrappingMode = TextWrappingModes.NoWrap;
+        // sem fundo escuro: contorno + sombra para ler em cima do jogo
+        label.outlineWidth = 0.18f;
+        label.outlineColor = new Color32(0, 0, 0, 235);
+        Material m = label.fontMaterial;
+        m.EnableKeyword("UNDERLAY_ON");
+        m.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.8f));
+        m.SetFloat("_UnderlayOffsetX", 0.7f);
+        m.SetFloat("_UnderlayOffsetY", -0.7f);
+        m.SetFloat("_UnderlayDilate", 0.5f);
+        m.SetFloat("_UnderlaySoftness", 0.25f);
         return label;
     }
 }

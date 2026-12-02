@@ -81,12 +81,18 @@ public static class GameInput
         return map.FindAction(name);
     }
 
-    public static Vector2 MoveValue { get { Ensure(); return Move.ReadValue<Vector2>(); } }
+    // Álbum aberto: só as teclas do álbum respondem (o resto do jogo fica parado).
+    public static bool AlbumOnly;
+    private static bool Allowed(InputAction a) =>
+        !AlbumOnly || a == Album || a == Pause || a == Delete || a == Confirm || a == Cancel;
+
+    public static Vector2 MoveValue { get { Ensure(); return AlbumOnly ? Vector2.zero : Move.ReadValue<Vector2>(); } }
     public static Vector2 LookDelta
     {
         get
         {
             Ensure();
+            if (AlbumOnly) return Vector2.zero;
             Vector2 d = Look.ReadValue<Vector2>();
 
             if (Look.activeControl != null && Look.activeControl.device is Gamepad)
@@ -95,9 +101,9 @@ public static class GameInput
             return d;
         }
     }
-    public static float ZoomValue { get { Ensure(); return Zoom.ReadValue<float>(); } }
-    public static bool Pressed(InputAction a) { Ensure(); return a != null && a.WasPressedThisFrame(); }
-    public static bool Held(InputAction a) { Ensure(); return a != null && a.IsPressed(); }
+    public static float ZoomValue { get { Ensure(); return AlbumOnly ? 0f : Zoom.ReadValue<float>(); } }
+    public static bool Pressed(InputAction a) { Ensure(); return a != null && Allowed(a) && a.WasPressedThisFrame(); }
+    public static bool Held(InputAction a) { Ensure(); return a != null && Allowed(a) && a.IsPressed(); }
 
     public static string BindingText(string action, bool gamepad)
     {

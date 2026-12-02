@@ -190,7 +190,7 @@ export const FindScene: React.FC = () => {
       )}
       <Prompt y={262} text={tr("E para coletar")} k="E" t={frame} from={s(11.8)} to={s(13)} />
       <div style={{ position: "absolute", left: 50, top: 268, fontFamily: "VCR", fontSize: 14, color: collected ? C.phos : C.white, background: "#000000a0", padding: "2px 6px", opacity: frame >= s(0.5) ? 1 : 0 }}>
-        Coletar peças [{collected ? 1 : 0}/5]
+        {tr("Coletar peças")} [{collected ? 1 : 0}/5]
       </div>
       <FadeFromBlack frames={10} />
     </>

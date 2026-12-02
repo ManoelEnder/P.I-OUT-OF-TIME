@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 import { Intro } from "./Intro";
+import { TOTAL_S } from "./timeline";
 import { Outro, OUTRO_S } from "./Outro";
 import { Lore, LORE_S } from "./Lore";
 
@@ -10,7 +11,7 @@ export const RemotionRoot: React.FC = () => {
     <Composition
       id="IntroCutscene"
       component={Intro}
-      durationInFrames={112 * 30}
+      durationInFrames={TOTAL_S * 30}
       fps={30}
       width={640}
       height={360}

@@ -20,7 +20,7 @@ public class ControlsPanel : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current == null)
+        if (Keyboard.current == null || GameInput.AlbumOnly)
             return;
 
         if (Keyboard.current.f1Key.isPressed && !isVisible)
