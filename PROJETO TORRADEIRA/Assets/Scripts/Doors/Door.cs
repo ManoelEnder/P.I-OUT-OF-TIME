@@ -46,6 +46,26 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
     public bool IsOpen => isOpen;
 
+    // O jogador abriu uma porta (não conta as que abrem sozinhas nos eventos aleatórios).
+    public static System.Action PlayerOpened;
+
+    // Alguém (o cientista no tutorial) segurando a porta: devolve true para impedir o jogador de abrir.
+    public static System.Func<Door, bool> BlockPlayer;
+
+    private float rattleUntil, nextKick;
+
+    // Porta trancada: a folha bate no batente algumas vezes, com som de maçaneta e trinco.
+    public void RattleLocked()
+    {
+        rattleUntil = Time.time + 0.45f;
+        nextKick = 0f;
+        if (Mathf.Approximately(angle, 0f)) side = SideAwayFromPlayer();
+        UiSound.PlayAt(UiSound.Kind.DoorLocked, transform.position + transform.rotation * leafLocal + Vector3.up * 1f, 1f, 18f);
+    }
+
+    public void PlayUnlock() =>
+        UiSound.PlayAt(UiSound.Kind.DoorUnlock, transform.position + transform.rotation * leafLocal + Vector3.up * 1f, 1f, 18f);
+
     private float? floorY;
 
     public Vector3 IconPosition(Vector3 viewer)
@@ -179,6 +199,13 @@ public class Door : MonoBehaviour, IInteractable, IInteractionAnchor
 
     private void Update()
     {
+        // tranco: empurrões curtos que a mola devolve contra o batente
+        if (!isOpen && Time.time < rattleUntil && Time.time >= nextKick)
+        {
+            nextKick = Time.time + 0.13f;
+            angularVelocity = Mathf.Max(angularVelocity, 55f);
+        }
+
         float target = isOpen ? openAngle : 0f;
         float k = isOpen ? openStiffness : closeStiffness;
         float c = isOpen ? openDamping : closeDamping;

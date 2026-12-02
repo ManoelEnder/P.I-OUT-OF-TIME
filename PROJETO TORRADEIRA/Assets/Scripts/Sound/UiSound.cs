@@ -15,6 +15,7 @@ public static class UiSound
         RadarUp, RadarDown,
         ChairScrape, ChairCreak, Cloth, Keyboard, CrtOn, CrtOff, Sit, Stand,
         SquelchIn, SquelchOut, PageBump,
+        DoorLocked, DoorUnlock,
     }
 
     private const int Rate = 44100;
@@ -125,6 +126,9 @@ public static class UiSound
             case Kind.Stand: return Make(k, 0.4f, (t, n) => Bandpass(r, t, 0.4f) * Win(t, 0.4f) * 0.4f + Tone(t, 120f) * Exp(t, 20f) * 0.3f);
             case Kind.SquelchIn: return Make(k, 0.14f, (t, n) => Noise(r) * Win(t, 0.14f) * 0.45f + (t < 0.05f ? Tone(t, 1400f) * 0.2f : 0f));
             case Kind.PageBump: return Make(k, 0.25f, (t, n) => Tone(t, Mathf.Lerp(140f, 80f, t / 0.25f)) * Exp(t, 22f) * 0.7f + Noise(r) * Exp(t, 90f) * 0.35f);
+            case Kind.DoorLocked: return Make(k, 0.8f, (t, n) => LockedRattle(r, t));
+            case Kind.DoorUnlock: return Make(k, 0.7f, (t, n) => Saw(t, 180f + 260f * t) * Win(t, 0.32f) * 0.05f + Noise(r) * Win(t, 0.32f) * 0.04f
+                + (t > 0.33f ? Tone(t - 0.33f, 105f) * Exp(t - 0.33f, 28f) * 0.6f + Metal(t - 0.33f, 1750f, 70f) * 0.4f + Noise(r) * Exp(t - 0.33f, 220f) * 0.55f : 0f));
             case Kind.SquelchOut: return Make(k, 0.18f, (t, n) => Noise(r) * Exp(t, 22f) * 0.45f + (t > 0.03f && t < 0.08f ? Tone(t, 1000f) * 0.2f : 0f));
         }
         return Make(k, 0.05f, (t, n) => 0f);
@@ -179,6 +183,20 @@ public static class UiSound
             s += Noise(r) * Exp(u, 260f) * 0.6f + Tone(u, 2100f) * Exp(u, 120f) * 0.25f + Tone(u, 300f) * Exp(u, 80f) * 0.2f;
         }
         return s;
+    }
+
+    // maçaneta forçada três vezes (lingueta batendo no trinco) + o zumbido da trava elétrica do cientista
+    private static float LockedRattle(System.Random r, float t)
+    {
+        float s = 0f;
+        foreach (float a in new[] { 0f, 0.13f, 0.26f })
+        {
+            if (t < a) continue;
+            float u = t - a;
+            s += Noise(r) * Exp(u, 170f) * 0.55f + Metal(u, 1150f, 55f) * 0.45f + Tone(u, 82f) * Exp(u, 24f) * 0.55f;
+        }
+        if (t > 0.42f) s += (Square(t, 96f) * 0.5f + Square(t, 101f) * 0.4f) * Win(t - 0.42f, 0.34f) * 0.09f;
+        return Mathf.Clamp(s, -1f, 1f);
     }
 
     private static float bpLow, bpHigh;

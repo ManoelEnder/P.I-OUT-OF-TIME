@@ -39,22 +39,34 @@ public class ScientistRadio : MonoBehaviour
     private int customTier = -1;
 
     // Entra na fila: nunca corta outra fala. Linhas repetidas ou fila cheia são descartadas.
-    public static void SayLine(string line, int tier, float delay)
+    public static ScientistRadio SayLine(string line, int tier, float delay, float maxWait = 20f)
     {
-        if (string.IsNullOrEmpty(line)) return;
+        if (string.IsNullOrEmpty(line)) return null;
         int pending = 0;
         foreach (ScientistRadio o in FindObjectsByType<ScientistRadio>(FindObjectsSortMode.None))
         {
-            if (o.custom == line) return;
+            if (o.custom == line) return null;
             pending++;
         }
-        if (pending >= 3) return;
+        if (pending >= 3) return null;
         ScientistRadio r = new GameObject("ScientistRadio").AddComponent<ScientistRadio>();
         SubtitleSystem.Enqueue(r);
         r.custom = line;
         r.customTier = tier;
         r.delay = delay;
+        r.maxWait = maxWait;
+        return r;
     }
+
+    private float maxWait = 40f;
+    private bool cancelled;
+
+    // Corta a fala (ficou velha): some rápido e libera a vez.
+    public void Cancel() => cancelled = true;
+
+    // Outra legenda "imediata" (cutscene, teste nas opções) pode ter apagado a nossa linha:
+    // nesse caso o rádio precisa sair, senão fica "falando" para sempre e trava a fila inteira.
+    private bool LineLost => subLine == null || subLine.Root == null || subLine.Text == null;
 
     public static int CameraLosses { get; private set; }
     public static void ResetCameraLosses() => CameraLosses = 0;
@@ -149,17 +161,19 @@ public class ScientistRadio : MonoBehaviour
         src.bypassListenerEffects = true;
 
         float t0 = Time.time;
-        while (Time.time - t0 < delay) yield return null;
+        while (Time.time - t0 < delay && !cancelled) yield return null;
 
-        // espera a vez: se outra fala estiver na tela, aguarda ela acabar
+        // espera a vez: se outra fala estiver na tela, aguarda ela acabar.
+        // Fala que esperou demais já perdeu o sentido (reação atrasada): é descartada.
         SubtitleSystem.Enqueue(this);
         float waited = 0f;
         while (!SubtitleSystem.IsTurn(this))
         {
             if (!paused) waited += Time.unscaledDeltaTime;
-            if (waited > 40f) { Destroy(gameObject); yield break; }
+            if (cancelled || waited > maxWait) { Destroy(gameObject); yield break; }
             yield return null;
         }
+        if (cancelled) { Destroy(gameObject); yield break; }
 
         Color anger = Color.Lerp(new Color(0.93f, 0.95f, 0.9f), new Color(0.95f, 0.18f, 0.15f), tier / 3f);
         subLine = SubtitleSystem.Begin(Speaker.Scientist, anger);
@@ -170,43 +184,56 @@ public class ScientistRadio : MonoBehaviour
 
         // só um chiado curto de "liga" e "desliga": nada de estática tocando a fala inteira
         src.PlayOneShot(UiSound.Get(UiSound.Kind.SquelchIn), 0.35f);
-        for (float t = 0f; t < 0.2f; t += Time.deltaTime) { group.alpha = t / 0.2f; yield return null; }
-        group.alpha = 1f;
-
-        float charTime = Mathf.Lerp(0.034f, 0.026f, tier / 3f);
-        Murmur.Play(Speaker.Scientist, line, tier);
-        Vector2 basePos = text.rectTransform.anchoredPosition;
         if (text.font != null) text.font.TryAddCharacters(line + "\u25cf/", out _);
         text.text = line;
         text.maxVisibleCharacters = 0;
         text.ForceMeshUpdate();
+        for (float t = 0f; t < 0.15f && !LineLost; t += Time.deltaTime) { group.alpha = t / 0.15f; yield return null; }
+        if (LineLost) { Abort(); yield break; }
+        group.alpha = 1f;
+
+        // digita\u00e7\u00e3o mais r\u00e1pida e pausas curtas: a fala acompanha o que est\u00e1 acontecendo
+        float charTime = Mathf.Lerp(0.028f, 0.022f, tier / 3f);
+        Murmur.Play(Speaker.Scientist, line, tier);
+        Vector2 basePos = text.rectTransform.anchoredPosition;
         float shake = GameSettings.ShakeScale;
-        for (int i = 1; i <= line.Length; i++)
+        for (int i = 1; i <= line.Length && !cancelled; i++)
         {
+            if (LineLost) { Abort(); yield break; }
             text.maxVisibleCharacters = i;
             char ch = line[i - 1];
-            float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 4f : ch == ',' ? 2.5f : 1f);
+            float wait = charTime * (ch == '.' || ch == '!' || ch == '?' ? 3f : ch == ',' ? 2f : 1f);
             for (float t = 0f; t < wait; t += Time.deltaTime)
             {
-                if (tier >= 2) text.rectTransform.anchoredPosition = basePos + Random.insideUnitCircle * (tier - 1) * 1.5f * shake;
+                if (tier >= 2 && !LineLost) text.rectTransform.anchoredPosition = basePos + Random.insideUnitCircle * (tier - 1) * 1.5f * shake;
                 yield return null;
             }
         }
+        if (LineLost) { Abort(); yield break; }
+        text.maxVisibleCharacters = line.Length;
         text.rectTransform.anchoredPosition = basePos;
         src.pitch = 1f;
 
-        float hold = Mathf.Clamp(1.1f + line.Length * 0.02f, 1.6f, 3.2f);
-        for (float t = 0f; t < hold; t += Time.deltaTime) yield return null;
+        float hold = cancelled ? 0f : Mathf.Clamp(0.9f + line.Length * 0.018f, 1.4f, 2.8f);
+        for (float t = 0f; t < hold && !cancelled && !LineLost; t += Time.deltaTime) yield return null;
+        if (LineLost) { Abort(); yield break; }
 
         src.PlayOneShot(UiSound.Get(UiSound.Kind.SquelchOut), 0.3f);
-        for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+        float fade = cancelled ? 0.15f : 0.25f;
+        for (float t = 0f; t < fade && !LineLost; t += Time.deltaTime)
         {
-            group.alpha = 1f - t / 0.3f;
+            group.alpha = 1f - t / fade;
             yield return null;
         }
         SubtitleSystem.End(subLine);
         SubtitleSystem.Release(this);
-        PlayerBarks.OnScientistSpoke(tier);
+        if (!cancelled) PlayerBarks.OnScientistSpoke(tier);
+        Destroy(gameObject);
+    }
+
+    private void Abort()
+    {
+        SubtitleSystem.Release(this);
         Destroy(gameObject);
     }
 

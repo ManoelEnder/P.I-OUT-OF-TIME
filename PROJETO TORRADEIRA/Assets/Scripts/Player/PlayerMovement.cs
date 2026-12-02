@@ -71,6 +71,9 @@ public class PlayerMovement : MonoBehaviour
     public Vector2 LookDelta { get; private set; }
     public float LandingOffset => landOffset;
 
+    // Tranco curto na câmera (porta trancada, impacto): reaproveita a mola do pouso.
+    public void Jolt(float strength) => landVelocity -= strength * GameSettings.ShakeScale;
+
     public Vector2 MoveInput { get; private set; }
 
     private const string SensitivityKey = "MouseSensitivity";

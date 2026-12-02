@@ -36,7 +36,10 @@ public class InteractionDetector : MonoBehaviour
 
         if (currentInteractable != null && InteractInput.Pressed)
         {
+            if (currentInteractable is Door locked && !locked.IsOpen && Door.BlockPlayer != null && Door.BlockPlayer(locked))
+                return;
             currentInteractable.Interact();
+            if (currentInteractable is Door door && door.IsOpen) Door.PlayerOpened?.Invoke();
         }
     }
 

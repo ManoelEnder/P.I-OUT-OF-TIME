@@ -146,11 +146,12 @@ public class SubtitleSystem : MonoBehaviour
         float waited = 0f;
         while (!IsTurn(p))
         {
-            waited += Time.unscaledDeltaTime;
-            if (waited > 30f) { Release(p); yield break; }
+            if (!PauseMenu.IsPaused) waited += Time.unscaledDeltaTime;
+            // reação que esperou demais na fila chegaria fora de hora: descarta
+            if (waited > 12f) { Release(p); yield break; }
             yield return null;
         }
-        Line line = Show(p.speaker, p.text, p.seconds);
+        Line line = Show(p.speaker, p.text, p.seconds, true);
         while (line.Root != null) yield return null;
         Release(p);
     }
@@ -197,7 +198,7 @@ public class SubtitleSystem : MonoBehaviour
     // immediate = true (cutscene em vídeo): mostra na hora.
     public static Line ShowTimed(Speaker speaker, string text, float seconds, bool immediate = false)
     {
-        if (immediate) return Show(speaker, text, seconds);
+        if (immediate) return Show(speaker, text, seconds, false);
         if (string.IsNullOrEmpty(text) || IsQueuedOrShowing(text)) return null;
         if (speaker == Speaker.Player && Waiting >= 3) return null;
         Pending p = new Pending { speaker = speaker, text = text, seconds = seconds };
@@ -206,20 +207,25 @@ public class SubtitleSystem : MonoBehaviour
         return null;
     }
 
-    private static Line Show(Speaker speaker, string text, float seconds)
+    private static Line Show(Speaker speaker, string text, float seconds, bool pausable)
     {
         Line line = Begin(speaker, new Color(0.95f, 0.95f, 0.92f));
         line.Text.text = text;
         line.Group.alpha = 1f;
         Fit(line);
         Murmur.Play(speaker, text);
-        Get().StartCoroutine(Get().AutoEnd(line, seconds));
+        Get().StartCoroutine(Get().AutoEnd(line, seconds, pausable));
         return line;
     }
 
-    private System.Collections.IEnumerator AutoEnd(Line line, float seconds)
+    private System.Collections.IEnumerator AutoEnd(Line line, float seconds, bool pausable)
     {
-        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+        // não conta o tempo com o jogo pausado: a legenda não pode sumir antes de ser lida
+        for (float t = 0f; t < seconds && line.Root != null; )
+        {
+            if (!pausable || !PauseMenu.IsPaused) t += Time.unscaledDeltaTime;
+            yield return null;
+        }
         for (float t = 0f; t < 0.25f && line.Root != null; t += Time.unscaledDeltaTime)
         {
             line.Group.alpha = 1f - t / 0.25f;

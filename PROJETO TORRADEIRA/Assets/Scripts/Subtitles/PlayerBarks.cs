@@ -22,7 +22,7 @@ public static class PlayerBarks
     public static void OnScientistSpoke(int scientistTier)
     {
         heard++;
-        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying) return;
+        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying || ControlsTutorial.Active) return;
         if (Time.time - lastBark < 50f) return;
 
         int level = Mathf.Clamp(Mathf.Max(heard / 4, scientistTier), 0, Reactions.Length - 1);

@@ -81,7 +81,7 @@ public class ScientistBarks : MonoBehaviour
     private bool CanTalk()
     {
         if (ScientistRadio.IsTalking || Time.time - lastGlobal < 30f) return false;
-        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying) return false;
+        if (LoreArgument.Running || LoreCutscenePlayer.IsPlaying || ControlsTutorial.Active) return false;
         if (PauseMenu.IsPaused || DefeatController.IsDefeated || LoadingScreen.IsLoading || Time.timeScale <= 0f) return false;
         if (AssemblyStation.Instance != null && AssemblyStation.Instance.Running) return false;
         TemporalEraserController e = FindEnemy();
