@@ -86,7 +86,7 @@ A fazer:
 
 ## Preferências do autor
 
-- Commits na branch `main`, título curto e direto em português, sem descrição e sem coautoria do Claude.
+- Commits na branch `main`, título curto e direto em português, sem descrição e sem coautoria.
 - Hierarquia com nomes em inglês e organizada.
 
 ## Revisão completa (2026-11-17)
