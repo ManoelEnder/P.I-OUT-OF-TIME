@@ -137,7 +137,7 @@ public class LoreCutscenePlayer : MonoBehaviour
     private RawImage screen;
     private Image back;
     private float prevScale = 1f;
-    private bool prevPause, paused;
+    private bool paused;
     private PlayerMovement movement;
     private Camera playerCam, cine;
     private Canvas hud;
@@ -348,13 +348,11 @@ public class LoreCutscenePlayer : MonoBehaviour
         ScientistRadio.StopAll();
         prevScale = Time.timeScale > 0f ? Time.timeScale : 1f;
         Time.timeScale = 0f;
-        prevPause = AudioListener.pause;
-        AudioListener.pause = true;
+        // não usar AudioListener.pause: ele silencia o áudio do próprio vídeo (o murmúrio do narrador ignora essa pausa)
         paused = true;
         yield return PlayVideo(clip);
         Watched = true;
         Time.timeScale = prevScale;
-        AudioListener.pause = prevPause;
         paused = false;
     }
 
@@ -495,11 +493,7 @@ public class LoreCutscenePlayer : MonoBehaviour
     private void OnDestroy()
     {
         if (instance == this) instance = null;
-        if (paused)
-        {
-            Time.timeScale = prevScale;
-            AudioListener.pause = prevPause;
-        }
+        if (paused) Time.timeScale = prevScale;
         Cleanup();
         if (rt != null) { rt.Release(); Destroy(rt); }
     }
